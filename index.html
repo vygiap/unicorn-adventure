@@ -303,6 +303,12 @@ button.w:active,button.w.hl{background:#ffe680}
 @keyframes pulse{50%{box-shadow:0 0 0 6px rgba(255,216,77,.45)}}
 .kw{border-radius:8px;padding:0 2px;transition:background .15s}
 .kw.hl{background:#ffd84d}
+
+.mword{display:flex;align-items:center;justify-content:center;gap:24px;margin:16px 0;flex-wrap:wrap}
+.mpic{font-size:clamp(80px,14vw,120px);line-height:1}
+.mw{display:flex;align-items:flex-end;gap:4px;font-family:Andika,sans-serif;font-size:clamp(54px,9vw,80px);font-weight:700;color:#3b2160;background:#fff;border-radius:24px;padding:6px 22px;box-shadow:0 8px 24px rgba(90,50,140,.15)}
+.mw .gap{min-width:70px;text-align:center}
+.gamepick .gp{width:160px}
 </style>
 </head>
 <body>
@@ -661,8 +667,38 @@ ${pages.length?pages.map(c=>{const p=bk[c.id],b=D.BRANCH[c.id],ch=A.choices&&A.c
 <h2 class="f">${esc(c.title)}</h2>${op?`<p class="small">You chose: ${esc(op[0])}</p>`:''}
 ${p?`<p class="bp-s" id="s-${c.id}">${spans(p.s)}</p><div class="row"><button class="btn say" data-a="rd" data-c="${c.id}">Read my page</button></div>`:'<p class="small">Play this chapter again to write this page.</p>'}</div>`}).join(''):'<div class="card"><p>Your book is empty. Finish a chapter to write the first page!</p></div>'}
 </main></div>`,{rd:b=>{const id=b.dataset.c;readKaraoke(bk[id].s,'#s-'+id)}});play([Tx(D.P.myBook)])}
-const GAMES={memory:[memoryGame,'Memory Cards','🃏'],ispy:[ispyGame,'I Spy','🔍'],feed:[feedGame,'Feed the Unicorn','🥕']};
-const GAME_ORDER=['memory','ispy','feed'];
+function rhymeGame(next){let r=0;const round=()=>{if(r>=4){earn(2);return next()}
+const gi=Math.floor(Math.random()*D.RHYMES.length),pr=shuffle(D.RHYMES[gi]),w=pr[0],ans=pr[1];
+const ds=[];shuffle(D.RHYMES.filter((_,k)=>k!==gi).flat()).forEach(x=>{if(ds.length<2&&x[1]!==ans[1]&&x[1]!==w[1]&&!ds.some(d=>d[1]===x[1]))ds.push(x)});
+const opts=shuffle([ans,...ds]);let done=false;
+view(`${stage({overlay:`<div class="prop">${w[1]}</div>`})}${bubble(guide(),`<p class="say-t">${esc(D.P.rhyme)}… <b class="bigl">${esc(w[0])}</b>?</p>`,hearBtn('Hear it again'))}
+<div class="pics">${opts.map(o=>`<button class="pic" data-a="rp" data-w="${o[0]}">${o[1]}</button>`).join('')}</div>`,{
+hear:()=>play([Tx(D.P.rhyme),W(w[0])]),
+rp:b=>{if(done)return;if(b.dataset.w===ans[0]){done=true;r++;react(true,b);play([W(w[0]),W(ans[0]),Tx(pick(D.PRAISE))]);armHint(null);feedback(true,w[0]+' and '+ans[0]+'!',round,2400)}else{react(false,b);anim(b,'shake');play([Tx(D.P.tryAgain),W(w[0])])}}},'[data-a=hear]',14000);
+play(r===0?[Tx(D.P.rhymeIntro),Tx(D.P.rhyme),W(w[0])]:[Tx(D.P.rhyme),W(w[0])])};round()}
+function missingGame(next){const L=lvl('spell');let r=0;const round=()=>{if(r>=4){earn(2);return next()}
+const pool=[...D.WORDS[1],...(L>=2?D.WORDS[2]:[]),...(L>=3?D.WORDS[3]:[])];const w=pick(pool);const gs=toks(w).filter(Boolean).map(t=>t.g);
+let idx=gs.findIndex(g=>/^[aeiou]$/.test(g));if(L>=3||idx<0)idx=Math.floor(Math.random()*gs.length);const ans=gs[idx];
+const V=['a','e','i','o','u'],C=['b','d','g','m','n','p','t','s','l','r','ck','sh','ch','ng','ai','ee','oa','oo','ar','igh'];
+const opts=shuffle([ans,...shuffle((/^[aeiou]$/.test(ans)?V:C).filter(x=>x!==ans)).slice(0,2)]);let tries=0,done=false;
+view(`${bubble(guide(),`<p class="say-t">${esc(D.P.missing)}</p>`,hearBtn('Hear the word'))}
+<div class="mword"><span class="mpic">${w[2]}</span><span class="mw">${gs.map((g,k)=>k===idx?'<span class="gap droppy cur">&nbsp;</span>':`<span>${esc(g)}</span>`).join('')}</span></div>
+<div class="tiles">${opts.map(o=>`<button class="tile" data-a="ml" data-l="${o}">${esc(o)}</button>`).join('')}</div>`,{
+hear:()=>play([W(w[0])]),
+ml:b=>{if(done||b.disabled)return;const g=$('.mword .gap');if(b.dataset.l===ans){done=true;r++;g.textContent=ans;g.classList.remove('cur');g.classList.add('full');react(true,b);play([W(w[0]),Tx(pick(D.PRAISE))]);armHint(null);feedback(true,w[0]+'!',round,1800)}
+else{tries++;react(false,b);b.disabled=true;play(tries>=2?[W(w[0])]:[Tx(D.P.tryAgain)])}}},'[data-a=hear]',14000);
+dragKit({sel:'.tiles .tile',drop:'.gap',onDrop:s=>H.ml(s)});
+if(r===0)play([Tx(D.P.missing)])};round()}
+function sillyGame(next){let r=0;const round=()=>{if(r>=5){earn(2);return next()}
+const it=nextFrom('silly',D.SILLY);let done=false;
+view(`${stage()}${bubble(guide(),`<div class="passage">${words(it[0])}</div>`,hearBtn())}
+<div class="choices"><button class="choice" data-a="sv" data-v="1"><span class="ce">👍</span><span class="ct">Sensible</span></button><button class="choice" data-a="sv" data-v="0"><span class="ce">🤪</span><span class="ct">Silly</span></button></div>`,{
+hear:()=>play([Tx(it[0])]),
+sv:b=>{if(done)return;if(+b.dataset.v===it[1]){done=true;r++;react(true,b);if(!it[1])anim($('.stage2 .me'),'nope');play([Tx(it[1]?D.P.sensible:D.P.sillyYes)]);armHint(null);feedback(true,it[1]?'Sensible!':'Silly!',round,1600)}
+else{react(false,b);anim(b,'shake');play([Tx(D.P.tryAgain)])}}},'[data-a=hear]',15000);
+if(r===0)play([Tx(D.P.silly)])};round()}
+const GAMES={memory:[memoryGame,'Memory Cards','🃏'],ispy:[ispyGame,'I Spy','🔍'],feed:[feedGame,'Feed the Unicorn','🥕'],rhyme:[rhymeGame,'Rhyme Time','🎵'],missing:[missingGame,'Missing Letter','🔤'],silly:[sillyGame,'Silly or Sensible','🤪']};
+const GAME_ORDER=['memory','ispy','feed','rhyme','missing','silly'];
 function gamesMenu(){sess=null;render(`<div class="world done-screen"><div class="card big-card"><h1>Fun games</h1><p>${esc(D.P.gamesPick)}</p>
 <div class="gamepick">${GAME_ORDER.map(g=>`<button class="gp" data-a="g" data-g="${g}"><span>${GAMES[g][2]}</span>${GAMES[g][1]}</button>`).join('')}</div>
 <div class="row"><button class="btn" data-a="home">Home</button></div></div></div>`,{g:b=>{unlock();preload();startGame(b.dataset.g)}});play([Tx(D.P.gamesPick)])}
@@ -675,7 +711,7 @@ const TRIALS={stones:[stonesItem,'Stepping Stones'],spell:[spellItem,'Magic Spel
 // ---------- chapters ----------
 function startChapter(ci){const c=D.CHAPTERS[ci];const d=A.days[today()]||(A.days[today()]={min:0,n:0});
 sess={ci,c,step:0,earned:0,mult:d.n>=1?.5:1,start:Date.now(),part:0,first:!A.done.includes(c.id),
-steps:[{p:0},{t:c.trials[0]},{t:c.trials[1]},{p:1},{c:1},{g:GAME_ORDER[ci%3]},{t:c.trials[2]},{t:c.trials[3]},{p:2},{q:1},{w:1}]};
+steps:[{p:0},{t:c.trials[0]},{t:c.trials[1]},{p:1},{c:1},{g:GAME_ORDER[ci%GAME_ORDER.length]},{t:c.trials[2]},{t:c.trials[3]},{p:2},{q:1},{w:1}]};
 d.n++;save();
 if(AU.man){const si=AU.man.sprites.indexOf('story-'+A.uni.name+'.mp3');if(si>=0)loadSprite(si).catch(()=>{})}
 runStep()}

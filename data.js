@@ -82,6 +82,17 @@ const LOOK = {cat:[['cap','🧢'],['can','🥫']],hat:[['hut','🛖'],['ham','�
  night:[['light','💡'],['knot','🪢']],light:[['night','🌃'],['lips','👄']],star:[['car','🚗'],['stairs','🪜']],car:[['star','⭐'],['cat','🐱']],fork:[['frog','🐸'],['cork','🍾']],
  cow:[['owl','🦉'],['cat','🐱']],cloud:[['clown','🤡'],['crowd','👥']],bird:[['bed','🛏️'],['beard','🧔']],leaf:[['loaf','🍞'],['leg','🦵']],snow:[['snail','🐌'],['bow','🎀']],
  coin:[['corn','🌽'],['cone','🍦']],shark:[['shirt','👕'],['park','🏞️']],queen:[['green','🟩'],['quilt','🛏️']],owl:[['bowl','🥣'],['cow','🐄']],boy:[['bow','🎀'],['toy','🧸']]};
+
+const RHYMES = [[['cat','🐱'],['hat','🎩'],['bat','🦇']],[['fox','🦊'],['box','📦']],[['ring','💍'],['king','🤴']],[['boat','⛵'],['goat','🐐'],['coat','🧥']],
+ [['rain','🌧️'],['train','🚆'],['chain','⛓️']],[['night','🌃'],['light','💡'],['kite','🪁']],[['star','⭐'],['car','🚗'],['jar','🫙']],[['moon','🌙'],['spoon','🥄']],
+ [['tree','🌳'],['bee','🐝'],['key','🔑']],[['sock','🧦'],['rock','🪨'],['clock','⏰']],[['bug','🐛'],['mug','☕']],[['hen','🐔'],['pen','🖊️'],['ten','🔟']],
+ [['fish','🐟'],['dish','🍽️']],[['cake','🎂'],['snake','🐍']],[['bone','🦴'],['cone','🍦'],['phone','📱']],[['rose','🌹'],['nose','👃']],[['duck','🦆'],['truck','🚚']],
+ [['bed','🛏️'],['sled','🛷'],['bread','🍞']],[['frog','🐸'],['log','🪵'],['dog','🐶']],[['shell','🐚'],['bell','🔔']],[['bear','🐻'],['pear','🍐'],['chair','🪑']],
+ [['mouse','🐭'],['house','🏠']],[['snail','🐌'],['whale','🐋'],['nail','💅']]];
+const SILLY = [['The cat is on the mat.',1],['A fish can swim.',1],['The sun is hot.',1],['Birds can fly in the sky.',1],['We eat cake at a party.',1],['A cow says moo.',1],
+ ['You wear a hat on your head.',1],['Snow is cold and white.',1],['A duck can swim in the pond.',1],['We sleep in a bed at night.',1],['Bees make honey.',1],['A clock tells the time.',1],
+ ['The pig can fly to the moon.',0],['A fish can ride a bike.',0],['The dog has six legs.',0],['We eat soup with a fork.',0],['The sun is blue and cold.',0],['A cow can drive a car.',0],
+ ['You wear socks on your nose.',0],['The cat is bigger than a house.',0],['Snow is hot like fire.',0],['A frog can bake a cake.',0],['The moon is made of cheese.',0],['A snail can run very fast.',0]];
 const BRANCH = {
 "c1": {
 "ask": "\"Which way is my home?\" asked Pip. \"Shall we go by the stream, or through the ferns?\"",
@@ -484,6 +495,12 @@ const P = {
  notThat:'Hmm, that is not what I asked for.',
  bonus:'Bonus game!',
  gamesPick:'Which game would you like to play?',
+ rhyme:'Which picture rhymes with',
+ rhymeIntro:'Rhyming words sound the same at the end, like cat and hat.',
+ missing:'Which letter is missing? Drag it into the gap, or tap it.',
+ silly:'Read the sentence. Is it sensible, or is it silly?',
+ sensible:'Sensible!',
+ sillyYes:'Silly!',
  tada:'Ta-da!',
  adventureDone:'You finished the whole adventure! You can play any chapter again with new words.',
  needStars:'You need more stars. Read some more to earn them!',
@@ -510,6 +527,7 @@ function speechList(){
   b.opts.forEach((o, k) => { addT(o[0], 'texts'); addWords(o[0]); addWords(o[2].replace(/\{U\}/g, '')); NAMES.forEach(n => add('b:' + id + ':' + k + ':' + n, o[2].replace(/\{U\}/g, n), 'branch-' + n)); });
   if (b.echo) b.echo.lines.forEach(l => { addT(l, 'texts'); addWords(l); });
   addWords(b.w[0].replace(/\{[UAB]\}/g, '')); b.w[1].forEach(addWords); b.w[2].forEach(addWords); });
+ RHYMES.flat().forEach(r => addWords(r[0])); SILLY.forEach(x => { addT(x[0], 'texts'); addWords(x[0]); });
  ISPY_CLUES.forEach(c => { addT(c[0], 'texts'); addWords(c[0]); }); FEED_CLUES.forEach(c => { addT(c[0], 'texts'); addWords(c[0]); }); FOODS.forEach(f => addWords(f[0]));
  NAMES.forEach(n => addT(n));
  SCENES.forEach(s => { addT(s.n); addWords(s.n); });
@@ -534,6 +552,6 @@ function speechList(){
  return items;
 }
 
-return {norm, wkey, tkey, SND, WORDS, TILE_POOL, SIGHT, RIDDLES, PATHS, BUILD, EXTRA_TILES, PLACE, NAMES, SCENES, FRIENDS, TREASURES, CHAPTERS, P, PRAISE, FUNNY, HELPER, ISPY_CLUES, FOODS, FEED_CLUES, BRANCH, LOOK, speechList};
+return {norm, wkey, tkey, SND, WORDS, TILE_POOL, SIGHT, RIDDLES, PATHS, BUILD, EXTRA_TILES, PLACE, NAMES, SCENES, FRIENDS, TREASURES, CHAPTERS, P, PRAISE, FUNNY, HELPER, ISPY_CLUES, FOODS, FEED_CLUES, BRANCH, LOOK, RHYMES, SILLY, speechList};
 })();
 if (typeof module !== 'undefined') module.exports = D;
