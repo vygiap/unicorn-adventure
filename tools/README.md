@@ -1,0 +1,5 @@
+Audio rebuild: voice is Kokoro (kokoro-onnx, voice bf_emma, lang en-gb). Model files come from
+github.com/thewh1teagle/kokoro-onnx releases (model-files-v1.0). Steps:
+1. node -e "const D=require('../data.js');fs=require('fs');fs.writeFileSync('/tmp/abuild/items.json',JSON.stringify(D.speechList()));fs.writeFileSync('/tmp/abuild/snd.json',JSON.stringify(D.SND))"
+2. python gen_audio.py  -> /tmp/abuild/out (sprites + manifest.json); copy into ../audio/
+Any new text in data.js needs a rebuild, or the game falls back to the iPad voice for it.
