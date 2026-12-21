@@ -66,6 +66,302 @@ const SCENES = [
 const FRIENDS = {pip:['Pip the fox','🦊'],clover:['Clover the bunny','🐰'],splash:['Splash the otter','🦦'],hoot:['Hoot the owl','🦉'],ember:['Ember the dragon','🐉']};
 const TREASURES = {acorn:['Golden acorn','🌰'],lamp:['Glowing mushroom','🍄'],crown:['Flower crown','🌸'],crystal:['Rainbow crystal','💎'],bell:['Silver bell','🔔'],medal:['Bravest unicorn medal','🏅']};
 
+const BRANCH = {
+"c1": {
+"ask": "\"Which way is my home?\" asked Pip. \"Shall we go by the stream, or through the ferns?\"",
+"opts": [
+[
+"by the stream",
+"💧",
+"{U} and Pip walked by the stream. The water went splish and splash. Pip found a shiny shell and put it in his pocket."
+],
+[
+"through the ferns",
+"🌿",
+"{U} and Pip pushed through the ferns. The leaves tickled their noses. A sleepy hedgehog waved hello as they went by."
+]
+],
+"w": [
+"{U} helped a {A} fox find his {B}.",
+[
+"little",
+"lost",
+"sad"
+],
+[
+"den",
+"home",
+"way"
+]
+]
+},
+"c2": {
+"ask": "\"Look!\" whispered Pip. \"Shall we follow the lights, or sit and watch them?\"",
+"opts": [
+[
+"follow the lights",
+"✨",
+"{U} followed the twinkly lights deeper into the forest. They led to a ring of mushrooms that glowed blue and pink."
+],
+[
+"sit and watch",
+"👀",
+"{U} and Pip sat on a log and watched. The lights danced closer and closer, until mushrooms glowed all around them."
+]
+],
+"w": [
+"The mushrooms glowed {A} like {B}.",
+[
+"blue",
+"pink",
+"gold"
+],
+[
+"stars",
+"the moon",
+"fireflies"
+]
+],
+"echo": {
+"from": "c1",
+"lines": [
+"Pip still had the shiny shell from the stream.",
+"Pip said the sleepy hedgehog was his friend now."
+]
+}
+},
+"c3": {
+"ask": "\"Where shall we look first?\" asked Clover. \"Under the sunflowers, or in the haystack?\"",
+"opts": [
+[
+"under the sunflowers",
+"🌻",
+"{U} looked under the big sunflowers. Three carrots were hiding in the shade, with a bee buzzing on each one!"
+],
+[
+"in the haystack",
+"🌾",
+"{U} dug into the haystack with her nose. Out popped four carrots, and lots of straw stuck to her horn!"
+]
+],
+"w": [
+"{U} and Clover found {A} carrots in the {B}.",
+[
+"lots of",
+"ten",
+"orange"
+],
+[
+"field",
+"grass",
+"sunflowers"
+]
+]
+},
+"c4": {
+"ask": "\"He looks sad,\" said Clover. \"Shall we sing him a song, or tell him a joke?\"",
+"opts": [
+[
+"sing a song",
+"🎵",
+"{U} sang a happy song about the sun. The scarecrow tapped his foot, and a crow on his hat began to sing too."
+],
+[
+"tell a joke",
+"😄",
+"\"Why did the cow jump over the moon?\" asked {U}. \"To get to the other side!\" The scarecrow laughed so much that straw fell out of his sleeves."
+]
+],
+"w": [
+"{U} made the scarecrow a {A} crown of {B}.",
+[
+"pretty",
+"yellow",
+"big"
+],
+[
+"flowers",
+"daisies",
+"leaves"
+]
+],
+"echo": {
+"from": "c3",
+"lines": [
+"Clover still had a sunflower petal on her ear.",
+"Clover was still picking straw out of her fur."
+]
+}
+},
+"c5": {
+"ask": "\"There are big stones and little stones,\" said Splash. \"Which ones will you hop on?\"",
+"opts": [
+[
+"the big stones",
+"🪨",
+"The big stones were flat and wide. {U} hopped on them like a giant. Boom, boom, boom!"
+],
+[
+"the little stones",
+"🐾",
+"The little stones were close together. {U} hopped across on tiptoe. Tip, tap, tip, tap!"
+]
+],
+"w": [
+"{U} hopped {A} across the {B}.",
+[
+"fast",
+"slowly",
+"carefully"
+],
+[
+"river",
+"stones",
+"water"
+]
+]
+},
+"c6": {
+"ask": "\"What shall I do with my pearl?\" asked Splash. \"Keep it in my shell box, or wear it on a necklace?\"",
+"opts": [
+[
+"in the shell box",
+"🐚",
+"Splash put the pearl in her shell box with her other treasures. \"Now it will be safe,\" she said, and shut the lid with a click."
+],
+[
+"on a necklace",
+"📿",
+"Splash put the pearl on a string of river weed. She wore it as a necklace, and it shone in the sun."
+]
+],
+"w": [
+"Splash found her {A} pearl near a {B}.",
+[
+"shiny",
+"white",
+"lost"
+],
+[
+"rock",
+"fish",
+"plant"
+]
+]
+},
+"c7": {
+"ask": "\"There are two paths,\" said Hoot. \"Shall we take the windy path, or the snowy path?\"",
+"opts": [
+[
+"the windy path",
+"🌬️",
+"On the windy path, the wind pulled at the mane of {U}. Hoot held on tight to a branch and hooted, \"Whoo-hoo!\""
+],
+[
+"the snowy path",
+"❄️",
+"On the snowy path, {U} left little hoof prints in the snow. Hoot made a tiny snow owl beside the path."
+]
+],
+"w": [
+"{U} climbed {A} the {B} mountain.",
+[
+"up",
+"high up",
+"to the top of"
+],
+[
+"cold",
+"windy",
+"tall"
+]
+]
+},
+"c8": {
+"ask": "\"Before the riddles,\" said Hoot, \"shall we say hello to Grumble, or give him a snack?\"",
+"opts": [
+[
+"say hello",
+"👋",
+"\"Hello, Mister Grumble,\" said {U} politely. The troll blinked. \"Nobody ever says hello to me,\" he said, and his ears went pink."
+],
+[
+"give him a snack",
+"🍪",
+"{U} gave Grumble a cookie. He ate it in one big bite. \"Yum,\" he said. \"But you still need to answer my riddles!\""
+]
+],
+"w": [
+"Grumble the troll gave {U} a {A} {B}.",
+[
+"silver",
+"shiny",
+"little"
+],
+[
+"bell",
+"prize",
+"gift"
+]
+]
+},
+"c9": {
+"ask": "\"There are two doors,\" said Ember. \"Shall we try the big front door, or the little side door?\"",
+"opts": [
+[
+"the front door",
+"🚪",
+"The front door was huge and covered in stars. {U} touched it with her horn, and the stars began to glow."
+],
+[
+"the side door",
+"🗝️",
+"The side door was tiny and covered in leaves. {U} had to bend down low, and Ember giggled."
+]
+],
+"w": [
+"Ember the {A} dragon did a {B} loop.",
+[
+"little",
+"happy",
+"red"
+],
+[
+"big",
+"fast",
+"happy"
+]
+]
+},
+"c10": {
+"ask": "\"What shall we play first?\" asked Ember. \"Hide and seek, or a dancing game?\"",
+"opts": [
+[
+"hide and seek",
+"🙈",
+"Pip hid behind a flag, and Clover hid under the table. {U} found everyone, but nobody could find Hoot. He was asleep on the tower!"
+],
+[
+"a dancing game",
+"💃",
+"Everyone danced in the great hall. Splash did a wiggle, Clover did a hop, and {U} twirled until her mane went fluffy."
+]
+],
+"w": [
+"At the party, we {A} and ate {B}.",
+[
+"danced",
+"sang",
+"played"
+],
+[
+"cake",
+"jelly",
+"cookies"
+]
+]
+}
+};
 const CHAPTERS = [
  {id:'c1',scene:0,title:'Into the Whispering Forest',pages:[
   '{U} trotted to the edge of the Whispering Forest. The trees were tall and green. Then a little voice said, "Help me, please!"',
@@ -155,6 +451,12 @@ const P = {
  pickName:'What is your unicorn called?',
  comeBack:'Come back tomorrow for the next chapter!',
  yum:'Yum! Thank you!',
+ choose:'What should we do? Read both choices, then pick one.',
+ writeIntro:'Now write a page for your book! Choose the words you like.',
+ writeOrder:'Now put your sentence in the right order.',
+ spellYours:'Can you spell your word?',
+ bookPage:'A new page for your book!',
+ myBook:'This is your book of adventures. Tap a page to hear it.',
  memory:'Find the pairs! Turn over two cards. Match each word to its picture.',
  pair:'You found a pair!',
  allPairs:'You found all the pairs!',
@@ -188,6 +490,10 @@ function speechList(){
  Object.keys(SND).forEach(k => add('s:' + k, k, 'core', 'sound'));
  Object.values(P).forEach(s => addT(s)); PRAISE.forEach(s => addT(s));
  FUNNY.forEach(f => addT(f[1])); addT(HELPER[0]);
+ Object.keys(BRANCH).forEach(id => { const b = BRANCH[id]; addT(b.ask, 'texts'); addWords(b.ask);
+  b.opts.forEach((o, k) => { addT(o[0], 'texts'); addWords(o[0]); addWords(o[2].replace(/\{U\}/g, '')); NAMES.forEach(n => add('b:' + id + ':' + k + ':' + n, o[2].replace(/\{U\}/g, n), 'branch-' + n)); });
+  if (b.echo) b.echo.lines.forEach(l => { addT(l, 'texts'); addWords(l); });
+  addWords(b.w[0].replace(/\{[UAB]\}/g, '')); b.w[1].forEach(addWords); b.w[2].forEach(addWords); });
  ISPY_CLUES.forEach(c => { addT(c[0], 'texts'); addWords(c[0]); }); FEED_CLUES.forEach(c => { addT(c[0], 'texts'); addWords(c[0]); }); FOODS.forEach(f => addWords(f[0]));
  NAMES.forEach(n => addT(n));
  SCENES.forEach(s => { addT(s.n); addWords(s.n); });
@@ -212,6 +518,6 @@ function speechList(){
  return items;
 }
 
-return {norm, wkey, tkey, SND, WORDS, TILE_POOL, SIGHT, RIDDLES, PATHS, BUILD, EXTRA_TILES, PLACE, NAMES, SCENES, FRIENDS, TREASURES, CHAPTERS, P, PRAISE, FUNNY, HELPER, ISPY_CLUES, FOODS, FEED_CLUES, speechList};
+return {norm, wkey, tkey, SND, WORDS, TILE_POOL, SIGHT, RIDDLES, PATHS, BUILD, EXTRA_TILES, PLACE, NAMES, SCENES, FRIENDS, TREASURES, CHAPTERS, P, PRAISE, FUNNY, HELPER, ISPY_CLUES, FOODS, FEED_CLUES, BRANCH, speechList};
 })();
 if (typeof module !== 'undefined') module.exports = D;

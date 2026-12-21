@@ -283,6 +283,26 @@ button.w:active,button.w.hl{background:#ffe680}
 .gp{display:flex;flex-direction:column;align-items:center;gap:6px;width:170px;padding:18px 10px;border-radius:24px;font-size:22px;font-weight:700;background:#fff;border:3px solid var(--acc);box-shadow:0 6px 0 #c9b8e8}
 .gp span{font-size:56px}
 @media(max-width:520px){.mem{gap:8px}.plate{min-width:110px}}
+/* v5: choices and book */
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:14px 0}
+.choice{display:flex;flex-direction:column;align-items:center;gap:8px;padding:18px 12px;border-radius:26px;background:#fff;border:4px solid #e3d4ff;box-shadow:0 8px 0 #c9b8e8;font-size:clamp(22px,3.4vw,30px);font-weight:700;color:#3b2160}
+.choice .ce{font-size:clamp(56px,9vw,84px);line-height:1}
+.choice.chosen{border-color:#ffd84d;background:#fff7c2;transform:scale(1.04)}
+.echo{font-style:italic;color:#6b4a8e}
+.bookpage{background:#fffaf0;border-radius:26px;padding:14px;box-shadow:0 8px 24px rgba(90,50,140,.15),inset 0 0 0 3px #f0e2c4;margin:8px 0 14px}
+.bp-pic{position:relative;height:min(24vh,200px);border-radius:18px;overflow:hidden}
+.bp-pic>svg.bg{position:absolute;inset:0;width:100%;height:100%}
+.bp-pic .actors{position:absolute;left:6%;right:6%;bottom:4%;height:70%;display:flex;align-items:flex-end;gap:10px}
+.bp-pic .actors .uni{height:100%;width:auto}
+.bp-pic .actors .fr{font-size:clamp(40px,7vw,64px);line-height:1}
+.bp-tag{position:absolute;top:10px;right:12px;background:rgba(255,255,255,.9);border-radius:999px;padding:4px 12px;font-weight:700;color:#6b3fb0;font-size:15px}
+.bp-s{font-family:Andika,sans-serif;font-size:clamp(26px,4vw,36px);line-height:1.7;color:#3b2160;margin:12px 6px 6px;text-align:center}
+.gap{display:inline-block;min-width:120px;border-bottom:4px dashed #b98bff;margin:0 4px;padding:0 8px;line-height:1.3;border-radius:8px;cursor:pointer}
+.gap.cur{background:#fff3b0;border-bottom-color:#ffb84d;animation:pulse 1.4s infinite}
+.gap.full{border-bottom-style:solid;color:#6b3fb0;background:#f3e9ff}
+@keyframes pulse{50%{box-shadow:0 0 0 6px rgba(255,216,77,.45)}}
+.kw{border-radius:8px;padding:0 2px;transition:background .15s}
+.kw.hl{background:#ffd84d}
 </style>
 </head>
 <body>
@@ -324,13 +344,13 @@ fetch('audio/manifest.json').then(r=>r.json()).then(m=>{AU.man=m}).catch(()=>{})
 function actx(){if(!AU.ctx){const C=window.AudioContext||window.webkitAudioContext;if(C){try{AU.ctx=new C({sampleRate:24000})}catch(e){AU.ctx=new C()}}}return AU.ctx}
 function unlock(){try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}const c=actx();if(!c)return;if(c.state!=='running')c.resume();if(!AU.unlocked){AU.unlocked=1;const b=c.createBuffer(1,1,22050),s=c.createBufferSource();s.buffer=b;s.connect(c.destination);s.start(0)}}
 function loadSprite(i){if(AU.buf[i])return Promise.resolve(AU.buf[i]);if(!AU.loading[i])AU.loading[i]=fetch('audio/'+AU.man.sprites[i]).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(ab=>new Promise((res,rej)=>actx().decodeAudioData(ab,res,rej))).then(b=>(AU.buf[i]=b)).catch(e=>{delete AU.loading[i];throw e});return AU.loading[i]}
-function preload(){if(!AU.man||!actx())return;AU.man.sprites.forEach((n,i)=>{if(!n.startsWith('story-')||n==='story-'+A.uni.name+'.mp3')loadSprite(i).catch(()=>{})})}
+function preload(){if(!AU.man||!actx())return;AU.man.sprites.forEach((n,i)=>{if(!/^(story|branch)-/.test(n)||n==='story-'+A.uni.name+'.mp3'||n==='branch-'+A.uni.name+'.mp3')loadSprite(i).catch(()=>{})})}
 function stopAudio(){AU.src.forEach(s=>{try{s.stop()}catch(e){}});AU.src=[];try{speechSynthesis.cancel()}catch(e){}}
 let playId=0;
-async function play(list){const id=++playId;stopAudio();const c=actx();const parts=[];
+async function play(list,each){const id=++playId;stopAudio();const c=actx();const parts=[];
 for(const it of list){const cl=AU.man&&AU.man.clips[it.k];if(cl&&c){try{parts.push({b:await loadSprite(cl[0]),st:cl[1],d:cl[2]})}catch(e){parts.push(null)}}else parts.push(null)}
 if(id!==playId)return;
-if(c&&parts.every(Boolean)){if(c.state!=='running')c.resume();let t=c.currentTime+.04;for(const p of parts){const s=c.createBufferSource();s.buffer=p.b;s.connect(c.destination);s.start(t,p.st,p.d);AU.src.push(s);t+=p.d+.15}}
+if(c&&parts.every(Boolean)){if(c.state!=='running')c.resume();let t=c.currentTime+.04;parts.forEach((p,i)=>{const s=c.createBufferSource();s.buffer=p.b;s.connect(c.destination);s.start(t,p.st,p.d);AU.src.push(s);if(each){const ms=(t-c.currentTime)*1000;later(()=>{if(id===playId)each(i)},ms)}t+=p.d+.15});if(each){const ms=(t-c.currentTime)*1000;later(()=>{if(id===playId)each(-1)},ms)}}
 else{try{const u=new SpeechSynthesisUtterance(list.map(x=>x.x).join('. '));const v=speechSynthesis.getVoices().find(x=>/en[-_](AU|GB)/i.test(x.lang));if(v)u.voice=v;u.rate=.85;speechSynthesis.speak(u)}catch(e){}}}
 addEventListener('pointerdown',unlock,{capture:true});
 
@@ -571,6 +591,71 @@ $('.stage2 .me').classList.add('mouth');
 dragKit({sel:'.plate',drop:'.stage2',onDrop:s=>H.food(s)});
 play(easy?(r===0?[Tx(D.P.feedHow),...voice]:voice):(r===0?[Tx(D.P.feedRead),Tx(D.P.feedHow)]:[]))};
 round()}
+// ---------- story choices and the book ----------
+const BR=(id,k)=>({k:'b:'+id+':'+k+':'+A.uni.name,x:D.BRANCH[id].opts[k][2].replace(/\{U\}/g,uname())});
+const tokS=s=>String(s).split(' ').filter(Boolean);
+const sentAudio=s=>tokS(s).map(w=>{const n=w.replace(/[^A-Za-z']/g,'');return D.NAMES.includes(n)?Tx(n):W(n)});
+const spans=s=>tokS(s).map(w=>`<span class="kw">${esc(w)}</span>`).join(' ');
+function readKaraoke(s,sel){const hl=i=>document.querySelectorAll(sel+' .kw').forEach((e,j)=>e.classList.toggle('hl',j===i));play(sentAudio(s),hl)}
+function choiceStep(next){const c=sess.c,b=D.BRANCH[c.id];if(!b)return next();const g=guide();let done=false;
+view(`${stage()}${bubble(g,`<div class="passage">${words(b.ask)}</div>`,hearBtn())}
+<div class="choices">${b.opts.map((o,k)=>`<button class="choice" data-a="pick" data-k="${k}"><span class="ce">${o[1]}</span><span class="ct">${esc(o[0])}</span></button>`).join('')}</div>`,{
+hear:()=>play([Tx(b.ask)]),
+pick:btn=>{if(done)return;done=true;const k=+btn.dataset.k;A.choices=A.choices||{};A.choices[c.id]=k;save();sfx('magic');sparkle(btn);btn.classList.add('chosen');anim($('.stage2 .pal'),'cheer');play([Tx(b.opts[k][0])]);armHint(null);later(()=>branchPage(k,next),1500)}},'[data-a=hear]',15000);
+play([Tx(D.P.choose)])}
+function branchPage(k,next){const c=sess.c,sc=D.SCENES[c.scene],o=D.BRANCH[c.id].opts[k];const txt=o[2].replace(/\{U\}/g,uname());const fid=FR_BY_SCENE[c.scene];
+const fr=(A.friends.includes(fid)||c.friend===fid)?`<span class="fr">${D.FRIENDS[fid][1]}</span>`:'';
+view(`<div class="illus">${sceneSVG(sc.id)}<div class="actors">${uniSVG(A.uni)}${fr}<span class="fr">${o[1]}</span></div></div>
+<div class="card story"><div class="passage">${words(txt)}</div>
+<div class="row"><button class="btn say" data-a="hear">Read to me</button><button class="btn go big" data-a="nx">Next</button></div></div>`,{hear:()=>play([BR(c.id,k)]),nx:next},'[data-a=nx]',20000)}
+function writeStep(next){const c=sess.c,b=D.BRANCH[c.id];if(!b)return next();const L=lvl('build'),t=tier(L);const [frame,As,Bs]=b.w;
+let a=null,bb=t>=2?null:Bs[0];const oA=shuffle(As),oB=shuffle(Bs);
+const fill=()=>frame.replace('{U}',uname()).replace('{A}',a).replace('{B}',bb);
+const gapNow=()=>a===null?'A':bb===null?'B':null;
+const draw=()=>{const gp=gapNow();const parts=frame.replace('{U}',uname()).split(/(\{A\}|\{B\})/);
+const sent=parts.map(x=>x==='{A}'||x==='{B}'?(g=>{const v=g==='A'?a:bb;return `<span class="gap droppy ${gp===g?'cur':''} ${v?'full':''}" data-a="gap" data-g="${g}">${v?esc(v):'&nbsp;'}</span>`})(x[1]):esc(x)).join('');
+const list=gp==='A'?oA:gp==='B'?oB:[];
+view(`<div class="bookpage"><div class="bp-pic">${sceneSVG(D.SCENES[c.scene].id)}<div class="actors">${uniSVG(A.uni)}</div><span class="bp-tag">📖 My book</span></div><p class="bp-s">${sent}</p></div>
+<p class="lead">${gp?'Drag or tap a word to fill the gap. Tap a word in the gap to change it.':'Is your sentence just right?'}</p>
+${gp?`<div class="tiles">${list.map(w=>`<button class="tile wtile" data-a="word" data-w="${esc(w)}">${esc(w)}</button>`).join('')}</div>`:
+`<div class="row"><button class="btn" data-a="redo">Change words</button><button class="btn go big" data-a="ok2">Yes, it is!</button></div>`}`,{
+word:btn=>{const w=btn.dataset.w;sfx('tap');play(sentAudio(w));if(gapNow()==='A')a=w;else bb=w;draw();if(!gapNow())later(()=>readKaraoke(fill(),'.bp-s'),900)},
+gap:g=>{if(g.dataset.g==='A')a=null;else if(t>=2)bb=null;draw()},
+redo:()=>{a=null;if(t>=2)bb=null;draw()},
+ok2:()=>{const s=fill();const fin=()=>finishPage(s,next);const ord=()=>t>=3?orderSentence(s,fin):fin();if(L>=5&&/^[a-z]{3,6}$/.test(a))spellYours(a,ord);else ord()}},gp?'.tiles .tile':'[data-a=ok2]',12000);
+dragKit({sel:'.tiles .tile',drop:'.gap',onDrop:s=>H.word(s)})};
+draw();play([Tx(D.P.bookPage),Tx(D.P.writeIntro)])}
+function spellYours(w,done){const dis=shuffle('aeioustrnmlpdb'.split('').filter(x=>!w.includes(x))).slice(0,2);const tiles=shuffle([...w.split(''),...dis]);let ch=[],tries=0;
+let draw=()=>{view(`${bubble(guide(),`<p class="say-t">${esc(D.P.spellYours)}</p>`,hearBtn('Hear the word'))}
+<div class="slotrow pot droppy">${ch.length?ch.map(k=>`<span class="tile">${esc(tiles[k])}</span>`).join(''):'<span class="hint">Drag or tap the letters into the pot</span>'}</div>
+<div class="tiles">${tiles.map((x,k)=>`<button class="tile" data-a="tile" data-k="${k}" ${ch.includes(k)?'disabled':''}>${esc(x)}</button>`).join('')}</div>
+<div class="row"><button class="btn" data-a="clear">Start again</button><button class="btn go big" data-a="check" ${ch.length?'':'disabled'}>Check</button></div>`,{
+hear:()=>play([W(w)]),tile:b=>{sfx('tap');ch.push(+b.dataset.k);draw()},clear:()=>{ch=[];draw()},
+check:b=>{if(ch.map(k=>tiles[k]).join('')===w){earn(1);react(true,b);sfx('magic');play([W(w),Tx(pick(D.PRAISE))]);armHint(null);feedback(true,'✨ '+w+' ✨',done,1800)}
+else{tries++;react(false,b);armHint(null);if(tries<2){play([Tx(D.P.tryAgain),W(w)]);feedback(false,'Try again!',()=>{ch=[];draw()},1200)}else{play([W(w)]);feedback(false,'It is spelled '+w.split('').join(' - '),done,2600)}}}},()=>ch.length?'[data-a=check]':'.tiles .tile:not([disabled])');
+dragKit({sel:'.tiles .tile',drop:'.slotrow',onDrop:s=>H.tile(s)})};
+draw();play([Tx(D.P.spellYours),W(w)])}
+function orderSentence(s,done){const ws=tokS(s);let tiles=shuffle(ws);if(tiles.join(' ')===s)tiles=tiles.reverse();let ch=[],tries=0;
+let draw=()=>{view(`${bubble(guide(),`<p class="say-t">${esc(D.P.writeOrder)}</p><p class="small" style="margin:2px 0 0">Start with the capital letter. End with the full stop.</p>`,'<button class="btn say" data-a="hear">Read to me</button>')}
+<div class="slotrow line droppy">${ch.length?ch.map(k=>`<span class="tile wtile">${esc(tiles[k])}</span>`).join(''):'<span class="hint">Drag or tap the words onto the line</span>'}</div>
+<div class="tiles">${tiles.map((x,k)=>`<button class="tile wtile" data-a="tile" data-k="${k}" ${ch.includes(k)?'disabled':''}>${esc(x)}</button>`).join('')}</div>
+<div class="row"><button class="btn" data-a="clear">Start again</button><button class="btn go big" data-a="check" ${ch.length===ws.length?'':'disabled'}>Done</button></div>`,{
+hear:()=>play(sentAudio(s)),tile:b=>{const k=+b.dataset.k;sfx('tap');ch.push(k);play(sentAudio(tiles[k]));draw()},clear:()=>{ch=[];draw()},
+check:b=>{if(ch.map(k=>tiles[k]).join(' ')===s){earn(1);react(true,b);armHint(null);feedback(true,pick(D.PRAISE),done,1500)}
+else{tries++;react(false,b);armHint(null);if(tries<2){play([Tx(D.P.tryAgain)]);feedback(false,'Try again!',()=>{ch=[];draw()},1100)}else{play(sentAudio(s));feedback(false,s,done,3200)}}}},()=>ch.length>=ws.length?'[data-a=check]':'.tiles .tile:not([disabled])');
+dragKit({sel:'.tiles .tile',drop:'.slotrow',onDrop:x=>H.tile(x)})};
+draw();play([Tx(D.P.writeOrder)])}
+function finishPage(s,next){const c=sess.c;A.book=A.book||{};A.book[c.id]={s,d:today()};save();earn(2);sfx('fanfare');
+view(`<div class="bookpage"><div class="bp-pic">${sceneSVG(D.SCENES[c.scene].id)}<div class="actors">${uniSVG(A.uni)}</div><span class="bp-tag">📖 Page ${D.CHAPTERS.indexOf(c)+1}</span></div><p class="bp-s">${spans(s)}</p></div>
+<p class="lead">This page is now in your book!</p><div class="row"><button class="btn say" data-a="rd">Read my page</button><button class="btn go big" data-a="nx">Next</button></div>`,{rd:()=>readKaraoke(s,'.bp-s'),nx:next},'[data-a=nx]',15000);
+sparkle($('.bp-s'));later(()=>readKaraoke(s,'.bp-s'),700)}
+function myBook(){sess=null;const bk=A.book||{};const pages=D.CHAPTERS.filter(c=>A.done.includes(c.id)||bk[c.id]);
+render(`<div class="world"><header class="bar"><button class="btn" data-a="home">Home</button><div class="prog"><b>${esc(uname())}'s Book of Adventures</b><span>${Object.keys(bk).length} page${Object.keys(bk).length===1?'':'s'}</span></div><div class="purse">${purse()}</div></header><main class="stage">
+${pages.length?pages.map(c=>{const p=bk[c.id],b=D.BRANCH[c.id],ch=A.choices&&A.choices[c.id];const op=b&&ch!=null?b.opts[ch]:null;return `<div class="bookpage card">
+<div class="bp-pic">${sceneSVG(D.SCENES[c.scene].id)}<div class="actors">${uniSVG(A.uni)}${op?`<span class="fr">${op[1]}</span>`:''}</div><span class="bp-tag">Page ${D.CHAPTERS.indexOf(c)+1}</span></div>
+<h2 class="f">${esc(c.title)}</h2>${op?`<p class="small">You chose: ${esc(op[0])}</p>`:''}
+${p?`<p class="bp-s" id="s-${c.id}">${spans(p.s)}</p><div class="row"><button class="btn say" data-a="rd" data-c="${c.id}">Read my page</button></div>`:'<p class="small">Play this chapter again to write this page.</p>'}</div>`}).join(''):'<div class="card"><p>Your book is empty. Finish a chapter to write the first page!</p></div>'}
+</main></div>`,{rd:b=>{const id=b.dataset.c;readKaraoke(bk[id].s,'#s-'+id)}});play([Tx(D.P.myBook)])}
 const GAMES={memory:[memoryGame,'Memory Cards','🃏'],ispy:[ispyGame,'I Spy','🔍'],feed:[feedGame,'Feed the Unicorn','🥕']};
 const GAME_ORDER=['memory','ispy','feed'];
 function gamesMenu(){sess=null;render(`<div class="world done-screen"><div class="card big-card"><h1>Fun games</h1><p>${esc(D.P.gamesPick)}</p>
@@ -585,11 +670,13 @@ const TRIALS={stones:[stonesItem,'Stepping Stones'],spell:[spellItem,'Magic Spel
 // ---------- chapters ----------
 function startChapter(ci){const c=D.CHAPTERS[ci];const d=A.days[today()]||(A.days[today()]={min:0,n:0});
 sess={ci,c,step:0,earned:0,mult:d.n>=1?.5:1,start:Date.now(),part:0,first:!A.done.includes(c.id),
-steps:[{p:0},{t:c.trials[0]},{t:c.trials[1]},{p:1},{g:GAME_ORDER[ci%3]},{t:c.trials[2]},{t:c.trials[3]},{p:2},{q:1}]};
+steps:[{p:0},{t:c.trials[0]},{t:c.trials[1]},{p:1},{c:1},{g:GAME_ORDER[ci%3]},{t:c.trials[2]},{t:c.trials[3]},{p:2},{q:1},{w:1}]};
 d.n++;save();
 if(AU.man){const si=AU.man.sprites.indexOf('story-'+A.uni.name+'.mp3');if(si>=0)loadSprite(si).catch(()=>{})}
 runStep()}
 function runStep(){if(!sess)return;const s=sess.steps[sess.step];if(!s)return sess.solo?soloEnd():chapterEnd();const nx=()=>{sess.step++;runStep()};
+if(s.c){sess.label='Your choice';return choiceStep(nx)}
+if(s.w){sess.label='My book';return writeStep(nx)}
 if(s.g){const [fn,name]=GAMES[s.g];sess.label=(sess.solo?'':'Bonus game: ')+name;return fn(nx)}
 if('p' in s){sess.label=sess.c.title;return pageView(s.p,nx)}
 if(s.t){const [fn,name]=TRIALS[s.t];sess.label=name;return runItems(3,fn,nx)}
@@ -600,9 +687,10 @@ const fid=FR_BY_SCENE[c.scene];let fr='';
 if(c.id==='c10')fr=A.friends.map(f=>`<span class="fr">${D.FRIENDS[f][1]}</span>`).join('');
 else if(A.friends.includes(fid)||(c.friend&&pi>=1))fr=`<span class="fr">${D.FRIENDS[fid][1]}</span>`;
 if(c.id==='c8'&&pi>=0)fr+=pi>=1?'<span class="fr">🧌</span>':'';
+const bx=D.BRANCH[c.id],ec=pi===0&&bx&&bx.echo&&A.choices&&A.choices[bx.echo.from]!=null?bx.echo.lines[A.choices[bx.echo.from]]:null;
 view(`<div class="illus">${sceneSVG(sc.id)}<div class="actors">${uniSVG(A.uni)}${fr}</div></div>
-<div class="card story">${pi===0?`<h2>Chapter ${sess.ci+1}: ${esc(c.title)}</h2>`:''}<div class="passage">${words(txt)}</div>
-<div class="row"><button class="btn say" data-a="hear">Read to me</button><button class="btn go big" data-a="nx">Next</button></div></div>`,{hear:()=>play([PG(c,pi)]),nx:next},'[data-a=nx]',20000);
+<div class="card story">${pi===0?`<h2>Chapter ${sess.ci+1}: ${esc(c.title)}</h2>`:''}<div class="passage">${words(txt)}</div>${ec?`<div class="passage echo">${words(ec)}</div>`:''}
+<div class="row"><button class="btn say" data-a="hear">Read to me</button><button class="btn go big" data-a="nx">Next</button></div></div>`,{hear:()=>play(ec?[PG(c,pi),Tx(ec)]:[PG(c,pi)]),nx:next},'[data-a=nx]',20000);
 if(pi===0&&sess.ci===nextIdx()&&!A.done.length)play([Tx(D.P.story)])}
 function chapterEnd(){endTime();const c=sess.c,first=sess.first;let prizes='',voice=[Tx(D.P.chapterDone)];
 if(first){A.done.push(c.id);earn(5);
@@ -634,8 +722,8 @@ go:b=>startChapter(+b.dataset.ci)})}
 function home(){sess=null;const ni=nextIdx();const c=ni===null?null:D.CHAPTERS[ni];const sc=c?D.SCENES[c.scene].id:'castle';
 render(`<div class="home"><div class="hero">${sceneSVG(sc)}<div class="actors">${uniSVG(A.uni)}${A.friends.slice(-2).map(f=>`<span class="fr">${D.FRIENDS[f][1]}</span>`).join('')}</div></div>
 <div class="panel"><h1>Anna's Unicorn Adventure</h1><p class="next">${c?`Next: Chapter ${ni+1}, ${esc(c.title)}`:'You finished the adventure! Play any chapter again.'}</p>
-<div class="row"><button class="btn go big" data-a="cont">${A.done.length?'Continue':'Start the adventure'}</button><button class="btn" data-a="map">Map</button><button class="btn" data-a="games">Fun games</button><button class="btn" data-a="king">My unicorn</button>${(document.fullscreenEnabled||document.webkitFullscreenEnabled)?`<button class="btn" data-a="full">Full screen</button>`:""}</div></div>
-<button class="grown" data-a="gate">For grown-ups</button></div>`,{cont:()=>begin(),king:()=>kingdom(),gate:()=>gate(),full:()=>goFull(),games:()=>{goFull();unlock();preload();gamesMenu()}})}
+<div class="row"><button class="btn go big" data-a="cont">${A.done.length?'Continue':'Start the adventure'}</button><button class="btn" data-a="map">Map</button><button class="btn" data-a="book">📖 My book</button><button class="btn" data-a="games">Fun games</button><button class="btn" data-a="king">My unicorn</button>${(document.fullscreenEnabled||document.webkitFullscreenEnabled)?`<button class="btn" data-a="full">Full screen</button>`:""}</div></div>
+<button class="grown" data-a="gate">For grown-ups</button></div>`,{cont:()=>begin(),king:()=>kingdom(),gate:()=>gate(),full:()=>goFull(),games:()=>{goFull();unlock();preload();gamesMenu()},book:()=>{unlock();preload();myBook()}})}
 function goFull(){try{const d=document,e=d.documentElement;if(d.fullscreenElement||d.webkitFullscreenElement)return;const f=e.requestFullscreen||e.webkitRequestFullscreen;if(f){const r=f.call(e);if(r&&r.catch)r.catch(()=>{})}}catch(x){}}
 function begin(){goFull();unlock();preload();if(!A.uni.name)return nameUni(begin);if(!A.placed)return placement(begin);const ni=nextIdx();if(ni===null)return map();startChapter(ni)}
 function nameUni(cb){let sel=null;const draw=()=>render(`<div class="world done-screen"><div class="card big-card">${uniSVG(A.uni)}<h1>What is your unicorn called?</h1><p>Tap a name to hear it.</p>
@@ -684,6 +772,7 @@ const miss=Object.entries(A.missed).sort((a,b)=>b[1]-a[1]).slice(0,14);
 render(`<div class="parent"><header class="pbar"><h1>Grown-ups</h1><button class="btn" data-a="home">Back to the game</button></header><section class="pgrid">
 <div class="card"><h2>Time played</h2><p class="bigno">${td.min} min</p><p>today, ${td.n} chapter${td.n===1?'':'s'}. ${wk} min and ${ws} chapters in the last 7 days.</p></div>
 <div class="card"><h2>Adventure</h2><p class="bigno">${A.done.length} of ${D.CHAPTERS.length}</p><p>chapters finished. Friends: ${A.friends.length?A.friends.map(f=>esc(D.FRIENDS[f][0])).join(', '):'none yet'}.</p></div>
+<div class="card"><h2>Sentences in the book</h2>${Object.keys(A.book||{}).length?'<ul>'+D.CHAPTERS.filter(c=>(A.book||{})[c.id]).map(c=>`<li>${esc(A.book[c.id].s)}</li>`).join('')+'</ul>':'<p>None yet. A page is written at the end of each chapter.</p>'}</div>
 <div class="card"><h2>First-try accuracy</h2>${bars}<p class="small">"Read to me" or "Say the word" before answering counts as help, not a first-try success.</p></div>
 <div class="card"><h2>Levels (1 to 5)</h2>${lv}<p class="small">Levels go up after 7 of 8 right and down after 3 misses in a row. Level 1 is Year 1 sounds; level 5 is into Year 2 and beyond.</p><button class="btn" data-a="replace">Redo the magic test</button></div>
 <div class="card"><h2>Words and sentences to practise</h2>${miss.length?`<div class="chips">${miss.map(([w,n])=>`<span>${esc(w)} (${n})</span>`).join('')}</div>`:'<p>No misses yet.</p>'}</div>
