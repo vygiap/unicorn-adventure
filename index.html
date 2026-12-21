@@ -486,8 +486,13 @@ const toks=w=>w[1].split(' ').map(t=>{if(t==='|')return null;const [g,k]=t.split
 const hearBtn=(label)=>`<button class="btn say" data-a="hear">${label||'Read to me'}</button>`;
 
 // ---------- challenges ----------
+function lookAlikes(w,L){const tk=x=>Array.isArray(x[1])?x[1]:toks(x).filter(Boolean).map(t=>t.g);const me=tk(w),used=new Set([w[2]]);
+const score=x=>{const t=tk(x);let s=Math.random();if(t[0]===me[0])s+=2;if(t[t.length-1]===me[me.length-1])s+=2;if(t.length>1&&t.slice(-2).join()===me.slice(-2).join())s+=2;if(t.some(g=>/[aeiouy]/.test(g)&&me.includes(g)))s+=1;return s};
+const look=(D.LOOK[w[0]]||[]).map(([a,e])=>({w:[a,'',e],s:5+Math.random()}));
+const pool=D.WORDS[L].filter(x=>x[0]!==w[0]).map(x=>({w:x,s:score(x)}));
+const out=[];[...look,...pool].sort((a,b)=>b.s-a.s).forEach(o=>{if(out.length<2&&!used.has(o.w[2])&&o.w[0]!==w[0]){used.add(o.w[2]);out.push(o.w)}});return out}
 function stonesItem(i,next){const L=lvl('stones');const w=nextFrom('stones'+L,D.WORDS[L]);const tk=toks(w),gems=tk.filter(Boolean);
-const opts=shuffle([w,...shuffle(D.WORDS[L].filter(x=>x[0]!==w[0]&&x[2]!==w[2])).slice(0,2)]);const tapped=new Set();let tries=0,helped=false;const g=guide();
+const opts=shuffle([w,...lookAlikes(w,L)]);const tapped=new Set();let tries=0,helped=false;const g=guide();
 const ready=()=>tapped.size>=gems.length||tries>0;let at=-1;const HOP=`<span class="hopper">${uniSVG(A.uni)}</span>`;
 const step=b=>{const j=+b.dataset.j;sfx(tapped.has(j)?'tap':'hop');play([SN(gems[j].k)]);tapped.add(j);at=j;b.classList.add('on');const h=$('.hopper');if(h&&h.parentNode!==b)b.appendChild(h);if(ready())$('.pics').classList.remove('dim')};
 const draw=()=>{let gi=0;view(`${bubble(g,`<p class="say-t">${esc(D.P.stones)}</p>`,'<button class="btn say" data-a="help">Say the word</button>')}

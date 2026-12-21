@@ -66,6 +66,22 @@ const SCENES = [
 const FRIENDS = {pip:['Pip the fox','🦊'],clover:['Clover the bunny','🐰'],splash:['Splash the otter','🦦'],hoot:['Hoot the owl','🦉'],ember:['Ember the dragon','🐉']};
 const TREASURES = {acorn:['Golden acorn','🌰'],lamp:['Glowing mushroom','🍄'],crown:['Flower crown','🌸'],crystal:['Rainbow crystal','💎'],bell:['Silver bell','🔔'],medal:['Bravest unicorn medal','🏅']};
 
+
+// look-alike pictures used only as wrong answers in Stepping Stones
+const LOOK = {cat:[['cap','🧢'],['can','🥫']],hat:[['hut','🛖'],['ham','🍖']],bed:[['bag','👜'],['bell','🔔']],fox:[['fog','🌫️'],['fork','🍴']],box:[['bow','🎀'],['bus','🚌']],
+ map:[['mop','🧹'],['cap','🧢']],van:[['pan','🍳'],['vest','🦺']],bat:[['bag','👜'],['bath','🛁']],hen:[['pen','🖊️'],['ten','🔟']],bug:[['bag','👜'],['mug','☕']],
+ jet:[['net','🥅'],['jam','🍯']],ship:[['shop','🏪'],['chip','🍟']],fish:[['dish','🍽️'],['fist','✊']],sock:[['sack','💰'],['rock','🪨']],dog:[['log','🪵'],['dig','⛏️']],
+ pig:[['pin','📌'],['pit','🕳️']],sun:[['nut','🥜'],['bun','🍔']],duck:[['dock','⚓'],['deck','🛳️']],ring:[['rug','🧶'],['rink','⛸️']],web:[['wet','💧'],['wig','💇']],
+ shell:[['shed','🛖'],['bell','🔔']],chick:[['chin','🧔'],['chip','🍟']],king:[['kite','🪁'],['kiss','💋']],
+ frog:[['fog','🌫️'],['flag','🚩']],crab:[['cab','🚕'],['crib','🛏️']],drum:[['dress','👗'],['drip','💧']],flag:[['frog','🐸'],['flat','🏢']],sled:[['shed','🛖'],['bed','🛏️']],
+ truck:[['track','🛤️'],['trunk','🐘']],clock:[['lock','🔒'],['block','🧱']],tent:[['ten','🔟'],['tank','🛢️']],milk:[['mill','🌾'],['mitt','🧤']],plant:[['plane','✈️'],['pants','👖']],
+ snake:[['snail','🐌'],['cake','🎂']],cake:[['lake','🏞️'],['cape','🦸']],bike:[['bake','🥧'],['kite','🪁']],kite:[['kit','🧰'],['bite','🍪']],bone:[['cone','🍦'],['phone','📱']],
+ rose:[['nose','👃'],['robe','🥋']],cube:[['tube','🧪'],['cub','🐻']],grapes:[['grass','🌱'],['grape','🍇']],
+ rain:[['train','🚆'],['ring','💍']],train:[['rain','🌧️'],['tray','🍽️']],snail:[['nail','💅'],['snake','🐍']],boat:[['goat','🐐'],['coat','🧥']],goat:[['boat','⛵'],['gate','🚧']],coat:[['goat','🐐'],['cat','🐱']],
+ tree:[['three','3️⃣'],['bee','🐝']],bee:[['tree','🌳'],['bed','🛏️']],sheep:[['ship','🚢'],['sleep','😴']],moon:[['spoon','🥄'],['mop','🧹']],spoon:[['moon','🌙'],['spin','🌀']],
+ night:[['light','💡'],['knot','🪢']],light:[['night','🌃'],['lips','👄']],star:[['car','🚗'],['stairs','🪜']],car:[['star','⭐'],['cat','🐱']],fork:[['frog','🐸'],['cork','🍾']],
+ cow:[['owl','🦉'],['cat','🐱']],cloud:[['clown','🤡'],['crowd','👥']],bird:[['bed','🛏️'],['beard','🧔']],leaf:[['loaf','🍞'],['leg','🦵']],snow:[['snail','🐌'],['bow','🎀']],
+ coin:[['corn','🌽'],['cone','🍦']],shark:[['shirt','👕'],['park','🏞️']],queen:[['green','🟩'],['quilt','🛏️']],owl:[['bowl','🥣'],['cow','🐄']],boy:[['bow','🎀'],['toy','🧸']]};
 const BRANCH = {
 "c1": {
 "ask": "\"Which way is my home?\" asked Pip. \"Shall we go by the stream, or through the ferns?\"",
@@ -518,6 +534,6 @@ function speechList(){
  return items;
 }
 
-return {norm, wkey, tkey, SND, WORDS, TILE_POOL, SIGHT, RIDDLES, PATHS, BUILD, EXTRA_TILES, PLACE, NAMES, SCENES, FRIENDS, TREASURES, CHAPTERS, P, PRAISE, FUNNY, HELPER, ISPY_CLUES, FOODS, FEED_CLUES, BRANCH, speechList};
+return {norm, wkey, tkey, SND, WORDS, TILE_POOL, SIGHT, RIDDLES, PATHS, BUILD, EXTRA_TILES, PLACE, NAMES, SCENES, FRIENDS, TREASURES, CHAPTERS, P, PRAISE, FUNNY, HELPER, ISPY_CLUES, FOODS, FEED_CLUES, BRANCH, LOOK, speechList};
 })();
 if (typeof module !== 'undefined') module.exports = D;
