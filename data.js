@@ -47,12 +47,112 @@ const PATHS = {
 
 const BUILD = {
 1:[['🦊📦','The fox is in the box.'],['🐷','A pig can dig.'],['☀️','The sun is hot.'],['🐸','I can see a frog.'],['🐱','The cat sat on a mat.'],['🐔🥚','The hen has an egg.'],['🐶🛏️','The dog is on the bed.']],
-2:[['🐌🍃','The snail is on a leaf.'],['🐐🌧️','The goat is in the rain.'],['🐝🌳','A bee is in the tree.'],['🦉🌙','The owl can see at night.'],['🚂','The train is going fast.'],['⛵','My boat can float.'],['🐄','The cow is in the green field.']],
-3:[['🐉🏰','The dragon flew over the castle.'],['🐇🥕','Three rabbits are eating carrots.'],['🦄🌈','The unicorn jumped over the rainbow.'],['🧺☀️','We had a picnic in the sunny park.'],['🐱💤','My kitten is sleeping on the bed.'],['🦋🌻','A butterfly landed on the sunflower.'],['🐬','The dolphin splashed in the waves.']]
+2:[['🐌🍃','The snail is on a leaf.'],['🐐🌧️','The goat is in the rain.'],['🐝🌳','A bee is in the tree.'],['🦉🌙','The owl can see at night.'],['🚂','The train is going fast.'],['⛵','My boat can float.'],['🐄','The cow is in the field.']],
+3:[['🐉🏰','The dragon flew over the castle.'],['🐇🥕','Three rabbits are eating carrots.'],['🦄🌈','The unicorn jumped over the rainbow.'],['🧺☀️','We had a picnic in the park today.'],['🐱💤','My kitten is sleeping on the bed.'],['🦋🌻','A butterfly landed on the sunflower.'],['🐬','The dolphin splashed in the waves.']]
 };
-const EXTRA_TILES = ['big','red','ran','is','can','the','a','sad','up'];
+// second question bank: joins RIDDLES, PATHS and BUILD below, with its own audio files (more-*.mp3) loaded only when needed
+const MORE = {
+riddle:{
+1:[
+ ['I bark and wag my tail. What am I?',['a dog','a fish','a hen']],
+ ['I swim in the sea and I have fins. What am I?',['a fish','a cat','a pig']],
+ ['I say moo and I give you milk. What am I?',['a cow','a dog','a duck']],
+ ['You sleep in me at night. What am I?',['a bed','a cup','a bus']],
+ ['I have wings. I can fly and sing. What am I?',['a bird','a dog','a crab']],
+ ['I say quack and I like ponds. What am I?',['a duck','a sheep','a cat']],
+ ['You put me on your foot. I am soft. What am I?',['a sock','a hat','a cup']],
+ ['I am big. I take lots of kids to school. What am I?',['a bus','a bed','a box']],
+ ['I say meow and I chase mice. What am I?',['a cat','a cow','a frog']],
+ ['I am long and thin. I hiss. What am I?',['a snake','a pig','a hen']],
+ ['You ring me and I go ding dong. What am I?',['a bell','a sock','a map']],
+ ['You can read me. I have lots of pages. What am I?',['a book','a drum','a cake']],
+ ['You hit me with sticks to make a loud beat. What am I?',['a drum','a bed','a hat']]],
+2:[
+ ['I have a mane and a loud roar. What am I?',['a lion','a rabbit','a sheep']],
+ ['I hop fast and I have long ears. What am I?',['a rabbit','a snake','a whale']],
+ ['I am yellow and long. You peel me before you eat me. What am I?',['a banana','an egg','a plum']],
+ ['I keep you dry when it rains. You hold me over your head. What am I?',['an umbrella','a scarf','a spoon']],
+ ['I have two wheels and pedals. You can ride me. What am I?',['a bike','a boat','a train']],
+ ['I run on tracks and I pull lots of people. What am I?',['a train','a kite','a truck']],
+ ['I am made of snow. I have a carrot for a nose. What am I?',['a snowman','a rabbit','a cloud']],
+ ['I was a caterpillar. Now I have bright wings. What am I?',['a butterfly','a snail','a bat']],
+ ['I have lots of teeth, but I can not eat. I tidy your hair. What am I?',['a comb','a shark','a fork']],
+ ['I shine at night with the stars. What am I?',['the moon','the sun','a rainbow']],
+ ['I am cold and sweet. If you are slow, I will melt. What am I?',['ice cream','toast','soup']],
+ ['I have a pouch to carry my baby. I jump very far. What am I?',['a kangaroo','a horse','a frog']],
+ ['I have roots, a trunk and lots of leaves. What am I?',['a tree','an elephant','a flower']]],
+3:[
+ ['I follow you all day when it is sunny, but I vanish in the dark. What am I?',['your shadow','your brother','your bag']],
+ ['I have pages, but I am not a tree. I am full of stories. What am I?',['a book','a letter','a leaf']],
+ ['I get smaller every time you use me in the bath. What am I?',['soap','a towel','a tap']],
+ ['I have four legs, but I can not walk. You sit on me to eat dinner. What am I?',['a chair','a horse','a bed']],
+ ['I have an eye, but I can not see. I help you to sew. What am I?',['a needle','a potato','a button']],
+ ['I am tall when I am young and short when I am old. I give you light. What am I?',['a candle','a tree','a lamp']],
+ ['I copy everything you say in a cave. What am I?',['an echo','a parrot','a bat']],
+ ['I have rivers and roads, but no water and no cars. What am I?',['a map','a city','a boat']],
+ ['I am a colourful bridge in the sky, but nobody can cross me. What am I?',['a rainbow','a cloud','a kite']],
+ ['You have to break me before you can cook me. What am I?',['an egg','a pan','a carrot']],
+ ['I smile when you smile and frown when you frown. I hang on the wall. What am I?',['a mirror','a clock','a picture']],
+ ['I am always coming, but I never get here today. What am I?',['tomorrow','a bus','yesterday']],
+ ['I belong to you, but other people use me more than you do. What am I?',['your name','your shoes','your toothbrush']]]},
+path:{
+1:[
+ ['We want to swim.',['to the lake','to the hill','to the shed']],
+ ['We want to see the pigs.',['to the farm','to the shop','to the sea']],
+ ['We want to dig in the sand.',['to the beach','to the pond','to the barn']],
+ ['We need to buy some milk.',['to the shop','to the hill','to the log']],
+ ['We want to go down the slide.',['to the park','to the well','to the farm']],
+ ['The hens are in bed. We want to see them.',['to the hen shed','to the fish pond','to the big rock']],
+ ['We want to smell the roses.',['to the garden','to the mud','to the cave']],
+ ['We want to catch a bus.',['to the bus stop','to the pond','to the den']],
+ ['We want to sit by the fire.',['to the camp','to the lake','to the wet log']],
+ ['We want to go up, up, up.',['to the top','to the pit','to the pond']],
+ ['The frogs jump and splash. We want to see them.',['to the pond','to the sand','to the shop']],
+ ['We want to go home and have a nap.',['to our home','to the shop','to the farm']],
+ ['The bees are here. We want some honey.',['to the bee hive','to the hen shed','to the sea']],
+ ['We want to go on a boat.',['to the river','to the hill','to the barn']]],
+2:[
+ ['It is raining hard and we have no coats.',['into the dry barn','across the wet field','up the slippery hill']],
+ ['We want to borrow a book.',['to the library','to the bakery','to the beach']],
+ ['I can smell fresh bread. Let us get some!',['to the bakery','to the fish shop','to the duck pond']],
+ ['The kitten has hurt her paw. She needs help.',['to the vet','to the toy shop','to the playground']],
+ ['We are thirsty, but the river water is dirty.',['to the clean well','to the muddy puddle','to the salty sea']],
+ ['The baby is asleep. We must be quiet.',['along the quiet path','past the barking dogs','past the noisy band']],
+ ['We want to see the boats come in.',['to the harbour','to the desert','to the orchard']],
+ ['We want to pick red apples for a pie.',['to the orchard','to the beach','to the harbour']],
+ ['We must be home soon and we are late.',['the short way home','the long way home','the way to the beach']],
+ ['The wind is strong today. We want to fly our kites.',['to the open field','into the deep cave','into the thick forest']],
+ ['We want to post a letter to Grandma.',['to the post box','to the toy box','to the sand box']],
+ ['The path ahead is full of thorns. We have bare feet.',['along the soft grass','through the prickly bushes','over the sharp stones']],
+ ['We want to see lions and monkeys.',['to the zoo','to the library','to the bakery']],
+ ['We need a train to the city.',['to the station','to the harbour','to the vet']]],
+3:[
+ ['The bridge is broken, but we must reach the other side of the river.',['to the ferry boat','to the broken bridge','to the waterfall']],
+ ['A storm is coming and we can hear thunder. We need somewhere safe.',['inside the stone cottage','under the tallest tree','on top of the hill']],
+ ['The dragon is asleep. We must not wake her up.',['tiptoe past on the soft moss','march over the crunchy leaves','race across the rattling stones']],
+ ['We have a heavy cart, so we can not use any steps.',['up the gentle ramp','up the steep stairs','up the rope ladder']],
+ ['We want to learn how people lived long ago.',['to the museum','to the swimming pool','to the supermarket']],
+ ['The snow is melting and the low path is flooded.',['along the high ridge','along the riverbank','through the low valley']],
+ ['We followed the footprints, but they stopped at the water. Our friend must have gone for a swim.',['to the edge of the lake','back up the mountain','into the dusty attic']],
+ ['It is midnight and everyone is hungry, but the shops are closed.',['to our own kitchen','to the closed bakery','to the empty market']],
+ ['We are looking for a treasure that is buried under a palm tree.',['to the sandy island','to the frozen lake','to the pine forest']],
+ ['The owl told us that the safe path has no footprints on it.',['along the untouched snow','along the trampled track','along the busy road']],
+ ['We want to watch the sun rise over the sea.',['to the cliff facing east','to the windowless cellar','to the middle of the forest']],
+ ['Our lantern has gone out and we need to see where we are walking.',['along the moonlit road','through the pitch black tunnel','into the shadowy woods']],
+ ['We promised to return the lost puppy to its owner. The tag says Mill Lane.',['towards Mill Lane','towards Hill Lane','towards Mill Street']],
+ ['The unicorn is allergic to flowers. She keeps sneezing!',['along the pebble beach','through the blooming meadow','past the rose garden']]]},
+build:{
+1:[['🐱🎩','The cat has a hat.'],['🐟','A fish can swim.'],['🚌','I went on a big bus.'],['🐸🪵','The frog sat on a log.'],['🦆','The duck is in the pond.'],['🐝','A bee is on my hand.'],['👧🍎','She has a red apple.'],
+ ['🐐','The goat ate my sock.'],['🐜','An ant is on the rug.'],['🏃','We ran to the shop.'],['🌧️','I got wet in the rain.'],['🐖🛁','The pig is in the bath.'],['🎁','This gift is for you.']],
+2:[['🍰','Mum made a cake for tea.'],['🐇','The rabbit hid in the grass.'],['🌙⭐','I can see the moon and stars.'],['🚲','He rode his bike to school.'],['🐑','Nine sheep ran down the hill.'],['🏖️','We played on the beach all day.'],['🍓','She ate some sweet strawberries.'],
+ ['🐻','The brown bear is fast asleep.'],['🪁','My kite flew over the trees.'],['🧦','Where did you put my socks?'],['❄️','It is too cold to swim.'],['🐦🪹','The bird made a nest of sticks.'],['🐶🦴','Does your big dog like bones?']],
+3:[['🌧️☂️','I took my umbrella because it was raining.'],['🍪','May I have another biscuit, please?'],['🐢🐇','The tortoise was slow, but he won the race.'],['🔥🐉','Why did the dragon breathe fire?'],['🌋','Hot lava poured out of the volcano.'],['📚','We borrowed three books from the library.'],['🧙','The wizard forgot how to cast his spell.'],
+ ['🐳','A whale swam beside our boat.'],['🕯️','She lit a candle so she could see.'],['🏰👑','The queen lives in an enormous castle.'],['🦔','The hedgehog curled up when it heard us.'],['🎂','Everyone cheered when I blew out the candles.'],['🚀','Would you like to fly to the moon?']]}
+};
+[[MORE.riddle, RIDDLES], [MORE.path, PATHS], [MORE.build, BUILD]].forEach(([m, bank]) => { for (const t in m) bank[t].push(...m[t]); });
+const EXTRA_TILES = ['ran','can','sat','up'];
 
-const PLACE = [[1,'cat',['cat','cot','cut']],[1,'ship',['ship','shop','chip']],[2,'crab',['crab','crib','grab']],[2,'bike',['bike','bake','back']],[3,'boat',['boat','bat','boot']],[3,'night',['night','nut','knit']],[4,'rocket',['rocket','racket','locket']],[4,'rainbow',['rainbow','rainy','raincoat']],[5,'giraffe',['giraffe','graph','gruff']],[5,'elephant',['elephant','element','eleven']]];
+const PLACE = [[1,'cat',['cat','cot','cut']],[1,'ship',['ship','shop','chip']],[2,'crab',['crab','crib','grab']],[2,'bike',['bike','bake','back']],[3,'boat',['boat','bat','boot']],[3,'night',['night','nut','knit']],[4,'rocket',['rocket','racket','locket']],[4,'rainbow',['rainbow','rainy','raincoat']],[5,'giraffe',['giraffe','graph','gruff']],[5,'elephant',['elephant','element','eleven']],[1,'fish',['fish','fist','dish']],[2,'flag',['flag','frog','flap']],[3,'train',['train','tray','rain']],[4,'sunset',['sunset','sunny','basket']],[5,'dolphin',['dolphin','doorbell','dungeon']]];
 
 const NAMES = ['Sparkle','Luna','Rosie','Stardust','Daisy','Willow','Twinkle','Moonbeam'];
 
@@ -68,20 +168,20 @@ const TREASURES = {acorn:['Golden acorn','🌰'],lamp:['Glowing mushroom','🍄'
 
 
 // look-alike pictures used only as wrong answers in Stepping Stones
-const LOOK = {cat:[['cap','🧢'],['can','🥫']],hat:[['hut','🛖'],['ham','🍖']],bed:[['bag','👜'],['bell','🔔']],fox:[['fog','🌫️'],['fork','🍴']],box:[['bow','🎀'],['bus','🚌']],
- map:[['mop','🧹'],['cap','🧢']],van:[['pan','🍳'],['vest','🦺']],bat:[['bag','👜'],['bath','🛁']],hen:[['pen','🖊️'],['ten','🔟']],bug:[['bag','👜'],['mug','☕']],
- jet:[['net','🥅'],['jam','🍯']],ship:[['shop','🏪'],['chip','🍟']],fish:[['dish','🍽️'],['fist','✊']],sock:[['sack','💰'],['rock','🪨']],dog:[['log','🪵'],['dig','⛏️']],
- pig:[['pin','📌'],['pit','🕳️']],sun:[['nut','🥜'],['bun','🍔']],duck:[['dock','⚓'],['deck','🛳️']],ring:[['rug','🧶'],['rink','⛸️']],web:[['wet','💧'],['wig','💇']],
- shell:[['shed','🛖'],['bell','🔔']],chick:[['chin','🧔'],['chip','🍟']],king:[['kite','🪁'],['kiss','💋']],
- frog:[['fog','🌫️'],['flag','🚩']],crab:[['cab','🚕'],['crib','🛏️']],drum:[['dress','👗'],['drip','💧']],flag:[['frog','🐸'],['flat','🏢']],sled:[['shed','🛖'],['bed','🛏️']],
- truck:[['track','🛤️'],['trunk','🐘']],clock:[['lock','🔒'],['block','🧱']],tent:[['ten','🔟'],['tank','🛢️']],milk:[['mill','🌾'],['mitt','🧤']],plant:[['plane','✈️'],['pants','👖']],
- snake:[['snail','🐌'],['cake','🎂']],cake:[['lake','🏞️'],['cape','🦸']],bike:[['bake','🥧'],['kite','🪁']],kite:[['kit','🧰'],['bite','🍪']],bone:[['cone','🍦'],['phone','📱']],
- rose:[['nose','👃'],['robe','🥋']],cube:[['tube','🧪'],['cub','🐻']],grapes:[['grass','🌱'],['grape','🍇']],
- rain:[['train','🚆'],['ring','💍']],train:[['rain','🌧️'],['tray','🍽️']],snail:[['nail','💅'],['snake','🐍']],boat:[['goat','🐐'],['coat','🧥']],goat:[['boat','⛵'],['gate','🚧']],coat:[['goat','🐐'],['cat','🐱']],
- tree:[['three','3️⃣'],['bee','🐝']],bee:[['tree','🌳'],['bed','🛏️']],sheep:[['ship','🚢'],['sleep','😴']],moon:[['spoon','🥄'],['mop','🧹']],spoon:[['moon','🌙'],['spin','🌀']],
- night:[['light','💡'],['knot','🪢']],light:[['night','🌃'],['lips','👄']],star:[['car','🚗'],['stairs','🪜']],car:[['star','⭐'],['cat','🐱']],fork:[['frog','🐸'],['cork','🍾']],
- cow:[['owl','🦉'],['cat','🐱']],cloud:[['clown','🤡'],['crowd','👥']],bird:[['bed','🛏️'],['beard','🧔']],leaf:[['loaf','🍞'],['leg','🦵']],snow:[['snail','🐌'],['bow','🎀']],
- coin:[['corn','🌽'],['cone','🍦']],shark:[['shirt','👕'],['park','🏞️']],queen:[['green','🟩'],['quilt','🛏️']],owl:[['bowl','🥣'],['cow','🐄']],boy:[['bow','🎀'],['toy','🧸']]};
+const LOOK = {cat:[['cap','🧢'],['can','🥫']],hat:[['hand','✋'],['bat','🦇']],bed:[['bag','👜'],['bell','🔔']],fox:[['fog','🌫️'],['box','📦']],box:[['bow','🎀'],['bus','🚌']],
+ map:[['man','👨'],['cap','🧢']],van:[['pan','🍳'],['man','👨']],bat:[['bag','👜'],['bath','🛁']],hen:[['pen','🖊️'],['ten','🔟']],bug:[['bag','👜'],['mug','☕']],
+ jet:[['net','🥅'],['jeans','👖']],ship:[['shop','🏪'],['chip','🍟']],fish:[['dish','🍽️'],['fist','✊']],sock:[['rock','🪨'],['lock','🔒']],dog:[['log','🪵'],['doll','🪆']],
+ pig:[['pin','📌'],['pie','🥧']],sun:[['nut','🥜'],['sock','🧦']],duck:[['truck','🚚'],['sock','🧦']],ring:[['king','🤴'],['rat','🐀']],web:[['bed','🛏️'],['wave','🌊']],
+ shell:[['bell','🔔'],['ship','🚢']],chick:[['cheese','🧀'],['chip','🍟']],king:[['kite','🪁'],['kiss','💋']],
+ frog:[['fog','🌫️'],['flag','🚩']],crab:[['cab','🚕'],['crown','👑']],drum:[['dress','👗'],['thumb','👍']],flag:[['frog','🐸'],['flame','🔥']],sled:[['sleep','😴'],['bed','🛏️']],
+ truck:[['track','🛤️'],['duck','🦆']],clock:[['lock','🔒'],['sock','🧦']],tent:[['ten','🔟'],['net','🥅']],milk:[['mask','😷'],['mug','☕']],plant:[['plane','✈️'],['pants','👖']],
+ snake:[['snail','🐌'],['cake','🎂']],cake:[['snake','🐍'],['lake','🏞️']],bike:[['bee','🐝'],['kite','🪁']],kite:[['bike','🚲'],['kiss','💋']],bone:[['cone','🍦'],['phone','📱']],
+ rose:[['nose','👃'],['rope','🪢']],cube:[['tube','🧪'],['cub','🐻']],grapes:[['grass','🌱'],['apes','🦍']],
+ rain:[['train','🚆'],['ring','💍']],train:[['rain','🌧️'],['tree','🌳']],snail:[['nail','💅'],['snake','🐍']],boat:[['goat','🐐'],['coat','🧥']],goat:[['boat','⛵'],['coat','🧥']],coat:[['goat','🐐'],['cat','🐱']],
+ tree:[['three','3️⃣'],['bee','🐝']],bee:[['tree','🌳'],['bed','🛏️']],sheep:[['ship','🚢'],['sleep','😴']],moon:[['spoon','🥄'],['mouse','🐭']],spoon:[['moon','🌙'],['spider','🕷️']],
+ night:[['light','💡'],['kite','🪁']],light:[['night','🌃'],['kite','🪁']],star:[['car','🚗'],['scarf','🧣']],car:[['star','⭐'],['cat','🐱']],fork:[['frog','🐸'],['four','4️⃣']],
+ cow:[['owl','🦉'],['cloud','☁️']],cloud:[['clown','🤡'],['crowd','👥']],bird:[['bed','🛏️'],['beard','🧔']],leaf:[['loaf','🍞'],['leg','🦵']],snow:[['snail','🐌'],['bow','🎀']],
+ coin:[['corn','🌽'],['cone','🍦']],shark:[['shirt','👕'],['sheep','🐑']],queen:[['green','🟩'],['bean','🫘']],owl:[['bowl','🥣'],['cow','🐄']],boy:[['bow','🎀'],['toy','🧸']]};
 
 const RHYMES = [[['cat','🐱'],['hat','🎩'],['bat','🦇']],[['fox','🦊'],['box','📦']],[['ring','💍'],['king','🤴']],[['boat','⛵'],['goat','🐐'],['coat','🧥']],
  [['rain','🌧️'],['train','🚆'],['chain','⛓️']],[['night','🌃'],['light','💡'],['kite','🪁']],[['star','⭐'],['car','🚗'],['jar','🫙']],[['moon','🌙'],['spoon','🥄']],
@@ -516,7 +616,7 @@ const PRAISE = ['Great reading!','Wonderful!','You got it!','Super star!','Magic
 
 // Everything the voice should say, for the audio builder.
 function speechList(){
- const items = []; const seen = new Set();
+ const items = []; const seen = new Set(); const isMore = (k, r) => Object.values(MORE[k]).some(a => a.includes(r));
  const add = (key, text, sprite, mode) => { if (!seen.has(key)) { seen.add(key); items.push({key, text, sprite, mode: mode || 'text'}); } };
  const addT = (s, sprite) => add(tkey(s), s, sprite || 'core');
  const addWords = s => String(s).split(/\s+/).forEach(w => { const k = wkey(w); if (k.length > 2) add(k, k.slice(2), 'words'); });
@@ -536,9 +636,9 @@ function speechList(){
  Object.values(WORDS).flat().forEach(w => addWords(w[0]));
  Object.values(SIGHT).flat().forEach(addWords);
  PLACE.forEach(p => addWords(p[1]));
- Object.values(RIDDLES).flat().forEach(r => { addT(r[0], 'texts'); addWords(r[0]); r[1].forEach(o => { addT(o, 'texts'); addWords(o); }); });
- Object.values(PATHS).flat().forEach(r => { addT(r[0], 'texts'); addWords(r[0]); r[1].forEach(o => { addT(o, 'texts'); addWords(o); }); });
- Object.values(BUILD).flat().forEach(b => { addT(b[1], 'texts'); addWords(b[1]); });
+ Object.values(RIDDLES).flat().forEach(r => { const m = isMore('riddle', r); addT(r[0], m ? 'more-riddle' : 'texts'); addWords(r[0]); (m ? r[1].slice(0, 1) : r[1]).forEach(o => { addT(o, m ? 'more-riddle' : 'texts'); addWords(o); }); });
+ Object.values(PATHS).flat().forEach(r => { const m = isMore('path', r); addT(r[0], m ? 'more-path' : 'texts'); addWords(r[0]); (m ? r[1].slice(0, 1) : r[1]).forEach(o => { addT(o, m ? 'more-path' : 'texts'); addWords(o); }); });
+ Object.values(BUILD).flat().forEach(b => { addT(b[1], isMore('build', b) ? 'more-build' : 'texts'); addWords(b[1]); });
  EXTRA_TILES.forEach(addWords);
  CHAPTERS.forEach(c => {
   addT(c.title); addWords(c.title);
