@@ -629,6 +629,24 @@ const SCOUT = {
  // things to pack: [word, picture, a short phrase, a clue to work out]
  bag: [['hat','👒','a hat for the sun','something to keep the sun off your face'],['map','🗺️','a map of the camp','something that shows you the way'],['torch','🔦','a torch for the night','something to help you see in the dark'],['socks','🧦','two warm socks','something to keep your feet warm'],['bottle','🥤','a bottle of water','something to hold your drink'],['soap','🧼','some soap for your hands','something to wash your hands with'],['apple','🍎','a red apple to eat','a crunchy fruit for a snack'],['book','📕','a book for bed time','something to read before you sleep'],['coat','🧥','a coat for the rain','something to wear when it rains'],['rope','🪢','a rope to tie up','something you can tie in a knot'],['brush','🪥','a brush for your teeth','something to clean your teeth with'],['boots','🥾','big boots for the mud','something to wear on a muddy walk'],['compass','🧭','a compass for the walk','something that points to the north']],
  notBag: ['📺','🪑','🎹','🛁','🧸','🚲','🎂','🪀'],
+ // the signs where the trail splits. Both turns are right: she reads what each route is like and picks one
+ forks: {
+  tunnel: {
+   1:['Go in the dark tunnel. Duck under the bats!','It is dark in here! Your horn can be the lamp.','Run past the pink rocks. Mind your head!'],
+   2:['This way goes under the hill. It is very dark, and bats sleep in the roof.','Follow the glowing crystals through the tunnel. Duck when you see the roots!','Are you brave in the dark? Your horn will light the way under the hill.'],
+   3:['Deep under the hill, crystals sparkle and sleepy bats swoop low. Your horn will be your only light.','Tree roots have grown right through the roof of this tunnel, so be ready to duck.','Nobody has painted this cave, but its walls shine pink, purple and blue.']},
+  falls: {
+   1:['Run past the big waterfall. You will get wet!','Hop on the wet rocks. Do not slip in!','Frogs live here. They hop and hop!'],
+   2:['Run behind the waterfall. Jump over the streams and hop across the wet rocks.','Listen to the water splash! Watch out for jumping frogs on this path.','You may get wet this way. The path goes behind a wall of water.'],
+   3:['A secret path runs behind the roaring waterfall. The stepping stones are slippery, so jump carefully.','Pack your raincoat! Water tumbles from the high cliff and frogs leap across the track.','Cool spray fills the air on this track, and several small streams need a big jump.']},
+  bridge: {
+   1:['Run on the long rope bridge. Jump the gaps!','The bridge can tip. Hang on!','Look down! The river is a long way down.'],
+   2:['Cross the swinging bridge high above the river. Some planks are missing!','This bridge tips from side to side. Steer the other way to stay in the middle.','Do you like high places? Jump over the holes in this long bridge.'],
+   3:['The old bridge sways high above the river. Steer against each tip and leap over the missing planks.','Hold your balance! When the ropes creak and the bridge leans left, move to the right.','From the middle of this bridge you can see the whole valley, but watch where you step.']},
+  ferns: {
+   1:['Go in the green ferns. A wombat naps on the path!','Duck under the vines. Hop on past the logs!','It is green and damp here. Can you see a wombat?'],
+   2:['Walk through the giant ferns. Go around the wombats while they are asleep.','Long vines hang over this path, so duck down low. Kangaroos live here too.','This forest is full of tall green ferns. Tread softly past the sleepy wombats!'],
+   3:['Giant ferns make a leafy roof over this shady track. Step around the snoring wombats without waking them.','Vines dangle across the path and kangaroos bound out of the ferns, so stay alert.','This is the quietest part of the forest, where wombats doze in the middle of the track.']}},
  // campfire stories: [story, question, [the answer, two others]]
  story: {
   1:[['The sun went down. Pip got a stick. He put it by the fire. Then a frog sat on it!','What sat on the stick?',['a frog','a fox','a bug']],['Clover had a big red tent. The wind was strong. The tent fell on her! Pip got her out.','What fell on Clover?',['the tent','the tree','the rain']],['Splash had a hot bun. She put it on a rock. A duck came and ran off with the bun!','Who took the bun?',['a duck','a dog','Pip']],['Ember had a drum. She hit it at camp. Tap, tap, bang! All the Scouts got up to dance.','What did the Scouts do?',['They got up to dance.','They went to bed.','They had a swim.']],['It was dark. Hoot lost his map. Pip had a torch. They found the map in a log.','Where was the map?',['in a log','in a tent','in the pond']]],
@@ -657,6 +675,9 @@ const SCOUT = {
   tyre:'Watch the swinging tyre!', roo:'Look out for the kangaroo!', nut:'Gum nuts are falling! Keep off the circles!', roll:'A rolling log! Jump over it!', possum:'A possum is crossing!', owl:'Here comes an owl! Duck!', gap:'Jump over the gap!',
   nightStart:'It is time for the Night Hike. Your horn will light the way.', stars:'Read the star map. Start at the moon, then tap the star where you finish.', tracks:'The bridge is hidden. Read the clue. Which animal came this way?', secret:'It is a secret message! Move your torch over it to read it.',
   starsDone:'You found the right star! The gate is open.', tracksDone:'Yes! The hidden bridge is glowing.', secretDone:'The treasure chest is open! Five more gems!', nightFire:'You made it to the campfire! You finished the Night Hike.', nightBadge:'You earned the Night Hike badge!', start:'Welcome to Unicorn Scouts! Run along the trail, collect gems, and read at every stop.',
+  fork:'The trail splits! Read both signs. Which way will you go?', forkBoth:'Both ways lead to the camp.', goTunnel:'Into the dark tunnel we go!', goFalls:'Off to the waterfall!', goBridge:'Over the swinging bridge!', goFerns:'Into the fern forest!',
+  bat:'Bats! Duck!', bird:'A cockatoo! Duck!', stream:'Jump over the water!', stones:'Hop along the stones and jump the gap!', rocks:'Hop along the stones!', frog:'Watch out for the jumping frog!', hole:'Planks are missing! Go around or jump!', chasm:'A big gap! Jump!', tip:'The bridge is tipping! Steer the other way!', wombat:'Shh! Sleepy wombats. Go around!', crystal:'Go around the crystals!',
+  newWay:'You found a new way to camp!', allWays:'You found every way to camp!',
   steer:'Swipe left or right to go around!', jump:'Tap to jump over!', duck:'Swipe down to duck under!', beam:'Swipe to get onto the beam!',
   sign:'The gate is shut. Read the clue. Which sign should we follow?', bridge:'The bridge is broken! Put the words in order to fix it.', bag:'Read the packing list. Tap the things to put in the bag.', story:'Come and sit by the campfire. Read the story, then answer the question.',
   gate:'Up goes the gate!', crossed:'You fixed the bridge! Over we go!', packed:'The bag is packed. Off we go!', fire:'Look at the campfire glow! You finished the Camp Site course.',
@@ -699,7 +720,7 @@ function speechList(){
  });
  NAMES.forEach(n => addWords(n));
  const sc = s => { addT(s, 'more-scout'); addWords(s); };
- Object.values(SCOUT.say).forEach(sc); SCOUT.extra.forEach(addWords); Object.values(SCOUT.bridge).flat().forEach(sc); SCOUT.bag.forEach(b => { sc(b[0]); sc(b[2]); sc(b[3]); });
+ Object.values(SCOUT.say).forEach(sc); SCOUT.extra.forEach(addWords); Object.values(SCOUT.bridge).flat().forEach(sc); Object.values(SCOUT.forks).forEach(w => Object.values(w).flat().forEach(sc)); SCOUT.bag.forEach(b => { sc(b[0]); sc(b[2]); sc(b[3]); });
  Object.values(SCOUT.signs).flat().concat(Object.values(SCOUT.story).flat().map(x => [x[0], [x[1], ...x[2]]]), [SCOUT.secret, SCOUT.nightStory].flatMap(o => Object.values(o).flat()).map(x => [x[0], [x[1], ...x[2]]])).forEach(x => { sc(x[0]); x[1].forEach(sc); });
  Object.values(SCOUT.tracks).flat().forEach(x => { sc(x[1]); sc(x[2]); }); SCOUT.dirs.forEach(a => SCOUT.nums.forEach(n => { sc('Go ' + a + ' ' + n + '.'); sc('Then go ' + a + ' ' + n + '.'); }));
  return items;

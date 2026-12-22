@@ -9,11 +9,13 @@
 //   opts.seen             kinds of obstacle already explained ('steer','jump','duck','beam')
 //   opts.on               {gem(n,total), bump(kind, hearts), hop(), hint(kind), hintDone(kind), tip(kind), faint(), back(), station(i)}
 //   world.go()            run on to the next stop
+//   on.fork(i, {left, right})  the unicorn waits where the trail splits; left and right name the routes
+//   world.choose('left'|'right')  take that turn and run on
 //   world.input('left'|'right'|'jump'|'duck')
 // Distances: d is metres along the trail, lat is metres to the right of its middle.
 function createScoutWorld(holder, opts) {
 const T = THREE, on = opts.on || {}, run = Math.min(3, Math.max(1, opts.run || 1));
-const NIGHT = opts.course === 'night', LANE = 2.3, STOPS = [150, 310, 470, 630], CREEK = 315, END = 648;
+const NIGHT = opts.course === 'night', LANE = 2.3, STOPS = NIGHT ? [150, 310, 470, 630] : [130, 380, 510, 752], CREEK = STOPS[1] + 5, END = STOPS[3] + 18;
 const SPEED = [0, 8.2, 9.8, 11.4][run], VJ = [0, 9, 10.5, 10.5][run], GRAV = [0, 21, 28, 28][run];
 let seed = opts.seed || Math.floor(Math.random() * 1e6);
 const rnd = () => { seed = (seed * 16807 + 11) % 2147483647; return seed / 2147483647; };
@@ -22,12 +24,28 @@ const clamp = (v, a, b) => Math.min(b, Math.max(a, v)), mix = (a, b, t) => a + (
 const smooth = (a, b, v) => { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
 
 // ---------- the trail ----------
-const cx = d => 5 * Math.sin(d / 44) + 2.2 * Math.sin(d / 19);
-const heading = d => Math.atan((cx(d + .5) - cx(d - .5)));
-const place = (d, lat, y, out) => { const h = heading(d); return (out || new T.Vector3()).set(cx(d) + lat * Math.cos(h), y || 0, -d + lat * Math.sin(h)); };
+const cx = d => 5 * Math.sin(d / 44) + 2.2 * Math.sin(d / 19), bend = d => Math.atan(cx(d + .5) - cx(d - .5));
+// Forks (Camp Site only): the trail splits at d and joins again at end. way[-1] is the left route and way[1] the right one,
+// shuffled every run so the signs have to be read. from and to mark the special part of the route.
+const TURN = 50, WIDE = 26;
+const FORKS = (NIGHT ? [] : [[196, 366, 'tunnel', 'falls'], [566, 736, 'bridge', 'ferns']]).map((f, i) => { const flip = rnd() < .5; return { i, d: f[0], end: f[1], from: f[0] + TURN + 2, to: f[1] - TURN - 2, way: { '-1': f[flip ? 3 : 2], 1: f[flip ? 2 : 3] }, took: 0 }; });
+const bulge = d => { for (const f of FORKS) if (d > f.d && d < f.end) return WIDE * (smooth(f.d, f.d + TURN, d) - smooth(f.end - TURN, f.end, d)); return 0; };
+// side says which route place() follows: -1 left, 1 right, 0 straight up the middle (used for the land around both)
+let side = 0;
+const wayAt = d => { const f = side && FORKS.find(q => d > q.d && d < q.end); return f ? f.way[side] : ''; };
+const lift = d => { if (wayAt(d) !== 'bridge') return 0; const f = FORKS[1], u = (d - f.from + 2) / (f.to - f.from + 4); return u > 0 && u < 1 ? .12 - 1.5 * Math.sin(Math.PI * u) : 0; };
+const middle = (d, k) => { const h = bend(d), l = k * bulge(d); return [cx(d) + l * Math.cos(h), -d + l * Math.sin(h)]; };
+const heading = d => { if (!side || !bulge(d)) return bend(d); const a = middle(d - .5, side), b = middle(d + .5, side); return Math.atan2(b[0] - a[0], a[1] - b[1]); };
+const place = (d, lat, y, out) => { const h = heading(d), m = middle(d, side); return (out || new T.Vector3()).set(m[0] + lat * Math.cos(h), (y || 0) + lift(d), m[1] + lat * Math.sin(h)); };
+const onSide = (k, fn) => { const was = side; side = k; fn(); side = was; };
+// how deep the gully under the swinging bridge is, 0 to 1; l is metres from the middle of the land
+const gully = (d, l) => { const f = FORKS[1]; if (!f || d < f.from || d > f.to) return 0; const k = f.way[1] === 'bridge' ? 1 : -1; return smooth(f.from, f.from + 6, d) * (1 - smooth(f.to - 6, f.to, d)) * smooth(2, 11, k * l); };
 const creek = d => 1 - smooth(3.2, 6.2, Math.abs(d - CREEK));
 const camp = d => STOPS.some(s => Math.abs(d - s) < 13) || d < 14;
-const groundY = (d, lat) => { const a = Math.max(0, Math.abs(lat) - 9); return Math.min(9, a * a * .006) * (0.7 + .5 * Math.sin(d / 23 + lat / 9)) * (1 - creek(d)) - 1.9 * creek(d); };
+const land = (d, l) => { const a = Math.max(0, Math.abs(Math.abs(l) - bulge(d)) - 9), g = gully(d, l); return Math.min(9, a * a * .006) * (0.7 + .5 * Math.sin(d / 23 + l / 9)) * (1 - creek(d)) * (1 - g) - 1.9 * creek(d) - 8 * g; };
+const groundY = (d, lat) => land(d, lat + side * bulge(d));
+// true where rocks, water or the gully of a route leave no room for trees and flowers
+const taken = (d, l) => { if (FORKS.some(q => d > q.d - 6 && d < q.from) && Math.abs(l) - bulge(d) < 17) return true; const f = FORKS.find(q => d > q.from - 7 && d < q.to + 7); if (!f || !l) return false; const w = f.way[Math.sign(l)], off = Math.abs(Math.abs(l) - bulge(d)); return w === 'tunnel' ? off < 15 : w === 'falls' ? off < 20 : gully(d, l) > .03; };
 
 // ---------- setting up ----------
 const renderer = new T.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
@@ -49,36 +67,44 @@ const canvasTex = (w, h, draw) => { const c = document.createElement('canvas'); 
 const label = (text, bg, ink) => canvasTex(512, 128, (g, w, h) => { g.fillStyle = bg; g.fillRect(0, 0, w, h); g.fillStyle = ink; g.textAlign = 'center'; g.textBaseline = 'middle'; let s = 74; do { g.font = `700 ${s}px Andika, sans-serif`; s -= 4; } while (g.measureText(text).width > w - 50 && s > 20); g.fillText(text, w / 2, h / 2 + 4); });
 const emoji = e => canvasTex(128, 128, (g, w, h) => { g.font = '96px serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(e, w / 2, h / 2 + 8); });
 const sprite = (tex, size) => { const s = new T.Sprite(new T.SpriteMaterial({ map: tex, transparent: true, alphaTest: .05 })); s.scale.set(size, size, 1); return s; };
-function at(o, d, lat, y, turn) { place(d, lat, y === undefined ? groundY(d, lat) : y, o.position); o.rotation.y = -heading(d) + (turn || 0); scene.add(o); return o; }
+let root = scene; // new things go in here; each route has its own group, so it can be hidden when far away
+function at(o, d, lat, y, turn) { place(d, lat, y === undefined ? groundY(d, lat) : y, o.position); o.rotation.y = -heading(d) + (turn || 0); root.add(o); return o; }
 
 // ---------- ground, trail, creek ----------
 function ribbon(lats, d0, d1, stepD, yOf, colourOf) {
   const pos = [], col = [], idx = [], n = lats.length, v = new T.Vector3(), c = new T.Color(); let r = 0;
-  for (let d = d0; d <= d1; d += stepD, r++) lats.forEach((l, i) => { place(d, l, yOf(d, l), v); pos.push(v.x, v.y, v.z); colourOf(c, d, l); col.push(c.r, c.g, c.b);
+  const rows = Math.ceil((d1 - d0) / stepD);
+  for (let q = 0, d = d0; q <= rows; q++, d = d0 + (d1 - d0) * q / rows, r++) lats.forEach((l, i) => { place(d, l, yOf(d, l), v); pos.push(v.x, v.y, v.z); colourOf(c, d, l); col.push(c.r, c.g, c.b);
     if (r && i) { const a = (r - 1) * n + i - 1, b = r * n + i - 1; idx.push(a, a + 1, b, a + 1, b + 1, b); } });
   const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new T.Float32BufferAttribute(col, 3)); g.setIndex(idx); g.computeVertexNormals();
-  const m = new T.Mesh(g, new T.MeshLambertMaterial({ vertexColors: true })); m.receiveShadow = true; scene.add(m); return m;
+  const m = new T.Mesh(g, new T.MeshLambertMaterial({ vertexColors: true })); m.receiveShadow = true; root.add(m); return m;
 }
 const G1 = new T.Color('#86cf6b'), G2 = new T.Color('#a5dc7c'), G3 = new T.Color('#c9b27c'), D1 = new T.Color('#e6c48d'), D2 = new T.Color('#d9b47a');
-ribbon([-95, -60, -42, -30, -22, -16, -12, -9, -6, -4, 0, 4, 6, 9, 12, 16, 22, 30, 42, 60, 95], -40, END + 110, 1.6, groundY, (c, d, l) => { c.copy(G1).lerp(G2, .5 + .5 * Math.sin(d * .31 + l * .7) * Math.cos(l * .37 - d * .13)); c.lerp(G3, creek(d) * .9); });
-ribbon([-4.1, -3.6, -1.2, 1.2, 3.6, 4.1], -14, END - 6, 1.6, (d, l) => groundY(d, 0) + (Math.abs(l) > 3.8 ? .005 : .035), (c, d, l) => { c.copy(D1).lerp(D2, .5 + .5 * Math.sin(d * 1.7 + l * 2.3)); if (Math.abs(l) > 3.8) c.copy(G1).lerp(G2, .4); });
+ribbon([-95, -60, -42, -30, -22, -16, -12, -9, -6, -4, 0, 4, 6, 9, 12, 16, 22, 30, 42, 60, 95], -40, END + 110, 1.6, groundY, (c, d, l) => { c.copy(G1).lerp(G2, .5 + .5 * Math.sin(d * .31 + l * .7) * Math.cos(l * .37 - d * .13)); c.lerp(G3, Math.max(creek(d), gully(d, l)) * .9); });
+// where two routes still overlap, the grassy edge of one is painted as trail so it doesn't cross the other
+const trail = (a, b, up) => ribbon([-4.1, -3.6, -1.2, 1.2, 3.6, 4.1], a, b, 1.6, (d, l) => groundY(d, 0) + (Math.abs(l) > 3.8 ? .005 : .035) + (up || 0), (c, d, l) => { c.copy(D1).lerp(D2, .5 + .5 * Math.sin(d * 1.7 + l * 2.3)); if (Math.abs(l) > 3.8 && !(side && Math.abs(l + 2 * side * bulge(d)) < 3.9)) c.copy(G1).lerp(G2, .4); });
+{ let a = -14; FORKS.forEach(f => { trail(a, f.d); [-1, 1].forEach(k => onSide(k, () => { const up = k > 0 ? .008 : 0; if (f.way[k] === 'bridge') { trail(f.d, f.from - 1, up); trail(f.to + 1, f.end, up); } else trail(f.d, f.end, up); })); a = f.end; }); trail(a, END - 6); }
 const water = new T.Mesh(new T.PlaneGeometry(190, 11.4), new T.MeshLambertMaterial({ color: '#58bdec', transparent: true, opacity: .88 })); water.rotation.order = 'YXZ'; water.rotation.x = -Math.PI / 2; at(water, CREEK, 0, -.75);
 
 // ---------- trees, tufts and flowers (one draw call for each kind) ----------
 const dummy = new T.Object3D();
-function scatter(geo, mat, list, shadow) { const m = new T.InstancedMesh(geo, mat, list.length), c = new T.Color(); list.forEach((s, i) => { place(s.d, s.lat, 0, dummy.position); dummy.position.y = groundY(s.d, s.lat) + (s.y || 0); dummy.position.x += s.dx || 0; dummy.position.z += s.dz || 0; dummy.rotation.set(s.rx || 0, s.r || 0, s.rz || 0); dummy.scale.set(s.s, s.sy || s.s, s.s); dummy.updateMatrix(); m.setMatrixAt(i, dummy.matrix); if (s.c) m.setColorAt(i, c.set(s.c)); }); m.castShadow = !!shadow; m.frustumCulled = false; scene.add(m); return m; }
+function scatter(geo, mat, list, shadow) { const m = new T.InstancedMesh(geo, mat, list.length), c = new T.Color(); list.forEach((s, i) => { place(s.d, s.lat, 0, dummy.position); dummy.position.y = groundY(s.d, s.lat) + (s.y || 0); dummy.position.x += s.dx || 0; dummy.position.z += s.dz || 0; dummy.rotation.set(s.rx || 0, s.r || 0, s.rz || 0); dummy.scale.set(s.s, s.sy || s.s, s.s); dummy.updateMatrix(); m.setMatrixAt(i, dummy.matrix); if (s.c) m.setColorAt(i, c.set(s.c)); }); m.castShadow = !!shadow; m.frustumCulled = false; root.add(m); return m; }
 {
   const trunks = [], leaves = [], tufts = [], flowers = [], stones = [];
-  for (let d = -30; d < END + 60; d += 3.1) for (const side of [-1, 1]) {
+  const plant = (d, lat, s, h, lean, r) => {
+    trunks.push({ d, lat, y: h / 2, s, r, rz: lean, c: pick(['#efe3d0', '#e2d0b8', '#d9c4aa']) });
+    const g = pick(['#5fa467', '#74b56c', '#4f9668', '#8cc276']);
+    [[0, 1.02, 0, 1.75], [1.2, .86, .5, 1.25], [-1.1, .82, -.5, 1.3]].forEach(b => leaves.push({ d, lat, y: h * b[1], dx: b[0] * s - lean * h * .5, dz: b[2] * s, s: b[3] * s, sy: b[3] * s * .78, r, c: g }));
+  };
+  for (let d = -30; d < END + 60; d += 3.1) for (const sd of [-1, 1]) {
     if (creek(d) > .02) continue;
     const near = camp(d) || d > END - 30 ? 15 : 8.5;
-    for (let k = 0; k < 2; k++) { if (rnd() < .3) continue; const lat = side * (near + (k ? 13 + rnd() * 22 : rnd() * 9)), s = .85 + rnd() * .75, h = 5.2 * s, lean = (rnd() - .5) * .16, r = rnd() * 6;
-      if (d > END - 34 && Math.abs(lat) < 17) continue;
-      trunks.push({ d, lat, y: h / 2, s, r, rz: lean, c: pick(['#efe3d0', '#e2d0b8', '#d9c4aa']) });
-      const g = pick(['#5fa467', '#74b56c', '#4f9668', '#8cc276']);
-      [[0, 1.02, 0, 1.75], [1.2, .86, .5, 1.25], [-1.1, .82, -.5, 1.3]].forEach(b => leaves.push({ d, lat, y: h * b[1], dx: b[0] * s - lean * h * .5, dz: b[2] * s, s: b[3] * s, sy: b[3] * s * .78, r, c: g })); }
+    for (let k = 0; k < 2; k++) { if (rnd() < .3) continue; const lat = sd * (bulge(d) + near + (k ? 13 + rnd() * 22 : rnd() * 9)), s = .85 + rnd() * .75, h = 5.2 * s, lean = (rnd() - .5) * .16, r = rnd() * 6;
+      if (d > END - 34 && Math.abs(lat) < 17 || taken(d, lat)) continue; plant(d, lat, s, h, lean, r); }
+    // the wood between two routes
+    if (bulge(d) > 20 && rnd() < .75) { const s = .8 + rnd() * .5, lat = sd * rnd() * (bulge(d) - 10); if (!taken(d, lat)) plant(d, lat, s, 5.2 * s, (rnd() - .5) * .16, rnd() * 6); }
   }
-  for (let i = 0; i < 620; i++) { const d = rnd() * (END + 30) - 14, lat = (rnd() < .5 ? -1 : 1) * (4.6 + rnd() * 15); if (creek(d) > .05) continue; const s = .6 + rnd() * .7; if (i % 4) tufts.push({ d, lat, y: .16 * s, s, r: rnd() * 6, c: pick(['#6dbb58', '#7cc864', '#5cab52']) }); else flowers.push({ d, lat, y: .22, s: .8 + rnd() * .6, r: rnd() * 6, c: pick(['#ff8fc8', '#ffd84d', '#ffffff', '#b98cff']) }); }
+  for (let i = 0; i < (NIGHT ? 620 : 860); i++) { const d = rnd() * (END + 30) - 14, w = bulge(d), lat = (rnd() < .5 ? -1 : 1) * (w + (w > 6 && rnd() < .5 ? -1 : 1) * (4.6 + rnd() * 15)); if (creek(d) > .05 || Math.abs(Math.abs(lat) - w) < 4.6 || taken(d, lat)) continue; const s = .6 + rnd() * .7; if (i % 4) tufts.push({ d, lat, y: .16 * s, s, r: rnd() * 6, c: pick(['#6dbb58', '#7cc864', '#5cab52']) }); else flowers.push({ d, lat, y: .22, s: .8 + rnd() * .6, r: rnd() * 6, c: pick(['#ff8fc8', '#ffd84d', '#ffffff', '#b98cff']) }); }
   for (let i = 0; i < 46; i++) { const l = (rnd() - .5) * 60; stones.push({ d: CREEK + (rnd() < .5 ? -1 : 1) * (4.6 + rnd() * 1.1), lat: Math.abs(l) < 5 ? l + 9 : l, y: .15, s: .4 + rnd() * .6, sy: .35, r: rnd() * 6, c: pick(['#b8b2c4', '#a39db3', '#cbc6d4']) }); }
   scatter(new T.CylinderGeometry(.16, .3, 5.2, 7), toon('#ffffff'), trunks, true); scatter(new T.IcosahedronGeometry(1, 1), toon('#ffffff'), leaves, true);
   scatter(new T.ConeGeometry(.16, .45, 4), toon('#ffffff'), tufts); scatter(new T.IcosahedronGeometry(.13, 0), toon('#ffffff'), flowers); scatter(new T.IcosahedronGeometry(1, 0), toon('#ffffff'), stones, true);
@@ -93,8 +119,8 @@ if (NIGHT) {
   const cap = new T.SphereGeometry(.3, 12, 6, 0, Math.PI * 2, 0, Math.PI / 2); scatter(cap, new T.MeshBasicMaterial({ color: '#ffffff' }), caps); scatter(new T.CylinderGeometry(.07, .1, .42, 6), new T.MeshBasicMaterial({ color: '#dff7ff' }), stems);
   const n = 60, g = new T.BufferGeometry(); for (let i = 0; i < n; i++) flySeed.push([(rnd() - .5) * 26, .6 + rnd() * 3.6, rnd() * 60, rnd() * 6]); g.setAttribute('position', new T.Float32BufferAttribute(new Array(n * 3).fill(0), 3));
   flies = new T.Points(g, new T.PointsMaterial({ color: '#ffef8a', size: 5, sizeAttenuation: false, transparent: true, opacity: .95, fog: false })); flies.frustumCulled = false; scene.add(flies);
-  horn = new T.PointLight('#ffe9b0', 34, 24, 1.25); scene.add(horn);
 }
+horn = new T.PointLight('#ffe9b0', NIGHT ? 34 : 0, 24, 1.25); scene.add(horn);
 
 // ---------- camp things ----------
 const WOOD = '#b07a4a', WOOD2 = '#8d5d36';
@@ -117,7 +143,7 @@ const flags = [];
 }
 const S3 = STOPS[2], S4 = STOPS[3];
 [[4, -9, '#ff9ac9', '#ffc4e0', .5], [-3, 9.5, '#7cc8ff', '#c4e8ff', -.5], [20, 11, '#ffcf5c', '#ffe9a8', -.7], ...(NIGHT ? [] : [[S3 - 5, -9.5, '#b892ff', '#ddcbff', .6], [S3 + 6, 10.5, '#8fdc8a', '#cdf3c8', -.6], [S3 - 12, 11.5, '#ff9ac9', '#ffc4e0', -.5]]), [S4 + 14, -14, '#7cc8ff', '#c4e8ff', .9], [S4 + 28, -9, '#ffcf5c', '#ffe9a8', .4], [S4 + 30, 8, '#ff9ac9', '#ffc4e0', -.4], [S4 + 16, 14, '#b892ff', '#ddcbff', -.9]].forEach(t => at(tent(t[2], t[3]), t[0], t[1], undefined, t[4]));
-(NIGHT ? [26, 144, 300, 464, 600, 622] : [60, 210, 390, 460, 540, 614, 624]).forEach((d, i) => at(lantern(), d, (i % 2 ? 1 : -1) * 5.4));
+(NIGHT ? [26, 144, 300, 464, 600, 622] : [50, 180, 400, 460, 540, STOPS[3] - 9, STOPS[3] - 5]).forEach((d, i) => at(lantern(), d, (i % 2 ? 1 : -1) * 5.4));
 
 // friends are the flat drawings from the story, standing up in the 3D world
 const friends = {};
@@ -146,6 +172,79 @@ const CAST = NIGHT ? ['hoot', 'pip', 'ember', 'clover', 'splash', 'blue'] : ['pi
 friend(CAST[0], STOPS[0] + 5.2, -3.3, 2.5); friend(CAST[1], STOPS[1] - .4, 4.3, 2.4); friend(CAST[2], STOPS[2] + 3.6, -3.2, 2.4);
 [[CAST[3], -4.4, 3.4], [CAST[4], 4.6, 3.2], [CAST[5], .4, 5.8]].forEach(f => friend(f[0], fireAt + f[2], f[1], 2.4));
 
+// ---------- the four routes ----------
+const FALL = canvasTex(128, 256, (g, w, h) => { g.fillStyle = '#8fdcfb'; g.fillRect(0, 0, w, h); for (let i = 0; i < 70; i++) { g.fillStyle = pick(['#ffffff', '#c9f1ff', '#5cc0ee']); g.globalAlpha = .35 + rnd() * .5; const y = rnd() * h, l = 30 + rnd() * 90, x = rnd() * w, k = 2 + rnd() * 5; g.fillRect(x, y, k, l); g.fillRect(x, y - h, k, l); } }); FALL.wrapS = FALL.wrapT = 1000; // 1000 is three's RepeatWrapping
+const rough = (d, x, y) => { const n = Math.sin(d * 12.99 + x * 78.2 + y * 37.7) * 43758.5; return n - Math.floor(n) - .5; };
+// a long rock: the outline [metres right, metres up, colour] is carried along the route, with both ends closed
+function rock(outline, d0, d1, bumpy, endColour) {
+  const pos = [], col = [], idx = [], n = outline.length, rows = Math.round((d1 - d0) / 3), v = new T.Vector3(), c = new T.Color();
+  const put = (d, x, y, b) => { const k = b ? bumpy : 0; place(d, x + rough(d, x, y) * k, y + rough(d + 9, y, x) * k, v); pos.push(v.x, v.y, v.z + rough(d, y, x) * k * .6); };
+  for (let q = 0; q <= rows; q++) outline.forEach((o, i) => { put(mix(d0, d1, q / rows), o[0], o[1], o[3]); c.set(o[2]); c.multiplyScalar(1 + rough(q, i, 3) * .16); col.push(c.r, c.g, c.b); if (q) { const a = (q - 1) * n, b = q * n, j = (i + 1) % n; idx.push(a + i, a + j, b + i, a + j, b + j, b + i); } });
+  const shape = new T.Shape(); outline.forEach((o, i) => i ? shape.lineTo(o[0], o[1]) : shape.moveTo(o[0], o[1])); const flat = new T.ShapeGeometry(shape), fp = flat.attributes.position; c.set(endColour);
+  [d0, d1].forEach(d => { const s = pos.length / 3; for (let i = 0; i < fp.count; i++) { const x = fp.getX(i), y = fp.getY(i), o = outline.find(p => Math.abs(p[0] - x) < 1e-4 && Math.abs(p[1] - y) < 1e-4); put(d, x, y, o && o[3]); col.push(c.r, c.g, c.b); } for (let i = 0; i < flat.index.count; i++) idx.push(s + flat.index.getX(i)); }); flat.dispose();
+  const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new T.Float32BufferAttribute(col, 3)); g.setIndex(idx); g.computeVertexNormals();
+  const m = new T.Mesh(g, new T.MeshLambertMaterial({ vertexColors: true, flatShading: true, side: T.DoubleSide })); m.castShadow = true; root.add(m); return m;
+}
+// falling water: a sheet through the points [d, lat], from the top down to the ground
+function sheet(points, top) { const pos = [], uv = [], idx = []; let u = 0, prev = null; points.forEach((p, i) => { [top, -.1].forEach(y => { const v = place(p[0], p[1], y); if (!y || y === top) { if (prev) u += Math.hypot(v.x - prev.x, v.z - prev.z) / 5; prev = v; } pos.push(v.x, v.y, v.z); uv.push(u, y / 8); }); if (i) { const a = i * 2 - 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); } });
+  const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals(); const m = new T.Mesh(g, new T.MeshBasicMaterial({ map: FALL, transparent: true, opacity: .82, side: T.DoubleSide, depthWrite: false })); m.renderOrder = 1; root.add(m); return m; }
+function pool(w, len) { const m = new T.Group(), a = mesh(new T.PlaneGeometry(w, len), new T.MeshLambertMaterial({ color: '#4fb7ea' }), 0, .058, 0, false), e = mesh(new T.PlaneGeometry(w + .3, len + .7), new T.MeshLambertMaterial({ color: '#d8f4ff' }), 0, .052, 0, false); a.rotation.x = e.rotation.x = -Math.PI / 2; a.receiveShadow = true; m.add(e, a); return m; }
+const fernGeo = (() => { const pos = [], idx = []; for (let f = 0; f < 9; f++) { const a = f / 9 * Math.PI * 2 + (f % 2) * .2, l = 1.25 + (f % 3) * .22, s = pos.length / 3; for (let i = 0; i <= 5; i++) { const t = i / 5, rr = l * t, y = 1.1 * Math.sin(t * 2.3), w = .25 * Math.sin(Math.PI * Math.min(1, t * .9 + .1)); [-1, 1].forEach(k => pos.push(Math.cos(a) * rr - Math.sin(a) * w * k, y - Math.abs(w) * .25, Math.sin(a) * rr + Math.cos(a) * w * k)); if (i) { const b = s + i * 2 - 2; idx.push(b, b + 1, b + 2, b + 1, b + 3, b + 2); } } } const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); return g; })();
+let deck = null; // the moving planks and ropes of the swinging bridge
+const rollAt = d => { if (!deck || wayAt(d) !== 'bridge') return 0; const f = FORKS[1], u = (d - f.from + 2) / (f.to - f.from + 4); return u > 0 && u < 1 ? S.tilt * Math.pow(Math.sin(Math.PI * u), .4) : 0; };
+const ROUTES = {
+  tunnel(f) {
+    const a = f.from, b = f.to, out = [], inn = [], arch = (rx, ry, n, y0) => Array.from({ length: n + 1 }, (_, i) => { const q = Math.PI * (1 - i / n); return [rx * Math.cos(q), Math.max(y0, ry * Math.sin(q))]; });
+    arch(12, 10.5, 9, -1).forEach(p => out.push([p[0], p[1], p[1] > 6.5 ? '#7cc864' : p[1] > 4 ? '#8fae7a' : '#9c93b8', 1])); arch(5.6, 6.5, 10, -.3).reverse().forEach(p => inn.push([p[0], p[1], p[1] > 4 ? '#43367a' : '#574894', 0]));
+    rock(out.concat(inn), a, b, 1.5, '#a79fc2'); ribbon([-5.6, -3, 0, 3, 5.6], a, b, 2, () => .046, (c, d, l) => { c.set(rough(d, l, 1) > 0 ? '#8473b5' : '#76669f'); });
+    const gems = [], caps = [], stems = []; for (let d = a + 2; d < b - 1; d += 2.1) [-1, 1].forEach(k => { const s = .5 + rnd() * .8; if (rnd() < .6) gems.push({ d, lat: k * 5, y: .5 * s, s, sy: s * 1.5, rz: k * -.25, r: 0, c: pick(['#7fe9ff', '#c79bff', '#ff9ad8', '#9affd8']) }); else { caps.push({ d, lat: k * 4.8, y: .42 * s, s, c: pick(['#5ff2e2', '#ff8fe0', '#ffe27a']) }); stems.push({ d, lat: k * 4.8, y: .2 * s, s }); } });
+    for (let d = a + 3; d < b - 2; d += 4.2) { const l = (rnd() - .5) * 6; gems.push({ d, lat: l, y: 5.6 - Math.abs(l) * .35, s: .7, sy: 1.1, rx: Math.PI, c: pick(['#7fe9ff', '#c79bff', '#ff9ad8']) }); }
+    scatter(new T.ConeGeometry(.3, 1.1, 5), new T.MeshBasicMaterial({ color: '#ffffff' }), gems); scatter(new T.SphereGeometry(.36, 12, 6, 0, Math.PI * 2, 0, Math.PI / 2), new T.MeshBasicMaterial({ color: '#ffffff' }), caps); scatter(new T.CylinderGeometry(.08, .12, .42, 6), new T.MeshBasicMaterial({ color: '#f2ecff' }), stems);
+    [-1, 1].forEach(k => at(lantern(), a - 1.6, k * 5.3, 0));
+  },
+  falls(f) { // a cliff on the outside, a rock roof overhead and a curtain of water on the inside
+    const k = side, a = f.from, b = f.to, R = '#8d93b8', L = '#a4aacb', G = '#7cc864', D = '#6f76a3';
+    rock([[6, -1, D], [6.2, 4.4, D], [4.4, 6.5, D], [0, 7.3, D], [-5.4, 7, D], [-6.8, 7.8, L, 1], [-6.6, 10.5, L, 1], [-1, 12.6, G, 1], [8, 14, G, 1], [16, 10.5, G, 1], [19, -1, R, 1]].map(p => [p[0] * k, p[1], p[2], p[3]]), a, b, 1.3, L);
+    const line = []; for (let d = a - .2; d <= b + .2; d += 3) line.push([d, -7 * k]); f.water = [sheet(line, 8.6), sheet([[a - 1, 6.7 * k], [a - 1.3, 9.5 * k], [a - 1, 12.5 * k]], 13.4), sheet([[b + 1, 6.7 * k], [b + 1.3, 9 * k], [b + 1, 11.5 * k]], 13.2)];
+    ribbon(k > 0 ? [-13, -10, -6.4] : [6.4, 10, 13], a - 3, b + 3, 2, (d, l) => groundY(d, l) + .07, c => c.set('#4fb7ea')); [a - 2.6, b + 2.6].forEach(d => { const m = mesh(new T.CircleGeometry(4.2, 24), new T.MeshLambertMaterial({ color: '#4fb7ea' }), 0, 0, 0, false); m.rotation.order = 'YXZ'; m.rotation.x = -Math.PI / 2; at(m, d, 9.3 * k, .08); });
+    const foam = []; for (let d = a; d < b; d += 1.1) foam.push({ d, lat: (-7.1 - rnd() * .7) * k, y: .15, s: .35 + rnd() * .4 }); [a - 1.6, b + 1.6].forEach(d => { for (let i = 0; i < 14; i++) foam.push({ d: d + (rnd() - .5), lat: (6.8 + i * .42) * k, y: .2, s: .35 + rnd() * .5 }); }); scatter(new T.IcosahedronGeometry(1, 1), new T.MeshBasicMaterial({ color: '#f4fcff' }), foam);
+  },
+  bridge(f) {
+    const a = f.from - 1.5, b = f.to + 1.5, k = side, n = Math.round((b - a) / .74), rows = []; for (let i = 0; i <= n; i++) [-1, 0, 1].forEach(l => rows.push({ d: a + (b - a) * i / n, l }));
+    const posts = []; for (let i = 0; i <= 24; i++) [-1, 1].forEach(q => posts.push({ d: mix(a, b, i / 24), q })); const len = (b - a) / 24;
+    const inst = (g, m, c, shadow) => { const o = new T.InstancedMesh(g, m, c); o.frustumCulled = false; o.castShadow = !!shadow; o.receiveShadow = true; root.add(o); return o; };
+    deck = { f, k, rows, posts, len, wood: inst(new T.BoxGeometry(2.42, .16, .6), toon('#ffffff'), rows.length, true), post: inst(new T.CylinderGeometry(.09, .1, 1.5, 6), toon('#8d5d36'), posts.length), rope: inst(new T.BoxGeometry(.08, .08, len * 1.02), toon('#f4e2bd'), posts.length * 2), still: false };
+    const c = new T.Color(); rows.forEach((p, i) => deck.wood.setColorAt(i, c.set(pick(['#d9a566', '#cf9a5a', '#e2b276']))));
+    [a - .4, b + .4].forEach(d => { [-1, 1].forEach(q => { at(mesh(new T.CylinderGeometry(.28, .36, 7, 9), WOOD2, 0, 0, 0), d, q * 4.5, 2.6); }); const bar = mesh(new T.CylinderGeometry(.2, .2, 9.8, 8), WOOD, 0, 0, 0); at(bar, d, 0, 5.8); bar.rotation.order = 'YXZ'; bar.rotation.z = Math.PI / 2; const fl = bunting(8.6, 5.6); at(fl, d, 0, 0); flags.push(fl); });
+    [-1, 1].forEach(q => { const pts = []; for (let i = 0; i <= 10; i++) { const u = i / 10; pts.push(place(mix(a - .4, b + .4, u), q * 4.4, 6 - 3.6 * Math.sin(Math.PI * u))); } root.add(mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts), 40, .07, 6), '#f4e2bd')); });
+    side = 0; ribbon([8, 30, 60, 94].map(l => l * k).sort((x, y) => x - y), f.from + 4, f.to - 4, 6, () => -6.9, c2 => c2.set('#4fb7ea')); side = k;
+  },
+  ferns(f) {
+    const low = [], tops = [], stalks = []; for (let i = 0; i < 230; i++) { const d = mix(f.d + 34, f.end - 30, rnd()), lat = (rnd() < .5 ? -1 : 1) * (4.7 + rnd() * rnd() * 11), s = .7 + rnd() * .9; low.push({ d, lat, y: 0, s, r: rnd() * 6, c: pick(['#4fae5b', '#6cc45f', '#3f9a62', '#8bd46a']) }); }
+    for (let d = f.from - 6; d < f.to + 8; d += 3.3) [-1, 1].forEach(k => { const lat = k * (5.7 + rnd() * 2), h = 4.6 + rnd() * 1.6; stalks.push({ d, lat, y: h / 2, s: 1, sy: h, c: pick(['#8d6242', '#7a5238']) }); tops.push({ d, lat, y: h - .3, s: 2.5 + rnd() * .7, sy: 1.7, r: rnd() * 6, c: pick(['#4fae5b', '#5dba5a', '#3f9a62']) }); });
+    const leaf = toon('#ffffff', { side: T.DoubleSide }); scatter(fernGeo, leaf, low, true); scatter(fernGeo, leaf, tops, true); scatter(new T.CylinderGeometry(.2, .3, 1, 7), toon('#ffffff'), stalks, true);
+  } };
+const NAMES = { tunnel: 'Dark tunnel', falls: 'Waterfall', bridge: 'Swinging bridge', ferns: 'Fern forest' };
+FORKS.forEach(f => {
+  f.root = new T.Group(); scene.add(f.root); root = f.root; [-1, 1].forEach(k => onSide(k, () => ROUTES[f.way[k]](f)));
+  const p = new T.Group(); p.add(mesh(new T.CylinderGeometry(.17, .22, 5, 8), WOOD2, 0, 2.5, 0)); [-1, 1].forEach(k => { const s = new T.Shape(); s.moveTo(-2, -.5); s.lineTo(2, -.5); s.lineTo(2.6, 0); s.lineTo(2, .5); s.lineTo(-2, .5); s.lineTo(-2, -.5); const b = mesh(new T.ExtrudeGeometry(s, { depth: .14, bevelEnabled: false }), k < 0 ? '#ff8fc8' : '#7ad0ff', 0, 0, 0); if (k < 0) { b.rotation.y = Math.PI; b.position.z = .14; } const g = new T.Group(), t = mesh(new T.PlaneGeometry(3.7, .84), new T.MeshBasicMaterial({ map: label(NAMES[f.way[k]], '#fffaf0', '#3b2160') }), 0, 0, .16, false); g.add(b, t); g.position.set(k * 2.1, k < 0 ? 4.3 : 3.1, .2); p.add(g); }); p.scale.setScalar(1.3); at(p, f.d + 21, 0);
+  root = scene;
+});
+const spot = new T.Object3D(); spot.rotation.order = 'YXZ';
+function drawRoutes(t) {
+  FORKS.forEach(f => { f.root.visible = S.d > f.d - 110 && S.d < f.end + 45; if (f.water && f.root.visible) FALL.offset.y = t * .55 % 1; });
+  if (!deck || !deck.f.root.visible) return; const live = side === deck.k && S.d > deck.f.d; if (deck.still && !live) return; deck.still = true;
+  onSide(deck.k, () => {
+    const pose = (d, lat, y) => { const q = rollAt(d); place(d, lat * Math.cos(q), y - lat * Math.sin(q), spot.position); spot.rotation.set(Math.atan(lift(d + .3) - lift(d - .3)) / .6, -heading(d), -q); spot.scale.setScalar(1); };
+    deck.rows.forEach((p, i) => { pose(p.d, p.l * 2.45, -.1); if (p.hole && !p.hole.gone) spot.scale.setScalar(0); spot.updateMatrix(); deck.wood.setMatrixAt(i, spot.matrix); });
+    deck.posts.forEach((p, i) => { pose(p.d, p.q * 3.75, .6); spot.updateMatrix(); deck.post.setMatrixAt(i, spot.matrix); [.65, 1.25].forEach((y, j) => { pose(p.d + deck.len / 2, p.q * 3.75, y); if (i > deck.posts.length - 3) spot.scale.setScalar(0); spot.updateMatrix(); deck.rope.setMatrixAt(i * 2 + j, spot.matrix); }); }); });
+  [deck.wood, deck.post, deck.rope].forEach(m => { m.instanceMatrix.needsUpdate = true; });
+}
+function hanging(green) { const m = new T.Group(), c = green ? '#4c9a4f' : '#8a6446', curve = new T.CatmullRomCurve3([[-5, 3.4], [-3, 2.35], [-1, 2.6], [1, 2.3], [3, 2.55], [5, 3.5]].map(p => new T.Vector3(p[0], p[1], 0))); m.add(mesh(new T.TubeGeometry(curve, 24, .17, 7), c)); for (let i = 0; i < 9; i++) { const x = -4 + i, l = .35 + (i * 7 % 5) * .1; m.add(mesh(new T.CylinderGeometry(.05, .02, l, 5), c, x, 2.35 - l / 2 + Math.abs(x) * .08, 0)); if (green) m.add(mesh(ball(.3, .12, .2, 8), i % 2 ? '#6cc45f' : '#8bd46a', x, 2.6 + (i % 3) * .1, .12)); m.add(mesh(new T.CylinderGeometry(.05, .07, 4.5, 5), c, x, 4.7, 0)); } return m; }
+function wombat() { const g = new T.Group(), b = '#a07a5c'; g.add(mesh(ball(1, .68, .72), b, 0, .58, 0), mesh(ball(.48, .44, .46), b, .95, .42, .15), mesh(ball(.2, .15, .2), '#5b4238', 1.38, .4, .18)); [-1, 1].forEach(k => g.add(mesh(ball(.14, .17, .08, 8), '#7d5b44', .85, .86, .15 + k * .26), mesh(ball(.02, .03, .1, 6), '#33224d', 1.24, .55, .17 + k * .2, false), mesh(ball(.2, .14, .16, 8), '#7d5b44', .5 * k, .12, .55))); const z = sprite(emoji('💤'), .95); z.position.set(1.2, 1.7, 0); g.add(z); return g; }
+function frog() { const g = new T.Group(), b = '#62c462'; g.add(mesh(ball(.62, .48, .55), b, 0, .55, 0), mesh(ball(.45, .28, .45), '#e3f7c4', .18, .42, 0)); [-1, 1].forEach(k => g.add(mesh(ball(.2, .22, .2, 12), b, .3, 1.02, k * .27), mesh(ball(.1, .13, .11, 10), '#ffffff', .44, 1.06, k * .28, false), mesh(ball(.05, .08, .06, 8), '#33224d', .53, 1.06, k * .28, false), mesh(ball(.4, .2, .2, 10), '#4fae55', -.25, .3, k * .52), mesh(ball(.12, .28, .1, 8), '#4fae55', .4, .25, k * .32))); g.scale.setScalar(1.25); return g; }
+function flyer(bird) { const g = new T.Group(), b = bird ? '#ffffff' : '#7a5bb5', w = []; g.add(mesh(ball(.42, .46, .42), b, 0, 0, 0)); [-1, 1].forEach(k => { g.add(mesh(ball(.12, .13, .06, 10), '#ffffff', k * .16, .12, .38, false), mesh(ball(.06, .07, .04, 8), '#33224d', k * .16, .12, .43, false)); if (!bird) g.add(mesh(new T.ConeGeometry(.15, .42, 6), b, k * .25, .5, 0), mesh(new T.ConeGeometry(.04, .12, 5), '#ffffff', k * .08, -.16, .4, false)); const a = new T.Group(); a.position.set(k * .32, .05, 0); a.add(mesh(ball(.8, .07, .4, 12), bird ? '#fff3c4' : '#5d4296', k * .72, 0, 0)); if (!bird) [0, 1, 2].forEach(i => a.add(mesh(new T.ConeGeometry(.17, .4, 4), '#5d4296', k * (.35 + i * .4), -.18, .1))); a.userData.k = k; w.push(a); g.add(a); }); if (bird) { [0, 1, 2].forEach(i => { const c = mesh(new T.ConeGeometry(.09, .5, 5), '#ffd84d', 0, .6 - i * .06, .1 - i * .16); c.rotation.x = -.3 - i * .35; g.add(c); }); const q = mesh(new T.ConeGeometry(.11, .26, 6), '#6b6480', 0, 0, .48); q.rotation.x = 2; g.add(q); } g.userData.w = w; return g; }
+
 // ---------- obstacles and gems ----------
 const obs = [], gems = [];
 function addOb(kind, d, lane) {
@@ -164,8 +263,17 @@ function addOb(kind, d, lane) {
   else if (kind === 'possum') { m = possum(); at(m, d, 0, 0); }
   else if (kind === 'owl') { m = owl(); at(m, d, lat, 2.1); }
   else if (kind === 'nut') { m = new T.Group(); const nut = new T.Group(); nut.add(mesh(ball(.8, .85, .8, 14), '#9c7b4d', 0, 0, 0), mesh(new T.CylinderGeometry(.5, .62, .4, 12), '#7c5f3a', 0, .72, 0), mesh(new T.CylinderGeometry(.09, .12, .5, 6), '#5f8f4f', 0, 1.1, 0)); nut.position.y = 11; const ring = mesh(new T.CircleGeometry(1.05, 22), new T.MeshBasicMaterial({ color: NIGHT ? '#ff8f6b' : '#8f3b52', transparent: true, opacity: .5 }), 0, .07, 0, false); ring.rotation.x = -Math.PI / 2; m.add(nut, ring); m.userData.nut = nut; at(m, d, lat, 0); }
-  const need = { log: 'jump', long: 'jump', roll: 'jump', rope: 'duck', owl: 'duck', beam: 'beam', gap: 'beam', tyre: 'dodge', roo: 'dodge', possum: 'dodge', nut: 'dodge' }[kind] || 'steer';
-  obs.push({ kind, d, d0: d, lane, lat, m, need, ph: rnd() * 6, half: kind === 'beam' ? 4 : kind === 'gap' ? 5.5 : .4, p0: m.position.clone(), r0: m.rotation.clone() });
+  else if (kind === 'root' || kind === 'vine') { m = hanging(kind === 'vine'); at(m, d, 0, 0); }
+  else if (kind === 'crystal') { m = new T.Group(); [[0, 0, 1.9, .5, 0], [.5, .2, 1.3, .36, -.35], [-.5, .1, 1.45, .38, .35], [.1, .5, 1, .32, .1]].forEach((q, i) => { const s = mesh(new T.ConeGeometry(q[3], q[2], 5), new T.MeshToonMaterial({ color: ['#7fe9ff', '#c79bff', '#ff9ad8', '#9affd8'][i], gradientMap: steps, emissive: ['#1f8fb0', '#6a36c0', '#b0307f', '#1f9f74'][i], emissiveIntensity: .7 }), q[0], q[2] / 2, q[1]); s.rotation.z = q[4]; m.add(s); }); at(m, d, lat, 0); }
+  else if (kind === 'rock') { m = new T.Group(); m.add(mesh(new T.IcosahedronGeometry(.95, 1), '#8d93b8', 0, .6, 0), mesh(new T.IcosahedronGeometry(.5, 1), '#a4aacb', .7, .3, .4), mesh(ball(.7, .2, .6), '#74b56c', 0, 1.42, 0)); at(m, d, lat, 0); }
+  else if (kind === 'wombat') { m = wombat(); at(m, d, lat, 0, lane > 0 ? .5 : -.5); }
+  else if (kind === 'frog') { m = frog(); at(m, d, 0, 0); }
+  else if (kind === 'bat' || kind === 'bird') { m = flyer(kind === 'bird'); at(m, d, lat, 2.1); }
+  else if (kind === 'stream') { m = pool(8.8, 2.3); at(m, d, 0, 0); }
+  else if (kind === 'stones' || kind === 'rocks') { m = pool(8.8, kind === 'stones' ? 11.4 : 9); (kind === 'stones' ? [-5, -3.6, -2.2, 2.2, 3.6, 5] : [-3.9, -2.6, -1.3, 0, 1.3, 2.6, 3.9]).forEach((z, i) => m.add(mesh(new T.CylinderGeometry(.82, .95, .34, 9), i % 2 ? '#c5c9de' : '#b4b9d4', lat + (i % 2 ? .12 : -.12), .14, z))); at(m, d, 0, 0); }
+  else if (kind === 'hole' || kind === 'chasm' || kind === 'tip') { m = new T.Group(); at(m, d, 0, 0); } // drawn by the bridge itself
+  const need = { root: 'duck', vine: 'duck', bat: 'duck', bird: 'duck', stream: 'jump', chasm: 'jump', hole: 'jump', stones: 'beam', rocks: 'beam', frog: 'dodge', tip: 'dodge', log: 'jump', long: 'jump', roll: 'jump', rope: 'duck', owl: 'duck', beam: 'beam', gap: 'beam', tyre: 'dodge', roo: 'dodge', possum: 'dodge', nut: 'dodge' }[kind] || 'steer';
+  obs.push({ kind, d, d0: d, lane, lat, m, need, ph: rnd() * 6, half: kind === 'beam' || kind === 'rocks' ? 4 : kind === 'gap' || kind === 'stones' ? 5.5 : .4, gap: kind === 'gap' || kind === 'stones', fly: ['owl', 'bat', 'bird'].includes(kind), wide: ['long', 'rope', 'roll', 'root', 'vine', 'stream', 'chasm'].includes(kind), p0: m.position.clone(), r0: m.rotation.clone() });
 }
 function kangaroo() { const g = new T.Group(), b = '#c98a55', l = '#f0d3ab'; const body = mesh(ball(.48, .72, .5), b, 0, 1.15, 0); body.rotation.z = -.25; g.add(body, mesh(ball(.32, .5, .4), l, .2, 1.1, 0), mesh(ball(.34, .3, .28), b, .42, 2, 0), mesh(ball(.2, .16, .17), l, .72, 1.92, 0), mesh(ball(.07, .06, .07, 8), '#33224d', .9, 1.96, 0)); [-1, 1].forEach(k => { const e = mesh(ball(.1, .3, .07, 10), b, .3, 2.42, k * .16); e.rotation.x = k * .25; g.add(e, mesh(ball(.05, .07, .04, 8), '#33224d', .62, 2.08, k * .19, false), mesh(ball(.42, .17, .14, 12), b, .12, .2, k * .28), mesh(ball(.25, .34, .16, 12), b, -.1, .6, k * .32), mesh(ball(.09, .25, .08, 8), b, .5, 1.25, k * .24)); }); const t = mesh(new T.ConeGeometry(.2, 1.5, 8), b, -.85, .55, 0); t.rotation.z = 2.0; g.add(t); return g; }
 function possum() { const g = new T.Group(), b = '#a8a0b8', l = '#f3e6ee'; g.add(mesh(ball(.7, .42, .42), b, 0, .5, 0), mesh(ball(.36, .34, .34), b, .75, .75, 0), mesh(ball(.17, .13, .15), l, 1.08, .68, 0), mesh(ball(.06, .06, .06, 8), '#ff8fb0', 1.24, .7, 0)); [-1, 1].forEach(k => { g.add(mesh(ball(.13, .2, .07, 10), '#ffc2d4', .68, 1.12, k * .22), mesh(ball(.08, .1, .06, 8), new T.MeshBasicMaterial({ color: '#fff3a0' }), .98, .86, k * .2, false), mesh(ball(.03, .06, .03, 6), '#33224d', 1.05, .86, k * .22, false)); [-.35, .4].forEach(x => g.add(mesh(ball(.12, .22, .11, 8), b, x, .2, k * .24))); }); const c2 = new T.CatmullRomCurve3([new T.Vector3(-.6, .5, 0), new T.Vector3(-1.1, .8, 0), new T.Vector3(-1.4, 1.3, 0), new T.Vector3(-1.15, 1.6, 0)]); g.add(mesh(new T.TubeGeometry(c2, 12, .1, 7), '#6f6784')); return g; }
@@ -183,26 +291,46 @@ const addGem = (d, lat, y) => gems.push({ d, lat, y: y || .95, on: true, c: pick
   const shuffled = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const line = (d, lane, n) => { for (let i = 0; i < n; i++) addGem(d + i * 1.7, lane * LANE); }, arc = (d, lane) => [-1.6, 0, 1.6].forEach(o => addGem(d + o, lane * LANE, o ? 1.9 : 2.4));
   let free = 0;
-  const wall = (d, open) => others(open).forEach(l => addOb(NIGHT && rnd() < .5 ? 'shroom' : 'barrel', d, l));
+  const wall = (d, open, kind) => others(open).forEach(l => addOb(kind || (NIGHT && rnd() < .5 ? 'shroom' : 'barrel'), d, l));
   const make = {
     long: d => { addOb('long', d, 0); arc(d, free); return 0; }, rope: d => { addOb('rope', d, 0); line(d + 1.6, free, 2); return 0; },
     log2: d => { const o = pick([-1, 0, 1]); others(o).forEach(l => addOb('log', d, l)); free = o; line(d - .8, o, 3); return 0; },
-    dbl: d => { free = pick(others(free)); wall(d, free); line(d - .8, free, 3); return 0; },
-    zig: d => { const n = run === 1 ? 2 : 3; for (let i = 0; i < n; i++) { free = free === 0 ? pick([-1, 1]) : i && rnd() < .3 && run > 1 ? free : 0; wall(d + i * ZIG, free); line(d + i * ZIG - .8, free, 2); } return (n - 1) * ZIG; },
+    dbl: (d, kind) => { free = pick(others(free)); wall(d, free, kind); line(d - .8, free, 3); return 0; },
+    zig: (d, kind) => { const n = run === 1 ? 2 : 3; for (let i = 0; i < n; i++) { free = free === 0 ? pick([-1, 1]) : i && rnd() < .3 && run > 1 ? free : 0; wall(d + i * ZIG, free, kind); line(d + i * ZIG - .8, free, 2); } return (n - 1) * ZIG; },
     beam: d => { free = pick([-1, 0, 1]); addOb('beam', d + 4, free); [-3, -1, 1, 3].forEach(o => addGem(d + 4 + o, free * LANE, 1.25)); return 9; },
     gap: d => { free = pick([-1, 0, 1]); addOb('gap', d + 5, free); arc(d + 5, free); return 11; },
     roll: d => { addOb('roll', d, 0); return 1; }, tyre: d => { addOb('tyre', d, 0); line(d + 2, pick([-1, 0, 1]), 2); return 1; }, owl: d => { addOb('owl', d, free); line(d - 1, free, 2); return 1; },
     roo: d => { addOb('roo', d, 0); return 1; }, possum: d => { addOb('possum', d, 0); return 1; },
     nut: d => { const o = pick([-1, 0, 1]); (run === 1 ? [pick(others(o))] : others(o)).forEach(l => addOb('nut', d, l)); free = o; line(d - .5, o, 2); return 1; },
     jd: d => { addOb('long', d, 0); arc(d, free); addOb('rope', d + COMBO, 0); return COMBO; }, dj: d => { addOb('rope', d, 0); addOb('long', d + COMBO, 0); arc(d + COMBO, free); return COMBO; },
-    jj: d => { [0, 1].forEach(i => { addOb('long', d + i * (COMBO + .8), 0); arc(d + i * (COMBO + .8), free); }); return COMBO + .8; } };
-  [[25, STOPS[0] - 14], [STOPS[0] + 20, STOPS[1] - 14], [CREEK + 19, STOPS[2] - 14], [STOPS[2] + 20, STOPS[3] - 14]].forEach((s, si) => { let bag = [], prev = '', d = s[0]; free = 0;
-    while (d < s[1]) { if (!bag.length) { bag = shuffled(POOL[si]); if (bag[0] === prev) bag.push(bag.shift()); } const k = bag.shift(), before = obs.length, len = make[k](d); prev = k;
-      if (d + len > s[1] + 3) { obs.splice(before).forEach(o => { scene.remove(o.m); }); break; } d += len + GAP; } });
+    jj: d => { [0, 1].forEach(i => { addOb('long', d + i * (COMBO + .8), 0); arc(d + i * (COMBO + .8), free); }); return COMBO + .8; },
+    // tunnel
+    bat: d => { addOb('bat', d, free); line(d - 1, free, 2); return 1; }, root: d => { addOb('root', d, 0); line(d + 1.6, free, 2); return 0; }, crys: d => make.dbl(d, 'crystal'), cryz: d => make.zig(d, 'crystal'), jr: d => { addOb('long', d, 0); arc(d, free); addOb('root', d + COMBO, 0); return COMBO; },
+    // waterfall
+    stream: d => { addOb('stream', d, 0); arc(d, free); return 0; }, rock: d => make.dbl(d, 'rock'), rockz: d => make.zig(d, 'rock'), frog: d => { addOb('frog', d, 0); return 1; }, ss: d => { [0, 1].forEach(i => { addOb('stream', d + i * (COMBO + .8), 0); arc(d + i * (COMBO + .8), free); }); return COMBO + .8; },
+    rocks: d => { free = pick([-1, 0, 1]); addOb('rocks', d + 4, free); [-3, -1, 1, 3].forEach(o => addGem(d + 4 + o, free * LANE, 1.25)); return 9; }, stones: d => { free = pick([-1, 0, 1]); addOb('stones', d + 5, free); arc(d + 5, free); return 11; },
+    // swinging bridge: a tip slides her one lane towards the low side
+    tip: d => { addOb('tip', d + 5, pick([-1, 1])); return 8; }, hole: d => make.dbl(d, 'hole'), holez: d => make.zig(d, 'hole'), chasm: d => { addOb('chasm', d, 0); arc(d, free); return 0; }, bird: d => { addOb('bird', d, free); return 1; },
+    // fern forest
+    wom: d => make.dbl(d, 'wombat'), womz: d => make.zig(d, 'wombat'), vine: d => { addOb('vine', d, 0); line(d + 1.6, free, 2); return 0; }, jv: d => { addOb('long', d, 0); arc(d, free); addOb('vine', d + COMBO, 0); return COMBO; } };
+  const ROUTE = {
+    tunnel: [0, ['bat', 'crys', 'root', 'crys'], ['bat', 'cryz', 'root', 'crys', 'jr'], ['cryz', 'bat', 'jr', 'root', 'cryz']], falls: [0, ['stream', 'rocks', 'rock', 'frog'], ['stones', 'stream', 'rockz', 'frog', 'ss'], ['stones', 'ss', 'rockz', 'frog', 'stream']],
+    bridge: [0, ['hole', 'tip', 'chasm', 'hole'], ['tip', 'holez', 'chasm', 'bird', 'hole', 'tip'], ['holez', 'tip', 'chasm', 'bird', 'tip', 'holez']], ferns: [0, ['wom', 'vine', 'long', 'roo'], ['womz', 'vine', 'roo', 'jv', 'wom'], ['womz', 'jv', 'roo', 'vine', 'jj']] };
+  const BENDS = [0, ['dbl', 'long', 'rope'], ['dbl', 'roll', 'rope', 'log2'], ['dbl', 'roll', 'jd', 'rope']][run];
+  // fills the trail from a to b; what doesn't fit is taken out again
+  const fill = (a, b, list) => { let bag = [], prev = '', d = a, misses = 0; free = 0;
+    while (d < b && misses < 4) { if (!bag.length) { bag = shuffled(list); if (bag[0] === prev) bag.push(bag.shift()); } const k = bag.shift(), before = obs.length, had = gems.length, len = make[k](d); prev = k;
+      if (d + len > b + 3) { obs.splice(before).forEach(o => o.m.removeFromParent()); gems.length = had; misses++; continue; } d += len + GAP; } };
+  [[25, STOPS[0] - 14], [STOPS[0] + 20, STOPS[1] - 14], [CREEK + 19, STOPS[2] - 14], [STOPS[2] + 20, STOPS[3] - 14]].forEach((s, si) => {
+    const f = FORKS.find(q => q.d > s[0] && q.d < s[1]); fill(s[0], f ? f.d - 11 : s[1], POOL[si]); if (!f) return;
+    // both routes get their own obstacles and gems, kept aside until she has turned
+    [-1, 1].forEach(k => onSide(k, () => { const o0 = obs.length, g0 = gems.length; fill(f.d + 32, f.from - 8, BENDS); fill(f.from + 7, f.to - 7, ROUTE[f.way[k]][run]); fill(f.to + 8, f.end - 5, BENDS);
+      f['obs' + k] = obs.splice(o0); f['obs' + k].forEach(o => { o.m.visible = false; }); f['gems' + k] = gems.slice(g0); f['gems' + k].forEach(g => { g.on = false; g.route = f.i + ':' + k; }); if (deck && f === deck.f && k === deck.k) f['obs' + k].forEach(o => { if (o.kind === 'hole' || o.kind === 'chasm') deck.rows.forEach(p => { if (Math.abs(p.d - o.d) < 1.2 && (o.kind === 'chasm' || p.l === o.lane)) p.hole = o; }); }); })); });
   for (let i = gems.length - 1; i >= 0; i--) if (STOPS.some(q => gems[i].d > q - 9 && gems[i].d < q + 2)) gems.splice(i, 1);
 }
 const gemMesh = new T.InstancedMesh((() => { const g = new T.OctahedronGeometry(.36, 0); g.scale(1, 1.25, 1); return g; })(), new T.MeshToonMaterial({ color: '#ffffff', gradientMap: steps, emissive: '#553366', emissiveIntensity: .35 }), gems.length); gemMesh.frustumCulled = false; { const c = new T.Color(); gems.forEach((g, i) => gemMesh.setColorAt(i, c.set(g.c))); } scene.add(gemMesh);
 const bits = Array.from({ length: 36 }, () => { const m = new T.Mesh(new T.OctahedronGeometry(.12, 0), new T.MeshBasicMaterial({ color: '#ffd84d' })); m.visible = false; m.userData = { t: 9, v: new T.Vector3() }; scene.add(m); return m; }); let bitN = 0;
+const count = () => gems.filter(g => !g.route || FORKS.some(f => g.route === f.i + ':' + f.took)).length;
 function burst(p, colours, n, up) { for (let i = 0; i < n; i++) { const m = bits[bitN++ % bits.length]; m.visible = true; m.position.copy(p); m.material.color.set(colours[i % colours.length]); m.userData.t = 0; const a = Math.random() * 6.3, s = 1.5 + Math.random() * 2.5; m.userData.v.set(Math.cos(a) * s, (up || 3) + Math.random() * 2.5, Math.sin(a) * s); } }
 
 // ---------- Anna's unicorn ----------
@@ -228,10 +356,11 @@ if (has('crown')) ['#ffd84d', '#ff6fae', '#ffffff', '#7ab8ff', '#ffb84d', '#ff6f
 const wings = has('wings') ? [-1, 1].map(k => { const g = new T.Group(); g.position.set(k * .42, 1.5, .1); [[.45, .28, 0, .5, .2], [.75, .42, .14, .46, .18], [.62, .14, .3, .42, .16], [.4, 0, .42, .34, .14]].forEach(f => { const m = part(g, ball(f[3], .07, f[4] + .05, 14), '#f4ecff', k * f[0], f[1], f[2]); m.rotation.z = k * .45; }); rig.add(g); g.userData.k = k; return g; }) : [];
 
 // ---------- playing ----------
-const S = { d: 0, lat: 0, lane: 0, y: 0, vy: 0, duck: 0, v: 0, slow: 0, mode: 'wait', next: 0, gems: 0, bumps: 0, t: 0, walk: 0, stopK: 0, joy: 0, think: 0, hint: null, tumble: 0, face: 0, hearts: 3, lost: 0, safe: 0, mt: 0, wait: 0, fails: [0, 0, 0, 0] };
+const S = { d: 0, lat: 0, lane: 0, y: 0, vy: 0, duck: 0, v: 0, slow: 0, mode: 'wait', next: 0, gems: 0, bumps: 0, t: 0, walk: 0, stopK: 0, atFork: false, tilt: 0, joy: 0, think: 0, hint: null, tumble: 0, face: 0, hearts: 3, lost: 0, safe: 0, mt: 0, wait: 0, fails: [0, 0, 0, 0] };
 const seen = new Set(opts.seen || []), clear = { jump: SPEED * VJ / GRAV + .1, duck: SPEED * .42, steer: 11, beam: 14, dodge: 0 };
 const ends = { left: ['steer', 'beam'], right: ['steer', 'beam'], jump: ['jump'], duck: ['duck'] };
 function input(a) {
+  if (S.mode === 'fork') { if ((a === 'left' || a === 'right') && S.wait <= 0 && on.turn) on.turn(a); return; }
   if (S.mode !== 'run' || !ends[a]) return;
   if (S.hint) { if (!ends[a].includes(S.hint.need)) return; const w = S.hint; if (a === 'left' || a === 'right') { const lane = clamp(S.lane + (a === 'left' ? -1 : 1), -1, 1); if (w.need === 'beam' && Math.abs(lane - w.lane) > Math.abs(S.lane - w.lane)) return; S.lane = lane; if (w.need === 'beam' ? lane !== w.lane : lane === w.lane) return; } endHint(); if (a === 'left' || a === 'right') { on.hop && on.hop('steer'); return; } }
   if (a === 'left') S.lane = Math.max(-1, S.lane - 1); else if (a === 'right') S.lane = Math.min(1, S.lane + 1);
@@ -243,29 +372,31 @@ function bump(o) {
   if (['log', 'long', 'barrel', 'shroom', 'roll', 'nut'].includes(o.kind)) o.kick = .001; on.bump && on.bump(o.kind, S.hearts);
   if (S.hearts <= 0) { S.mode = 'faint'; S.wait = 1.5; S.fails[S.next]++; if (S.hint) endHint(); on.faint && on.faint(); }
 }
-// out of hearts: back to the last reading stop, with full hearts, the same gems and the same obstacles
+// out of hearts: back to the last reading stop or the last turn, with full hearts, the same gems and the same obstacles
 function again() {
-  const from = S.next === 0 ? 4 : S.next === 2 ? CREEK + 8 : STOPS[S.next - 1] + 6; Object.assign(S, { d: from, lat: 0, lane: 0, y: 0, vy: 0, v: 3, duck: 0, slow: 0, hearts: 3, safe: 1.5, mode: 'run' }); fresh = true;
+  const f = FORKS.find(q => q.took && q.d < STOPS[S.next] && q.d > (STOPS[S.next - 1] || 0)), from = f ? f.d + 5 : S.next === 0 ? 4 : S.next === 2 ? CREEK + 8 : STOPS[S.next - 1] + 6; Object.assign(S, { d: from, lat: 0, lane: 0, y: 0, vy: 0, v: 3, duck: 0, slow: 0, hearts: 3, safe: 1.5, mode: 'run' }); fresh = true;
   // each extra try in the same part has fewer obstacles, so nobody gets stuck
   const n = S.fails[S.next], to = STOPS[S.next]; let i = 0;
-  obs.forEach(o => { if (o.d0 < from) return; const skip = o.d0 < to && i++ % 4 < n - 1; Object.assign(o, { done: false, hit: false, d: o.d0, kick: 0, gone: false, thud: false, fall: 0, told: true }); if (o.kind === 'owl') o.lat = o.lane * LANE; o.m.visible = true; o.m.position.copy(o.p0); o.m.rotation.copy(o.r0); if (o.m.userData.nut) o.m.userData.nut.position.y = 11; if (skip) { o.done = o.gone = true; o.m.visible = false; } }); on.back && on.back(S.hearts);
+  obs.forEach(o => { if (o.d0 < from) return; const skip = o.d0 < to && i++ % 4 < n - 1; Object.assign(o, { done: false, hit: false, d: o.d0, kick: 0, gone: false, thud: false, fall: 0, told: true }); if (o.fly) o.lat = o.lane * LANE; o.m.visible = true; o.m.position.copy(o.p0); o.m.rotation.copy(o.r0); if (o.m.userData.nut) o.m.userData.nut.position.y = 11; if (skip) { o.done = o.gone = true; o.m.visible = false; } }); on.back && on.back(S.hearts);
 }
 // where a crossing animal or the tyre will be at moment t
-const sway = (o, t) => o.kind === 'tyre' ? Math.sin(o.ph + t * [0, 1.7, 2, 2.3][run]) * 2.5 : (() => { const w = 4.7, v = (o.kind === 'possum' ? [0, 3.6, 4.6, 5.4] : [0, 2.8, 3.6, 4.2])[run], q = (o.ph * 3 + t * v) % (4 * w); return q < 2 * w ? q - w : 3 * w - q; })();
+const sway = (o, t) => o.kind === 'tyre' ? Math.sin(o.ph + t * [0, 1.7, 2, 2.3][run]) * 2.5 : (() => { const w = 4.7, v = (o.kind === 'possum' ? [0, 3.6, 4.6, 5.4] : o.kind === 'frog' ? [0, 2.6, 3.4, 4] : [0, 2.8, 3.6, 4.2])[run], q = (o.ph * 3 + t * v) % (4 * w); return q < 2 * w ? q - w : 3 * w - q; })();
+const TOLD = ['owl', 'roll', 'gap', 'bat', 'bird', 'stream', 'hole', 'chasm', 'stones', 'rocks', 'wombat', 'crystal'];
 function moveObs(dt) {
   S.mt += dt; const t = S.mt;
   for (const o of obs) { const gone = o.d - S.d; if (gone < -14 || gone > 60 || o.kick) continue; const h = -heading(o.d);
     if (o.kind === 'roll' && !o.done && gone < 30) { o.d -= [0, 2.6, 3.4, 4.2][run] * dt; place(o.d, 0, .55, o.m.position); o.m.rotation.set(0, -heading(o.d), 0); o.spin = (o.spin || 0) + dt * 6; o.m.rotateX(o.spin); }
     else if (o.kind === 'tyre') { o.lat = sway(o, t); o.m.userData.arm.rotation.z = Math.asin(clamp(o.lat / 4, -1, 1)); }
-    else if (o.kind === 'roo' || o.kind === 'possum') { const x = sway(o, t), right = sway(o, t + .02) > x; o.lat = x; const hop = o.kind === 'roo' ? Math.abs(Math.sin(t * 5 + o.ph)) * .75 : Math.abs(Math.sin(t * 14)) * .08; place(o.d, x, hop, o.m.position); o.m.rotation.set(0, h + (right ? 0 : Math.PI), o.kind === 'roo' ? (Math.cos(t * 10) * .1) : 0); }
-    else if (o.kind === 'owl') { if (!o.done && gone < 32) o.d -= [0, 2.6, 3.6, 4.6][run] * dt; if (gone > 9) o.lat += (S.lat - o.lat) * Math.min(1, dt * 1.5); if (o.done) o.fall = (o.fall || 0) + dt * 13; place(o.d, o.lat, 2.15 + Math.sin(t * 3) * .1 + (o.fall || 0), o.m.position); o.m.rotation.set(0, h, Math.sin(t * 2) * .1); o.m.userData.w.forEach(w => { w.rotation.z = w.userData.k * Math.sin(t * 11) * .55; }); }
+    else if (o.kind === 'roo' || o.kind === 'possum' || o.kind === 'frog') { const x = sway(o, t), right = sway(o, t + .02) > x; o.lat = x; const hop = o.kind !== 'possum' ? Math.abs(Math.sin(t * 5 + o.ph)) * .75 : Math.abs(Math.sin(t * 14)) * .08; place(o.d, x, hop, o.m.position); o.m.rotation.set(0, h + (right ? 0 : Math.PI), o.kind === 'roo' ? (Math.cos(t * 10) * .1) : 0); }
+    else if (o.fly) { if (!o.done && gone < 32) o.d -= [0, 2.6, 3.6, 4.6][run] * dt; if (gone > 9) o.lat += (S.lat - o.lat) * Math.min(1, dt * 1.5); if (o.done) o.fall = (o.fall || 0) + dt * 13; place(o.d, o.lat, 2.15 + Math.sin(t * 3) * .1 + (o.fall || 0), o.m.position); o.m.rotation.set(0, h, Math.sin(t * 2) * .1); o.m.userData.w.forEach(w => { w.rotation.z = w.userData.k * Math.sin(t * 11) * .55; }); }
     else if (o.kind === 'nut') { const n = o.m.userData.nut; n.visible = !!o.fall; if (gone < SPEED * 1.75) { o.fall = (o.fall || 0) + dt; n.position.y = Math.max(.8, 11 - 16 * o.fall * o.fall); if (n.position.y <= .8 && !o.thud) { o.thud = true; if (Math.abs(gone) < 30) on.hop && on.hop('thud'); } n.rotation.z = n.position.y > .8 ? o.fall * 3 : 0; } }
-    if (!o.told && gone < SPEED * 2.6 && gone > 0 && (o.need === 'dodge' || o.kind === 'owl' || o.kind === 'roll' || o.kind === 'gap') && !seen.has('tip-' + o.kind)) { seen.add('tip-' + o.kind); on.tip && on.tip(o.kind); }
+    if (!o.told && gone < SPEED * 2.6 && gone > 0 && (o.need === 'dodge' || TOLD.includes(o.kind)) && !seen.has('tip-' + o.kind)) { seen.add('tip-' + o.kind); on.tip && on.tip(o.kind); }
   }
 }
 function update(dt) {
   S.t += dt;
-  const target = STOPS[Math.min(3, S.next)];
+  const fork = FORKS.find(f => !f.took && f.d < STOPS[Math.min(3, S.next)]), target = fork ? fork.d : STOPS[Math.min(3, S.next)];
+  if (S.mode === 'fork') S.wait -= dt;
   if (S.mode === 'faint') { S.wait -= dt; S.v *= .9; if (S.wait <= 0) again(); }
   S.safe = Math.max(0, S.safe - dt); if (S.mode !== 'run') moveObs(dt);
   if (S.mode === 'run') {
@@ -273,16 +404,19 @@ function update(dt) {
     let want = pace; const left = target - S.d; if (left < 8) want = Math.max(1.6, pace * left / 8); if (S.next === 2 && S.d < CREEK + 9) { want = Math.min(want, 5); S.lane = 0; }
     S.slow = Math.max(0, S.slow - dt / 1.3); want *= 1 - .72 * S.slow; S.v += (want - S.v) * Math.min(1, dt * 5);
     // the first time she meets each kind of obstacle, time nearly stops until she does the right move
-    if (!S.hint) { const o = obs.find(q => q.need !== 'dodge' && !q.done && q.d - q.half > S.d && q.d - q.half - S.d < clear[q.need] + .4); if (o && !seen.has(o.need) && (o.need === 'steer' ? o.lane === S.lane : o.need === 'beam' ? o.lane !== S.lane : ['long', 'rope', 'roll'].includes(o.kind) || Math.abs(o.lat - S.lat) < 1.4)) { S.hint = o; on.hint && on.hint(o.need, o.need === 'beam' ? Math.sign(o.lane - S.lane) : S.lane > 0 ? -1 : 1); } }
+    if (!S.hint) { const o = obs.find(q => q.need !== 'dodge' && !q.done && q.d - q.half > S.d && q.d - q.half - S.d < clear[q.need] + .4); if (o && !seen.has(o.need) && (o.need === 'steer' ? o.lane === S.lane : o.need === 'beam' ? o.lane !== S.lane : o.wide || Math.abs(o.lat - S.lat) < 1.4)) { S.hint = o; on.hint && on.hint(o.need, o.need === 'beam' ? Math.sign(o.lane - S.lane) : S.lane > 0 ? -1 : 1); } }
     const f = S.hint ? .04 : 1, before = S.d; moveObs(dt * f); S.d += S.v * dt * f; S.walk += S.v * dt * (S.hint ? .25 : 1) * 1.55;
     if (S.y > 0 || S.vy > 0) { S.y += S.vy * dt; S.vy -= GRAV * dt; if (S.y <= 0) { S.y = 0; S.vy = 0; } } S.duck = Math.max(0, S.duck - dt);
     for (const o of obs) { if (S.mode !== 'run') break; if (o.done || S.d < o.d - o.half) continue;
-      if (o.need === 'beam') { if (!o.hit && S.d < o.d + o.half && ((Math.abs(S.lat - o.lat) > 1.15 && S.y < .3) || (o.kind === 'gap' && Math.abs(S.d - o.d) < .9 && S.y < .15))) bump(o); if (S.d > o.d + o.half) o.done = true; continue; }
-      o.done = true; const near = Math.abs(S.lat - o.lat), inLane = ['long', 'rope', 'roll'].includes(o.kind) || near < (o.kind === 'owl' ? 1.7 : 1.25); if (!inLane) continue;
+      if (o.need === 'beam') { if (!o.hit && S.d < o.d + o.half && ((Math.abs(S.lat - o.lat) > 1.15 && S.y < .3) || (o.gap && Math.abs(S.d - o.d) < .9 && S.y < .15))) bump(o); if (S.d > o.d + o.half) o.done = true; continue; }
+      if (o.kind === 'tip') { o.done = true; if (S.lane === o.lane) bump(o); else { S.lane += o.lane; on.hop && on.hop('steer'); } continue; }
+      o.done = true; const near = Math.abs(S.lat - o.lat), inLane = o.wide || near < (o.fly ? 1.7 : 1.25); if (!inLane) continue;
       if (o.need === 'jump' ? S.y < .45 : o.need === 'duck' ? S.duck <= 0 : o.kind === 'puddle' ? S.y < .3 : o.kind === 'possum' ? S.y < .55 : o.kind === 'nut' ? S.y < 1.1 : S.y < 1.45) bump(o); }
-    gems.forEach(g => { if (g.on && g.d > before - 1 && g.d < S.d + .9 && Math.abs(g.lat - S.lat) < 1.2 && Math.abs(g.y - (S.y + .95)) < 1.25) { g.on = false; S.gems++; burst(place(g.d, g.lat, g.y), [g.c, '#ffffff'], 4, 1.5); on.gem && on.gem(S.gems, gems.length); } });
-    if (S.mode === 'run' && S.d >= target - .05) { S.d = target; S.mode = 'stop'; S.v = 0; S.y = 0; S.lane = [0, -1, 0, -1][S.next]; if (S.hint) endHint(); on.station && on.station(S.next); }
+    gems.forEach(g => { if (g.on && g.d > before - 1 && g.d < S.d + .9 && Math.abs(g.lat - S.lat) < 1.2 && Math.abs(g.y - (S.y + .95)) < 1.25) { g.on = false; S.gems++; burst(place(g.d, g.lat, g.y), [g.c, '#ffffff'], 4, 1.5); on.gem && on.gem(S.gems, count()); } });
+    if (fork && S.mode === 'run' && S.d >= target - .05) { S.d = target; S.mode = 'fork'; S.atFork = true; S.v = 0; S.y = 0; S.lane = 0; S.wait = 1.2; if (S.hint) endHint(); on.fork && on.fork(fork.i, { left: fork.way[-1], right: fork.way[1] }); }
+    else if (S.mode === 'run' && S.d >= target - .05) { S.atFork = false; S.d = target; S.mode = 'stop'; S.v = 0; S.y = 0; S.lane = [0, -1, 0, -1][S.next]; if (S.hint) endHint(); on.station && on.station(S.next); }
   }
+  const tip = obs.find(o => o.kind === 'tip' && o.d - S.d < SPEED * 1.15 && o.d - S.d > -SPEED * .6 && !o.gone); S.tilt += ((tip ? tip.lane * .24 : 0) + Math.sin(S.t * 1.4) * .04 - S.tilt) * Math.min(1, dt * 4);
   S.lat += (S.lane * LANE - S.lat) * Math.min(1, dt * 9); S.stopK += ((S.mode === 'run' || S.mode === 'faint' ? 0 : 1) - S.stopK) * Math.min(1, dt * 2.6);
   S.face += ((S.mode === 'stop' ? [2.45, -2.5, 2.5, -2.4][S.next] : 0) - S.face) * Math.min(1, dt * 5); S.joy = Math.max(0, S.joy - dt); S.tumble = Math.max(0, S.tumble - dt);
   for (const o of obs) if (o.kick) { o.kick += dt; o.m.position.y += (5 - 14 * o.kick) * dt; o.m.rotation.x += 6 * dt; if (o.kick > 1.3) { o.m.visible = false; o.kick = 0; o.gone = true; } }
@@ -292,15 +426,15 @@ function draw(dt) {
   const t = S.t, h = heading(S.d), going = S.mode === 'run' ? clamp(S.v / 5, 0, 1) : 0, air = S.y > .05, dk = S.duck > 0 ? 1 : 0;
   const onBridge = Math.abs(S.d - CREEK) < 6 ? .12 : 0, beam = obs.find(o => o.need === 'beam' && Math.abs(S.d - o.d) < o.half + .6 && Math.abs(S.lat - o.lat) < 1.1), base = beam ? .3 : onBridge;
   const hop = S.joy > 0 ? Math.abs(Math.sin(S.joy * 6)) * .8 : 0;
-  place(S.d, S.lat, S.y + base + hop, uni.position); uni.rotation.y = -h - clamp(S.lane * LANE - S.lat, -1, 1) * .35 * going + S.face;
+  const roll = rollAt(S.d); place(S.d, S.lat, S.y + base + hop - S.lat * roll, uni.position); uni.rotation.z = -roll; uni.rotation.y = -h - clamp(S.lane * LANE - S.lat, -1, 1) * .35 * going + S.face;
   rig.position.y = going * Math.abs(Math.sin(S.walk)) * .12 + (1 - going) * Math.sin(t * 2.2) * .015; rig.rotation.x = air ? clamp(-S.vy * .045, -.4, .4) * -1 : 0; rig.rotation.z = S.mode === 'faint' ? Math.min(1.35, (1.5 - S.wait) * 3) : S.tumble > 0 ? Math.sin(S.tumble * 30) * .16 : 0;
   rig.scale.y += ((dk ? .62 : 1) - rig.scale.y) * Math.min(1, dt * 14);
   legs.forEach((l, i) => { l.rotation.x = air ? (i < 2 ? -.9 : .9) : Math.sin(S.walk * 1.6 + l.userData.phase) * .75 * going; });
   neck.rotation.x = going * Math.sin(S.walk * 1.6) * .06 + (dk ? .35 : 0); head.rotation.z = S.think ? Math.sin(t * 1.4) * .1 + .12 : 0; head.rotation.y = S.mode === 'stop' ? Math.sin(t * .7) * .15 : 0;
   tail.rotation.y = Math.sin(t * (going ? 7 : 2.4)) * (going ? .16 : .22); tail.rotation.x = -.25 * going; wings.forEach(w => { w.rotation.z = w.userData.k * (air ? Math.sin(t * 22) * .45 + .25 : Math.sin(t * 3) * .08); });
   // gems, flags, friends, fire
-  flags[0].visible = S.d < 11.5; uni.visible = !(S.safe > 0 && S.mode === 'run' && Math.sin(t * 34) > .35); obs.forEach(o => { if (!o.kick) o.m.visible = o.d - S.d > (o.kind === 'rope' || o.kind === 'tyre' ? -2.5 : -14) && o.d - S.d < (NIGHT ? 76 : 130) && !(o.gone); });
-  gems.forEach((g, i) => { if (g.on && Math.abs(g.d - S.d) > 70) return; place(g.d, g.lat, g.y + Math.sin(t * 2.4 + g.d) * .09, dummy.position); dummy.rotation.set(0, t * 2 + g.d, 0); dummy.scale.setScalar(g.on ? 1 : 0); dummy.updateMatrix(); gemMesh.setMatrixAt(i, dummy.matrix); }); gemMesh.instanceMatrix.needsUpdate = true;
+  flags[0].visible = S.d < 11.5; uni.visible = !(S.safe > 0 && S.mode === 'run' && Math.sin(t * 34) > .35); obs.forEach(o => { if (!o.kick) o.m.visible = o.d - S.d > (['rope', 'tyre', 'root', 'vine'].includes(o.kind) ? -2.5 : -14) && o.d - S.d < (NIGHT ? 76 : 130) && !(o.gone); });
+  gems.forEach((g, i) => { if (g.on && Math.abs(g.d - S.d) > 70) return; place(g.d, g.lat, g.y + Math.sin(t * 2.4 + g.d) * .09 - g.lat * rollAt(g.d), dummy.position); dummy.rotation.set(0, t * 2 + g.d, 0); dummy.scale.setScalar(g.on ? 1 : 0); dummy.updateMatrix(); gemMesh.setMatrixAt(i, dummy.matrix); }); gemMesh.instanceMatrix.needsUpdate = true;
   flags.forEach(b => b.children.forEach(c => { if (c.userData.flag !== undefined) c.rotation.x = Math.sin(t * 3 + c.userData.flag) * .3; }));
   Object.values(friends).forEach(s => { const q = Math.sin(t * 2.6 + s.userData.wob), j = S.joy > 0 ? Math.abs(Math.sin(S.joy * 7 + s.userData.wob)) * .5 : 0; s.scale.set(s.userData.size * .9 * (1 - q * .012), s.userData.size * (1 + q * .018 + j * .12), 1); });
   fireSize += (fireWant - fireSize) * Math.min(1, dt * 2); flames.forEach((m, i) => { const w = fireSize * (1 + Math.sin(t * (9 + i * 3) + i) * .12); m.scale.set(w, w * (1 + Math.sin(t * 13 + i * 2) * .1), w); m.position.y = .25 + m.userData.h * w / 2; });
@@ -308,15 +442,18 @@ function draw(dt) {
   items.forEach(p => { p.t += dt; const k = clamp(p.t / .7, 0, 1); p.m.position.lerpVectors(p.a, p.b, k); p.m.position.y += Math.sin(k * Math.PI) * 1.4; const s = 1.15 * (1 - k * .55); p.m.scale.set(s, s, 1); if (k >= 1) p.m.visible = false; }); pack.scale.setScalar(1 + (items.some(p => p.t > .6 && p.t < .85) ? .12 : 0));
   if (bar.userData.open) bar.rotation.z += (1.25 - bar.rotation.z) * Math.min(1, dt * 4);
   bits.forEach(m => { const u = m.userData; if (!m.visible) return; u.t += dt; u.v.y -= 9 * dt; m.position.addScaledVector(u.v, dt); m.scale.setScalar(Math.max(.01, 1 - u.t / .9)); if (u.t > .9) m.visible = false; });
+  drawRoutes(t, dt);
   // evening comes as she nears the campfire
-  const e = NIGHT ? 1 : smooth(STOPS[2] + 10, STOPS[3] - 8, S.d); scene.background.lerpColors(DAY.sky, DUSK.sky, e); scene.fog.color.copy(scene.background); hemi.intensity = mix(DAY.hemi, DUSK.hemi, e); if (NIGHT) hemi.color.setRGB(.62, .7, 1); else hemi.color.setRGB(1 - .22 * e, 1 - .3 * e, 1); sun.intensity = mix(DAY.sun, DUSK.sun, e); sun.color.lerpColors(DAY.sunC, DUSK.sunC, e); starMat.opacity = e; clouds.children.forEach(c => c.children.forEach(m => { m.material.opacity = .9 * (1 - e * .85); })); glow.intensity = (S.d > STOPS[2] ? e : 0) * (7 + 9 * fireSize) * (1 + Math.sin(t * 11) * .06);
+  const e = NIGHT ? 1 : smooth(STOPS[2] + 10, STOPS[3] - 8, S.d); scene.background.lerpColors(DAY.sky, DUSK.sky, e); scene.fog.color.copy(scene.background); hemi.intensity = mix(DAY.hemi, DUSK.hemi, e); if (NIGHT) hemi.color.setRGB(.62, .7, 1); else hemi.color.setRGB(1 - .22 * e, 1 - .3 * e, 1); sun.intensity = mix(DAY.sun, DUSK.sun, e); sun.color.lerpColors(DAY.sunC, DUSK.sunC, e); starMat.opacity = e; clouds.children.forEach(c => c.children.forEach(m => { m.material.opacity = .9 * (1 - e * .85); })); { const f = wayAt(S.d) === 'tunnel' && FORKS[0], k = f ? smooth(f.from - 3, f.from + 9, S.d) * (1 - smooth(f.to - 12, f.to, S.d)) : 0; if (!NIGHT) { hemi.intensity *= 1 - .55 * k; sun.intensity *= 1 - .9 * k; horn.intensity = 30 * k; } } glow.intensity = (S.d > STOPS[2] ? e : 0) * (7 + 9 * fireSize) * (1 + Math.sin(t * 11) * .06);
   // camera: behind while running, to the front and side at a stop
   const s = STOPS[Math.min(3, S.next)], k = smooth(0, 1, S.stopK), end = S.next === 3;
-  place(S.d - 7.4, S.lat * .55, 4.9 + S.y * .25, v1); place(S.d + 6.5, S.lat * .35, 1.1, v2);
-  if ((S.mode !== 'run' && S.mode !== 'faint') || k > .01) { const q = S.mode === 'wait' ? [-7.2, .4, 3.4, 5, 0, 1.6] : end ? [-7.6, 2.7, 4.2, 4.5, 0, 1.1] : S.next === 1 ? [-7.6, 3.2, 4.6, 4.5, 0, .4] : [-7, .5, 3.5, 4.4, .7, 1.5]; const dd = S.mode === 'stop' ? s : S.d; v1.lerp(place(dd + q[0], q[1], q[2], new T.Vector3()), k); v2.lerp(place(dd + q[3], q[4], q[5], new T.Vector3()), k); }
+  const roof = ['tunnel', 'falls'].includes(wayAt(S.d)) ? (f => smooth(f.from - 6, f.from + 5, S.d) * (1 - smooth(f.to + 2, f.to + 10, S.d)))(FORKS[0]) : 0;
+  place(S.d - 7.4, S.lat * mix(.55, .4, roof), mix(4.9, 3.7, roof) + S.y * .25, v1); place(S.d + 6.5, S.lat * .35, 1.1, v2);
+  if ((S.mode !== 'run' && S.mode !== 'faint') || k > .01) { const q = S.atFork ? [-9.5, 0, 6.4, 17, 0, .2] : S.mode === 'wait' ? [-7.2, .4, 3.4, 5, 0, 1.6] : end ? [-7.6, 2.7, 4.2, 4.5, 0, 1.1] : S.next === 1 ? [-7.6, 3.2, 4.6, 4.5, 0, .4] : [-7, .5, 3.5, 4.4, .7, 1.5]; const dd = S.mode === 'stop' ? s : S.d; v1.lerp(place(dd + q[0], q[1], q[2], new T.Vector3()), k); v2.lerp(place(dd + q[3], q[4], q[5], new T.Vector3()), k); }
   const ease = fresh ? 1 : Math.min(1, dt * 7); camAt.lerp(v1, ease); look.lerp(v2, ease); fresh = false; cam.position.copy(camAt); cam.lookAt(look);
-  viewK += ((S.mode === 'stop' && world.panel ? 1 : 0) - viewK) * Math.min(1, dt * 4); if (viewK > .004) cam.setViewOffset(W, Hh, 0, Hh * world.panelShift * viewK, W, Hh); else if (cam.view) cam.clearViewOffset();
-  if (NIGHT) { place(S.d + 3.4, S.lat, 3.4 + S.y, horn.position); moon.position.set(cam.position.x + 27, 37, cam.position.z - 140); moon.lookAt(cam.position); const p = flies.geometry.attributes.position; flySeed.forEach((f, i) => { const z = ((f[2] - S.d) % 60 + 60) % 60; place(S.d - 4 + z, f[0] + Math.sin(t * .7 + f[3]) * 1.2, f[1] + Math.sin(t * 1.1 + f[3] * 2) * .5, v3); p.setXYZ(i, v3.x, v3.y, v3.z); }); p.needsUpdate = true; if (chest.userData.open) lid.rotation.x += (-1.9 - lid.rotation.x) * Math.min(1, dt * 4); }
+  viewK += (((S.mode === 'stop' || S.mode === 'fork') && world.panel ? 1 : 0) - viewK) * Math.min(1, dt * 4); if (viewK > .004) cam.setViewOffset(W, Hh, 0, Hh * world.panelShift * viewK, W, Hh); else if (cam.view) cam.clearViewOffset();
+  place(S.d + 3.4, S.lat, 3.4 + S.y, horn.position);
+  if (NIGHT) { moon.position.set(cam.position.x + 27, 37, cam.position.z - 140); moon.lookAt(cam.position); const p = flies.geometry.attributes.position; flySeed.forEach((f, i) => { const z = ((f[2] - S.d) % 60 + 60) % 60; place(S.d - 4 + z, f[0] + Math.sin(t * .7 + f[3]) * 1.2, f[1] + Math.sin(t * 1.1 + f[3] * 2) * .5, v3); p.setXYZ(i, v3.x, v3.y, v3.z); }); p.needsUpdate = true; if (chest.userData.open) lid.rotation.x += (-1.9 - lid.rotation.x) * Math.min(1, dt * 4); }
   clouds.position.set(cam.position.x * .6, 0, cam.position.z + 0); stars.position.set(cam.position.x * .8, 0, cam.position.z);
   sun.position.set(uni.position.x + 13, 26, uni.position.z + 9); sun.target.position.set(uni.position.x, 0, uni.position.z - 7);
   renderer.render(scene, cam);
@@ -331,14 +468,15 @@ function frame(now) { raf = requestAnimationFrame(frame); const ms = last ? now 
 function step(dt, n) { for (let i = 0; i < (n || 1); i++) update(dt); draw(dt); }
 
 const world = {
-  S, STOPS, obs, gems, total: gems.length + (NIGHT ? 5 : 0), speed: SPEED, input, step, upd: update, dr: draw, panel: false, panelShift: .2,
+  S, STOPS, obs, gems, forks: FORKS, get total() { return count() + (NIGHT ? 5 : 0); }, speed: SPEED, input, step, upd: update, dr: draw, panel: false, panelShift: .2,
   go() { if (S.mode === 'stop') { S.next++; } S.mode = 'run'; world.panel = false; S.think = 0; },
+  choose(a) { const f = FORKS.find(q => !q.took); if (S.mode !== 'fork' || !f) return ''; const k = a === 'left' ? -1 : 1; f.took = side = k; obs.push(...f['obs' + k]); obs.sort((x, y) => x.d0 - y.d0); f['gems' + k].forEach(g => { g.on = true; }); S.mode = 'run'; world.panel = false; return f.way[k]; },
   think(v) { S.think = v ? 1 : 0; }, joy() { S.joy = 1.6; burst(v1.copy(uni.position).setY(2.4), ['#ffd84d', '#ff8fc8', '#a66bff', '#6be0a0'], 18, 4); },
   info: () => renderer.info.render, sign(texts) { texts.forEach((x, i) => { const m = boards[i].material; m.map.dispose(); m.map = label(x, '#d79a5b', '#ffffff'); m.needsUpdate = true; }); }, openGate() { bar.userData.open = true; },
   plank(text, i, n) { const w = 11.6 / n, m = mesh(new T.BoxGeometry(4.2, .18, w - .16), '#d9a566', 0, 3.2, 5.8 - w * (i + .5)); m.receiveShadow = true; const top = new T.Mesh(new T.PlaneGeometry(3.6, Math.min(.95, w - .3)), new T.MeshBasicMaterial({ map: label(text, '#ffe9c4', '#3b2160') })); top.rotation.x = -Math.PI / 2; top.position.y = .1; m.add(top); bridge.add(m); planks.push({ m, t: 0, fall: 0 }); },
   dropPlanks() { planks.forEach((p, i) => { p.fall = 1 + i * .4; }); },
   packItem(e) { const d = STOPS[2] + 2.6, m = sprite(emoji(e), 1.15); scene.add(m); items.push({ m, t: 0, a: place(d - 2.4, .6, 2.6), b: place(d, 2.9, 1.9) }); },
-  heart() { S.hearts = Math.min(3, S.hearts + 1); return S.hearts; }, sway, openChest() { chest.userData.open = true; burst(v1.copy(chest.position).setY(1.4), ['#ff6fb8', '#a66bff', '#35c9d6', '#ffd84d'], 24, 5); S.gems += 5; on.gem && on.gem(S.gems, gems.length); },
+  heart() { S.hearts = Math.min(3, S.hearts + 1); return S.hearts; }, sway, openChest() { chest.userData.open = true; burst(v1.copy(chest.position).setY(1.4), ['#ff6fb8', '#a66bff', '#35c9d6', '#ffd84d'], 24, 5); S.gems += 5; on.gem && on.gem(S.gems, count()); },
   glowPlanks(n) { for (let i = 0; i < n; i++) { const w = 11.6 / n, m = mesh(new T.BoxGeometry(4.2, .18, w - .16), new T.MeshToonMaterial({ color: '#7ff0e4', gradientMap: steps, emissive: '#2aa79c', emissiveIntensity: .7 }), 0, 3.2, 5.8 - w * (i + .5)); bridge.add(m); planks.push({ m, t: -i * .14, fall: 0 }); } },
   lightFire() { fireWant = 1.25; burst(v1.copy(fire.position).setY(1.2), ['#ffb03a', '#ff7a3d', '#fff0a0'], 18, 5); },
   start() { if (!raf) raf = requestAnimationFrame(frame); }, stop() { cancelAnimationFrame(raf); raf = 0; last = 0; },

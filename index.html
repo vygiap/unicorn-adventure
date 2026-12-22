@@ -118,6 +118,7 @@ button.w:active,button.w.hl{background:#ffe680}
 .sc-stars{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:16px;align-items:center}.sc-line{display:flex;flex-wrap:wrap;gap:2px 8px;width:100%}.sc-sky{display:grid;gap:4px;background:#1b2354;border-radius:20px;padding:8px}.sc-star{display:grid;place-items:center;min-height:46px;font-size:32px;line-height:1;border-radius:12px;position:relative}.sc-star:disabled{opacity:1}.sc-star.right{background:#ff8fc8}.sc-star.step{background:#4d5ab0}.sc-star.step::after{content:attr(data-n);position:absolute;right:4px;bottom:2px;color:#fff;font:700 14px Andika,sans-serif}
 .sc-clue{display:grid;grid-template-columns:minmax(120px,220px) 1fr;gap:16px;align-items:center;margin-bottom:8px}.sc-track{width:100%;height:auto;display:block}
 .sc-dark{--x:70px;--y:50%;position:relative;overflow:hidden;background:#10142f;border-radius:20px;padding:18px 20px;margin:4px 0 8px;touch-action:none}.sc-beam{position:absolute;inset:0;background:radial-gradient(circle 100px at var(--x) var(--y),#fff3b8 0 72%,transparent 100%)}.sc-dark .passage{position:relative;-webkit-mask-image:radial-gradient(circle 100px at var(--x) var(--y),#000 0 72%,transparent 96%);mask-image:radial-gradient(circle 100px at var(--x) var(--y),#000 0 72%,transparent 96%)}.sc-dark.lit .passage{-webkit-mask-image:none;mask-image:none}.sc-dark.lit .sc-beam{background:#fff3b8}
+.sc-fork{margin-top:14px;display:grid;grid-template-columns:1fr 1fr;gap:14px}.sc-way{position:relative;display:flex;flex-direction:column;justify-content:space-between;gap:10px;border:4px solid #ff8fc8;border-radius:22px;padding:12px 14px;background:#fff8fc}.sc-way.right{border-color:#7ad0ff;background:#f5fbff}.sc-wayrow{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between}.sc-wayrow .btn{font-size:19px;padding:10px 16px}.sc-new{position:absolute;right:12px;top:-14px;background:#ffd84d;border-radius:12px;padding:0 10px;font:600 16px Fredoka,sans-serif}
 .sc-hint{position:absolute;left:50%;top:20%;transform:translateX(-50%);background:#fff;border:4px solid #b066ff;border-radius:28px;padding:12px 28px;font:600 clamp(24px,3.4vw,34px) Fredoka,sans-serif;text-align:center;pointer-events:none;width:max-content;max-width:90vw}.sc-hint[hidden]{display:none}.sc-hint span{display:block;font-size:64px;line-height:1.1;animation:bob 1s ease-in-out infinite}
 .sc-panel{position:absolute;left:0;right:0;bottom:0;padding:0 14px max(10px,env(safe-area-inset-bottom));pointer-events:none;display:flex;justify-content:center}
 .sc-panel .card{pointer-events:auto;width:100%;max-width:980px;margin:0;padding:12px 20px;max-height:62dvh;overflow:auto;touch-action:pan-y}
@@ -855,7 +856,7 @@ draw()}
 
 // ---------- Unicorn Scouts: the 3D camp course (the world itself is in scouts.js) ----------
 const SCT=D.SCOUT,SAY=SCT.say;
-A.scout=Object.assign({gems:0,plays:0,course:'camp',level:2,seen:[],badges:[],bests:{},music:true},A.scout);if(A.scout.best&&!A.scout.bests.camp)A.scout.bests.camp=A.scout.best;
+A.scout=Object.assign({gems:0,plays:0,course:'camp',level:2,seen:[],badges:[],bests:{},ways:[],music:true},A.scout);if(A.scout.best&&!A.scout.bests.camp)A.scout.bests.camp=A.scout.best;
 const scripts={},needScript=src=>scripts[src]||(scripts[src]=new Promise((ok,no)=>{const e=document.createElement('script');e.src=src;e.onload=ok;e.onerror=()=>{delete scripts[src];no()};document.head.appendChild(e)}));
 const badge=(on,night)=>`<svg class="badge${on?'':' off'}" viewBox="0 0 120 120" role="img" aria-label="${night?'Night Hike':'Camp Site'} badge"><circle cx="60" cy="60" r="56" fill="${night?'#2f9e8f':'#7a3fc4'}"/><circle cx="60" cy="60" r="50" fill="none" stroke="#ffd84d" stroke-width="3" stroke-dasharray="7 5"/><circle cx="60" cy="60" r="43" fill="${night?'#27306b':'#bfe9ff'}"/>${night?'<path d="M19 74 A43 43 0 0 0 101 74 Q60 60 19 74Z" fill="#3f7f5c"/><path d="M78 26 A19 19 0 1 0 90 55 A15 15 0 0 1 78 26Z" fill="#fff0b0"/><g fill="#fff"><circle cx="36" cy="38" r="2.5"/><circle cx="50" cy="27" r="2"/><circle cx="30" cy="56" r="2"/></g><path d="M40 80 V60 M40 62 l-11 10 h22Z M40 50 l-9 12 h18Z" fill="#2c5a41" stroke="#2c5a41" stroke-width="3" stroke-linejoin="round"/><path d="M58 80 h14 M65 80 V68" stroke="#dff7ff" stroke-width="6" stroke-linecap="round"/><path d="M52 69 a13 11 0 0 1 26 0Z" fill="#ff8fe0"/>':'<path d="M19 72 A43 43 0 0 0 101 72 Q60 58 19 72Z" fill="#7cc864"/><path d="M34 82 L60 38 L86 82Z" fill="#ff8fc8" stroke="#6a4a9c" stroke-width="3" stroke-linejoin="round"/><path d="M50 82 L60 58 L70 82Z" fill="#5b3f86"/><circle cx="84" cy="40" r="7" fill="#ffd84d"/>'}</svg>`;
 const COURSES={camp:'Camp Site',night:'Night Hike'},LEVELS=[['Joey','Steady trail'],['Explorer','Faster, with more surprises'],['Super Scout','Very fast and tricky']];
@@ -879,11 +880,11 @@ tip:k=>{const el=$('.sc-hint');if(!el||!SAY[k])return;el.innerHTML=`<span>${TIPS
 faint:()=>{const f=$('.sc-fade');f.classList.add('on');play([Tx(SAY.faint)]);feedback(false,SAY.faint,null,1700)},back:h=>{scoutHearts(h);$('.sc-fade').classList.remove('on')},
 hint:(k,dir)=>{const el=$('.sc-hint');el.innerHTML=`<span>${k==='steer'||k==='beam'?(dir<0?'👈':'👉'):HINT[k][0]}</span>${esc(HINT[k][1])}`;el.hidden=false;play([Tx(HINT[k][1])])},
 hintDone:k=>{const el=$('.sc-hint');if(el)el.hidden=true;if(!S.seen.includes(k)){S.seen.push(k);save()}},
-station:i=>scoutStop(i)}})}catch(e){endTime();scoutHome();return toast('This device could not start the 3D camp.')}
+station:i=>scoutStop(i),fork:(i,w)=>scoutFork(i,w),turn:a=>{const b=$(`.sc-fork [data-a=turn][data-v=${a}]`);if(b)b.click()}}})}catch(e){endTime();scoutHome();return toast('This device could not start the 3D camp.')}
 musicStart();scoutHearts(3);scoutKeys();scoutTouch(holder);SW.start();if(/scouttest/.test(location.hash))window.scoutWorld=SW;
 const hi=S.course==='night'?SAY.nightStart:SAY.start;play([Tx(hi),Tx(SAY.hearts)]);scoutPanel(`<p class="say-t">${esc(hi)} ${esc(SAY.hearts)}</p><div class="sc-how"><span><b>👈 👉</b>Swipe to steer</span><span><b>👆</b>Tap to jump</span><span><b>👇</b>Swipe down to duck</span></div><div class="row"><button class="btn go big" data-a="run">Let's go!</button></div>`,{run:()=>{sfx('magic');scoutRun()}});
 }
-let tipT=0;const TIPS={tyre:'👀',roo:'🦘',nut:'🌰',roll:'👆',possum:'👀',owl:'👇',gap:'👆'};
+let tipT=0;const TIPS={bat:'🦇',bird:'👇',stream:'👆',stones:'👆',rocks:'🪨',frog:'🐸',hole:'👀',chasm:'👆',tip:'👈 👉',wombat:'💤',crystal:'💎',tyre:'👀',roo:'🦘',nut:'🌰',roll:'👆',possum:'👀',owl:'👇',gap:'👆'};
 function scoutHearts(n,hit){const e=$('.sc-hearts');if(!e)return;e.innerHTML=[0,1,2].map(i=>`<i class="${i<n?'':'gone'}">❤️</i>`).join('');if(hit)anim(e,'shake')}
 function scoutPanel(html,h){const tip=$('.sc-hint');if(tip)tip.hidden=true;DRAGS.forEach(f=>f());DRAGS=[];armHint(null);const p=$('.sc-panel');p.innerHTML=html?`<div class="card">${html}</div>`:'';if(SW)SW.panel=!!html;H=Object.assign({music:musicToggle,leave:()=>{stopAudio();endTime();save();scoutHome()}},h)}
 function scoutRun(){scoutPanel('');SW.go()}
@@ -891,11 +892,17 @@ function scoutRun(){scoutPanel('');SW.go()}
 function scoutTouch(el){let x=0,y=0,on=false,used=false;el.addEventListener('pointerdown',e=>{x=e.clientX;y=e.clientY;on=true;used=false});
 el.addEventListener('pointermove',e=>{if(!on||!SW)return;const dx=e.clientX-x,dy=e.clientY-y;if(Math.max(Math.abs(dx),Math.abs(dy))<34)return;SW.input(Math.abs(dx)>Math.abs(dy)?(dx<0?'left':'right'):dy>0?'duck':'jump');used=true;x=e.clientX;y=e.clientY;if(Math.abs(dy)>=Math.abs(dx))on=false});
 const up=e=>{if(on&&!used&&e.type==='pointerup'&&SW)SW.input('jump');on=false};el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up)}
-let keysOn=false;function scoutKeys(){if(keysOn)return;keysOn=true;addEventListener('keydown',e=>{const k={ArrowLeft:'left',ArrowRight:'right',ArrowUp:'jump',' ':'jump',ArrowDown:'duck'}[e.key];if(!k||!SW||SW.S.mode!=='run')return;e.preventDefault();if(!e.repeat)SW.input(k)})}
+let keysOn=false;function scoutKeys(){if(keysOn)return;keysOn=true;addEventListener('keydown',e=>{const k={ArrowLeft:'left',ArrowRight:'right',ArrowUp:'jump',' ':'jump',ArrowDown:'duck'}[e.key];if(!k||!SW||(SW.S.mode!=='run'&&SW.S.mode!=='fork'))return;e.preventDefault();if(!e.repeat)SW.input(k)})}
 function scoutDone(ok,act,say,msg){const st=sess;if(act)record(act,ok);earn(ok?2:1);st.stops++;const i=document.querySelectorAll('.sc-dots i')[st.stops-1];if(i)i.classList.add('on');sfx('ok');SW.think(false);SW.joy();const back=st.stops<4&&SW.S.hearts<3;if(back){scoutHearts(SW.heart());toast('❤️ '+SAY.heart)}play(back?[Tx(say),Tx(SAY.heart)]:[Tx(say)]);armHint(null);
 feedback(true,msg,()=>{if(st.stops<4)scoutRun();else scoutEnd()},st.stops<4?(back?3600:2300):4200)}
 function scoutStop(i){(A.scout.course==='night'?[scoutStars,scoutTracks,scoutSecret,scoutStory]:[scoutSign,scoutBridge,scoutBag,scoutStory])[i]()}
 const scoutSay=(who,txt,btn)=>`<div class="who"><span>${esc(who)} says:</span>${btn||''}</div><p class="say-t">${esc(txt)}</p>`;
+// where the trail splits: two signs to read, and both turns lead to camp
+function scoutFork(i,way){const t=tier(lvl('path')),S=A.scout,been=k=>S.ways.some(w=>w.split('+').includes(k)),sides=['left','right'],sign={};sides.forEach(a=>{sign[a]=nextFrom('sfork'+way[a]+t,SCT.forks[way[a]][t])});let gone=false;
+scoutPanel(`<p class="say-t">${esc(SAY.fork)}</p><div class="sc-fork">${sides.map(a=>`<div class="sc-way ${a}"><div class="passage">${words(sign[a])}</div><div class="sc-wayrow"><button class="btn say" data-a="hearway" data-v="${a}">Read to me</button><button class="btn go" data-a="turn" data-v="${a}">${a==='left'?'👈 Go left':'Go right 👉'}</button></div>${been(way[a])?'':'<span class="sc-new">New!</span>'}</div>`).join('')}</div>`,{
+hearway:b=>play([Tx(sign[b.dataset.v])]),
+turn:b=>{if(gone)return;gone=true;stopAudio();sfx('magic');const k=way[b.dataset.v];sess.way=[...(sess.way||[]),k];scoutPanel('');SW.choose(b.dataset.v);play([Tx(SAY['go'+k[0].toUpperCase()+k.slice(1)])])}});
+armHint('[data-a=hearway]',18000);play([Tx(SAY.fork),Tx(SAY.forkBoth)])}
 function scoutPick(o){const opts=shuffle(o.opts);let tries=0,helped=false,done=false;if(o.shown)o.shown(opts);
 scoutPanel(`${scoutSay(o.who,o.say,hearBtn())}${o.top}<div class="opts ${o.cls||''}">${opts.map(x=>`<button class="opt" data-a="opt" data-v="${esc(x)}">${esc(x)}</button>`).join('')}</div>`,{
 hear:()=>{helped=true;play(o.hear)},
@@ -949,12 +956,12 @@ thing:b=>{if(done||b.disabled)return;const i=want.findIndex(x=>x[1]===b.dataset.
 if(i>=0){found++;b.disabled=true;$(`.sc-list li[data-i="${i}"]`).classList.add('got');sfx('ok');sparkle(b);SW.packItem(b.dataset.e);SW.think(false);
 if(found===want.length){done=true;later(()=>scoutDone(!tries&&!helped,'riddle',SAY.packed,pick(D.PRAISE)),700)}else play([W(want[i][0])])}
 else{tries++;sfx('no');anim(b,'shake');SW.think(true);play([Tx(SAY.notBag)])}}});armHint('[data-a=hear]',18000);play([Tx(SAY.bag)])}
-function scoutEnd(){endTime();const S=A.scout,k=S.course,night=k==='night',g=SW.S.gems,total=SW.total,lost=SW.S.lost,first=!S.badges.includes(k);earn(3);const stars=sess.earned;sess=null;
+function scoutEnd(){endTime();const S=A.scout,k=S.course,night=k==='night',g=SW.S.gems,total=SW.total,lost=SW.S.lost,first=!S.badges.includes(k);earn(3);const stars=sess.earned,way=(sess.way||[]).join('+'),fresh=way&&!S.ways.includes(way);if(fresh)S.ways.push(way);sess=null;
 S.gems+=g;S.bests[k]=Math.max(S.bests[k]||0,g);S.plays++;if(first)S.badges.push(k);save();sfx('fanfare');const say=night?SAY.nightBadge:SAY.badge,up=lost<=1&&S.level<3;
 render(`<div class="world done-screen sc-forest"><div class="card big-card">${uniSVG(A.uni,'jump')}<h1>${COURSES[k]} complete!</h1>${first?`<div class="prize">${badge(true,night)}<span>${esc(say)}</span></div>`:''}
-<div class="earned">💎 ${g} of ${total} gems <span class="star"></span>${stars} stars</div><p>${lost?`${LEVELS[S.level-1][0]}: ${lost} ${lost===1?'heart':'hearts'} lost.`:`${LEVELS[S.level-1][0]}: no hearts lost! Amazing!`}</p>
+<div class="earned">💎 ${g} of ${total} gems <span class="star"></span>${stars} stars</div>${way?`<p class="sc-found"><b>${esc(fresh?S.ways.length>3?SAY.allWays:SAY.newWay:'')}</b> ${S.ways.length} of 4 ways to camp found.</p>`:''}<p>${lost?`${LEVELS[S.level-1][0]}: ${lost} ${lost===1?'heart':'hearts'} lost.`:`${LEVELS[S.level-1][0]}: no hearts lost! Amazing!`}</p>
 <div class="row"><button class="btn go big" data-a="${up?'up':'again'}">${up?`Try ${LEVELS[S.level][0]}`:'Play again'}</button><button class="btn" data-a="pickc">Change course</button><button class="btn" data-a="home">Home</button></div></div></div>`,{again:()=>scoutPlay(),up:()=>{S.level++;save();scoutPlay()},pickc:()=>scoutHome()});
-play([Tx(first?say:SAY.more)])}
+play([Tx(first?say:fresh?S.ways.length>3?SAY.allWays:SAY.newWay:SAY.more)])}
 
 // ---------- grown-ups ----------
 function gate(){const a=3+Math.floor(Math.random()*7),b=4+Math.floor(Math.random()*6);let tm=null;
