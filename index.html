@@ -398,16 +398,16 @@ else{try{const u=new SpeechSynthesisUtterance(list.map(x=>x.x).join('. '));const
 addEventListener('pointerdown',unlock,{capture:true});
 
 // ---------- background music (Unicorn Scouts) ----------
-// Each tune holds its loop once plus 2 spare seconds, so looping from 1 s has no gap. tools/gen_music.py writes them.
-const MUSIC={camp:64,night:160/3},VOL={run:.3,read:.09,voice:.05};let MU=null;
+// The tune holds its loop once plus 2 spare seconds, so looping from 1 s has no gap. tools/gen_music.py writes it.
+const LOOP=64,VOL={run:.3,read:.09,voice:.05};let MU=null;
 function musicLevel(){if(!MU||!MU.gain)return;const c=AU.ctx,talking=c.currentTime<AU.until||(window.speechSynthesis&&speechSynthesis.speaking);
 const v=!A.scout.music||document.hidden?0:talking?VOL.voice:SW&&SW.panel?VOL.read:VOL.run;if(v===MU.v)return;const fast=!v||v<MU.v;MU.v=v;MU.gain.gain.cancelScheduledValues(c.currentTime);MU.gain.gain.setTargetAtTime(v,c.currentTime,fast?.08:.5)}
 function musicStop(){const m=MU;MU=null;if(!m)return;clearInterval(m.timer);if(m.src){const t=AU.ctx.currentTime;m.gain.gain.cancelScheduledValues(t);m.gain.gain.setTargetAtTime(0,t,.25);m.src.stop(t+1.5)}}
-async function musicStart(course){musicStop();const c=actx();if(!c||!A.scout.music)return;const m=MU={v:0};
-try{const ab=await(await fetch('audio/music-'+course+'.mp3').then(r=>{if(!r.ok)throw 0;return r})).arrayBuffer();if(m!==MU)return;const b=await new Promise((res,rej)=>c.decodeAudioData(ab,res,rej));if(m!==MU)return;
-m.gain=c.createGain();m.gain.gain.value=0;m.gain.connect(c.destination);m.src=c.createBufferSource();m.src.buffer=b;m.src.loop=true;m.src.loopStart=1;m.src.loopEnd=1+MUSIC[course];m.src.connect(m.gain);m.src.start(0,1);m.timer=setInterval(musicLevel,120);musicLevel()}catch(e){if(m===MU)MU=null}}
+async function musicStart(){musicStop();const c=actx();if(!c||!A.scout.music)return;const m=MU={v:0};
+try{const ab=await(await fetch('audio/music-camp.mp3').then(r=>{if(!r.ok)throw 0;return r})).arrayBuffer();if(m!==MU)return;const b=await new Promise((res,rej)=>c.decodeAudioData(ab,res,rej));if(m!==MU)return;
+m.gain=c.createGain();m.gain.gain.value=0;m.gain.connect(c.destination);m.src=c.createBufferSource();m.src.buffer=b;m.src.loop=true;m.src.loopStart=1;m.src.loopEnd=1+LOOP;m.src.connect(m.gain);m.src.start(0,1);m.timer=setInterval(musicLevel,120);musicLevel()}catch(e){if(m===MU)MU=null}}
 const musicBtn=()=>`<button class="btn sc-music${A.scout.music?'':' off'}" data-a="music" aria-label="Music" aria-pressed="${A.scout.music}"><span>🎵</span></button>`;
-function musicToggle(b){A.scout.music=!A.scout.music;save();b.classList.toggle('off',!A.scout.music);b.setAttribute('aria-pressed',A.scout.music);if(A.scout.music&&!MU)musicStart(A.scout.course);else musicLevel()}
+function musicToggle(b){A.scout.music=!A.scout.music;save();b.classList.toggle('off',!A.scout.music);b.setAttribute('aria-pressed',A.scout.music);if(A.scout.music&&!MU)musicStart();else musicLevel()}
 // go silent when the iPad is locked or another app is opened
 document.addEventListener('visibilitychange',()=>{const c=AU.ctx;if(!c)return;musicLevel();if(document.hidden)c.suspend();else c.resume()});
 
@@ -880,7 +880,7 @@ faint:()=>{const f=$('.sc-fade');f.classList.add('on');play([Tx(SAY.faint)]);fee
 hint:(k,dir)=>{const el=$('.sc-hint');el.innerHTML=`<span>${k==='steer'||k==='beam'?(dir<0?'👈':'👉'):HINT[k][0]}</span>${esc(HINT[k][1])}`;el.hidden=false;play([Tx(HINT[k][1])])},
 hintDone:k=>{const el=$('.sc-hint');if(el)el.hidden=true;if(!S.seen.includes(k)){S.seen.push(k);save()}},
 station:i=>scoutStop(i)}})}catch(e){endTime();scoutHome();return toast('This device could not start the 3D camp.')}
-musicStart(S.course);scoutHearts(3);scoutKeys();scoutTouch(holder);SW.start();if(/scouttest/.test(location.hash))window.scoutWorld=SW;
+musicStart();scoutHearts(3);scoutKeys();scoutTouch(holder);SW.start();if(/scouttest/.test(location.hash))window.scoutWorld=SW;
 const hi=S.course==='night'?SAY.nightStart:SAY.start;play([Tx(hi),Tx(SAY.hearts)]);scoutPanel(`<p class="say-t">${esc(hi)} ${esc(SAY.hearts)}</p><div class="sc-how"><span><b>👈 👉</b>Swipe to steer</span><span><b>👆</b>Tap to jump</span><span><b>👇</b>Swipe down to duck</span></div><div class="row"><button class="btn go big" data-a="run">Let's go!</button></div>`,{run:()=>{sfx('magic');scoutRun()}});
 }
 let tipT=0;const TIPS={tyre:'👀',roo:'🦘',nut:'🌰',roll:'👆',possum:'👀',owl:'👇',gap:'👆'};

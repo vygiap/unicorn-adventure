@@ -1,7 +1,7 @@
 # Original background music for Unicorn Scouts, written as notes here and played by simple synths.
 # No samples or other people's tunes are used, so it is free to publish.
 # Usage: python gen_music.py OUT_DIR  (needs numpy, soundfile and ffmpeg)
-# Each file holds the loop once, plus 2 extra seconds from its start. The game loops from 1 s to 1 s + LOOP.
+# The file holds the loop once, plus 2 extra seconds from its start. The game loops from 1 s to 1 s + LOOP.
 import sys, subprocess, os, numpy as np, soundfile as sf
 SR = 44100; rng = np.random.default_rng(7)
 N = {'C': 0, 'D': 2, 'E': 4, 'F': 5, 'G': 7, 'A': 9, 'B': 11}
@@ -11,15 +11,12 @@ def t(d): return np.arange(int(d * SR)) / SR
 def soft(x, a=.004, r=.03):
     n, m = int(a * SR), int(r * SR); x = x.copy(); x[:n] *= np.linspace(0, 1, n); x[-m:] *= np.linspace(1, 0, m); return x
 def marimba(f, d=1.1): x = t(d); return soft(np.sin(2*np.pi*f*x)*np.exp(-x*5) + .28*np.sin(2*np.pi*f*3.93*x)*np.exp(-x*16) + .07*np.sin(2*np.pi*f*9.2*x)*np.exp(-x*40))
-def box(f, d=2.6): x = t(d); return soft(np.sin(2*np.pi*f*x)*np.exp(-x*2.1) + .3*np.sin(2*np.pi*f*2.005*x)*np.exp(-x*3.4) + .1*np.sin(2*np.pi*f*5.4*x)*np.exp(-x*11))
 def pluck(f, d=.9):
     n = int(d * SR); p = round(SR / f - .5); b = rng.uniform(-1, 1, p); b = (b + np.roll(b, 1) + np.roll(b, 2)) / 3; out = np.zeros(n); i = 0
     while i < n: m = min(p, n - i); out[i:i+m] = b[:m]; b = .994 * (.5 * b + .5 * np.roll(b, 1)); i += p
     return soft(out, .002, .1)
 def whistle(f, d): x = t(d); v = 1 + .004*np.sin(2*np.pi*5.2*x)*np.minimum(1, x*3); ph = 2*np.pi*np.cumsum(f*v)/SR; return soft(np.sin(ph) + .12*np.sin(2*ph), .05, .09)
 def bass(f, d): x = t(d); return soft((np.sin(2*np.pi*f*x) + .25*np.sin(4*np.pi*f*x))*np.exp(-x*1.6), .008, .06)
-def pad(fs, d):
-    x = t(d); o = sum(np.sin(2*np.pi*f*k*x + j) * g for f in fs for j, (k, g) in enumerate([(1, 1), (1.003, .8), (.997, .8), (2.001, .16)])); return soft(o / len(fs), 1.1, 1.4)
 def shaker(): x = t(.07); n = rng.normal(0, 1, len(x)); n = n - np.convolve(n, np.ones(6)/6, 'same'); return soft(n*np.exp(-x*55), .006, .01)
 def kick(): x = t(.22); return soft(np.sin(2*np.pi*(52*x + 5*(1-np.exp(-x*30))))*np.exp(-x*16), .002, .02)
 class Song:
@@ -61,17 +58,4 @@ def camp(path):   # 120 beats a minute, 32 bars: tune, tune, whistled middle, tu
         for q in range(8): s.add(shaker(), (i * 4 + q / 2) * b, .05 if q % 2 else .025, -.45, .1)
         for q in (0, 2): s.add(kick(), (i * 4 + q) * b, .22, 0, .02)
     s.save(path, .8, .9)
-def night(path):   # 72 beats a minute, 16 bars: slow chords, a music box and a soft low note
-    b = 60 / 72; s = Song(16 * 4 * b)
-    prog = [('F2', 'F3 A3 C4 E4', 'F4 A4 C5 E5'), ('C3', 'E3 G3 C4 D4', 'E4 G4 C5 D5'), ('D3', 'F3 A3 C4 E4', 'D4 A4 C5 F5'), ('A2', 'E3 A3 C4 G4', 'E4 A4 C5 G5'), ('F2', 'F3 A3 C4 G4', 'F4 A4 C5 G5'), ('G2', 'G3 B3 D4 E4', 'G4 B4 D5 E5'), ('E3', 'E3 G3 B3 D4', 'E4 G4 B4 D5'), ('A2', 'E3 A3 C4 E4', 'E4 A4 C5 E5')] * 2
-    tune = ['C5 2 E5 1 G5 1', 'E5 3 - 1', 'F5 1 E5 1 C5 2', 'A4 3 - 1', 'A5 2 G5 1 E5 1', 'D5 3 - 1', 'B4 1 D5 1 G5 2', 'E5 3 - 1', 'C6 2 A5 1 G5 1', 'E5 2 D5 2', 'C5 1 D5 1 F5 2', 'E5 3 - 1', 'A5 1 G5 1 E5 1 C5 1', 'D5 2 B4 2', 'G4 1 B4 1 D5 2', 'C5 3 - 1']
-    for i, (r, p, a) in enumerate(prog):
-        at = i * 4 * b; s.add(pad([hz(n) for n in p.split()], 4 * b + 1.6), at, .13, -.2 if i % 2 else .2, .5); s.add(bass(hz(r), 3.4 * b), at, .22, 0, .1)
-        q = a.split()
-        for k, j in enumerate((0, 1, 2, 3, 2, 1, 2, 1)): s.add(box(hz(q[j]), 1.8), at + k * b / 2, .055 if k else .07, .5 * np.sin(k), .6)
-        pos = 0; w = tune[i].split()
-        for n, d in zip(w[::2], map(float, w[1::2])):
-            if n != '-': s.add(box(hz(n), 3), at + pos * b, .2, -.1, .6)
-            pos += d
-    s.save(path, .7, 2.4)
-out = sys.argv[1]; camp(out + '/music-camp'); night(out + '/music-night')
+out = sys.argv[1]; camp(out + '/music-camp')
