@@ -362,10 +362,13 @@ const ends = { left: ['steer', 'beam'], right: ['steer', 'beam'], jump: ['jump']
 function input(a) {
   if (S.mode === 'fork') { if ((a === 'left' || a === 'right') && S.wait <= 0 && on.turn) on.turn(a); return; }
   if (S.mode !== 'run' || !ends[a]) return;
-  if (S.hint) { if (!ends[a].includes(S.hint.need)) return; const w = S.hint; if (a === 'left' || a === 'right') { const lane = clamp(S.lane + (a === 'left' ? -1 : 1), -1, 1); if (w.need === 'beam' && Math.abs(lane - w.lane) > Math.abs(S.lane - w.lane)) return; S.lane = lane; if (w.need === 'beam' ? lane !== w.lane : lane === w.lane) return; } endHint(); if (a === 'left' || a === 'right') { on.hop && on.hop('steer'); return; } }
+  // while a hint shows, only a move that helps counts; anything else shows the way again
+  if (S.hint) { if (!ends[a].includes(S.hint.need)) return; const w = S.hint; if (a === 'left' || a === 'right') { const lane = clamp(S.lane + (a === 'left' ? -1 : 1), -1, 1), open = openLanes(w); if (open.length && !open.includes(lane)) { if (Math.abs(lane - open[0]) < Math.abs(S.lane - open[0])) S.lane = lane; on.hint && on.hint(w.need, Math.sign(open[0] - S.lane) || 1); return; } S.lane = lane; } endHint(); if (a === 'left' || a === 'right') { on.hop && on.hop('steer'); return; } }
   if (a === 'left') S.lane = Math.max(-1, S.lane - 1); else if (a === 'right') S.lane = Math.min(1, S.lane + 1);
   else if (a === 'jump') { if (S.y <= .01) { S.vy = VJ; S.duck = 0; on.hop && on.hop('jump'); } } else if (a === 'duck') { S.duck = .95; if (S.y > .1) S.vy = Math.min(S.vy, -VJ); on.hop && on.hop('duck'); }
 }
+// the lanes that get her past this obstacle, nearest first
+const openLanes = o => (o.need === 'beam' ? [o.lane] : [-1, 0, 1].filter(l => !obs.some(q => q.need === 'steer' && !q.gone && Math.abs(q.d - o.d) < 1 && q.lane === l))).sort((a, b) => Math.abs(a - S.lane) - Math.abs(b - S.lane));
 function endHint() { const k = S.hint.need; S.hint = null; seen.add(k); on.hintDone && on.hintDone(k); }
 function bump(o) {
   o.hit = true; if (S.safe > 0) return; S.bumps++; S.lost++; S.hearts--; S.safe = 1.5; S.slow = .75; S.tumble = .5; burst(place(S.d + .8, S.lat, 1), ['#ffd84d', '#ffffff'], 8);
@@ -404,7 +407,8 @@ function update(dt) {
     let want = pace; const left = target - S.d; if (left < 8) want = Math.max(1.6, pace * left / 8); if (S.next === 2 && S.d < CREEK + 9) { want = Math.min(want, 5); S.lane = 0; }
     S.slow = Math.max(0, S.slow - dt / 1.3); want *= 1 - .72 * S.slow; S.v += (want - S.v) * Math.min(1, dt * 5);
     // the first time she meets each kind of obstacle, time nearly stops until she does the right move
-    if (!S.hint) { const o = obs.find(q => q.need !== 'dodge' && !q.done && q.d - q.half > S.d && q.d - q.half - S.d < clear[q.need] + .4); if (o && !seen.has(o.need) && (o.need === 'steer' ? o.lane === S.lane : o.need === 'beam' ? o.lane !== S.lane : o.wide || Math.abs(o.lat - S.lat) < 1.4)) { S.hint = o; on.hint && on.hint(o.need, o.need === 'beam' ? Math.sign(o.lane - S.lane) : S.lane > 0 ? -1 : 1); } }
+    if (S.hint && S.hint.done) endHint(); // she waited until it was behind her
+    if (!S.hint) { const o = obs.find(q => q.need !== 'dodge' && !q.done && q.d - q.half > S.d && q.d - q.half - S.d < clear[q.need] + .4); if (o && !seen.has(o.need) && (o.need === 'steer' ? o.lane === S.lane : o.need === 'beam' ? o.lane !== S.lane : o.wide || Math.abs(o.lat - S.lat) < 1.4)) { S.hint = o; on.hint && on.hint(o.need, ['steer', 'beam'].includes(o.need) ? Math.sign((openLanes(o)[0] || 0) - S.lane) || 1 : 1); } }
     const f = S.hint ? .04 : 1, before = S.d; moveObs(dt * f); S.d += S.v * dt * f; S.walk += S.v * dt * (S.hint ? .25 : 1) * 1.55;
     if (S.y > 0 || S.vy > 0) { S.y += S.vy * dt; S.vy -= GRAV * dt; if (S.y <= 0) { S.y = 0; S.vy = 0; } } S.duck = Math.max(0, S.duck - dt);
     for (const o of obs) { if (S.mode !== 'run') break; if (o.done || S.d < o.d - o.half) continue;
