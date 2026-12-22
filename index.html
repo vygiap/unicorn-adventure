@@ -109,6 +109,14 @@ button.w:active,button.w.hl{background:#ffe680}
 .sc-bar{position:absolute;left:0;right:0;top:0;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;padding-top:max(12px,env(safe-area-inset-top));pointer-events:none}.sc-bar .btn{pointer-events:auto}
 .sc-dots{display:flex;gap:10px}.sc-dots i{width:22px;height:22px;border-radius:50%;background:rgba(255,255,255,.75);border:3px solid #7a3fc4}.sc-dots i.on{background:#ffd84d}
 .sc-gems{font-size:24px;font-weight:700;background:rgba(255,255,255,.9);padding:6px 16px;border-radius:14px}
+
+.sc-right{display:flex;gap:10px;align-items:center}.sc-hearts{background:rgba(255,255,255,.9);padding:6px 12px;border-radius:14px;font-size:24px;line-height:1.5;display:flex;gap:4px}.sc-hearts i{font-style:normal}.sc-hearts .gone{filter:grayscale(1);opacity:.3}
+.sc-fade{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity .5s}.sc-fade.on{opacity:.85;transition:opacity 1.3s}
+.sc-home{max-width:720px!important}.sc-ask{font-weight:700;margin:12px 0 8px}.sc-courses,.sc-levels{display:grid;grid-template-columns:1fr 1fr;gap:12px}.sc-levels{grid-template-columns:repeat(3,1fr)}
+.sc-course,.sc-level{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:4px solid #e6d6fa;border-radius:24px;background:#fff;padding:12px 8px;line-height:1.25}.sc-course b,.sc-level b{font:600 22px Fredoka,sans-serif}.sc-course.night{background:#27306b;color:#fff;border-color:#27306b}.sc-course.on,.sc-level.on{border-color:var(--acc);box-shadow:0 0 0 4px #ffd84d}.sc-level.on{background:#f7efff}.sc-course .badge{width:96px;height:96px}.sc-course .badge.off{filter:none;opacity:.75}
+.sc-stars{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:16px;align-items:center}.sc-line{display:flex;flex-wrap:wrap;gap:2px 8px;width:100%}.sc-sky{display:grid;gap:4px;background:#1b2354;border-radius:20px;padding:8px}.sc-star{display:grid;place-items:center;min-height:46px;font-size:32px;line-height:1;border-radius:12px;position:relative}.sc-star:disabled{opacity:1}.sc-star.right{background:#ff8fc8}.sc-star.step{background:#4d5ab0}.sc-star.step::after{content:attr(data-n);position:absolute;right:4px;bottom:2px;color:#fff;font:700 14px Andika,sans-serif}
+.sc-clue{display:grid;grid-template-columns:minmax(120px,220px) 1fr;gap:16px;align-items:center;margin-bottom:8px}.sc-track{width:100%;height:auto;display:block}
+.sc-dark{--x:70px;--y:50%;position:relative;overflow:hidden;background:#10142f;border-radius:20px;padding:18px 20px;margin:4px 0 8px;touch-action:none}.sc-beam{position:absolute;inset:0;background:radial-gradient(circle 100px at var(--x) var(--y),#fff3b8 0 72%,transparent 100%)}.sc-dark .passage{position:relative;-webkit-mask-image:radial-gradient(circle 100px at var(--x) var(--y),#000 0 72%,transparent 96%);mask-image:radial-gradient(circle 100px at var(--x) var(--y),#000 0 72%,transparent 96%)}.sc-dark.lit .passage{-webkit-mask-image:none;mask-image:none}.sc-dark.lit .sc-beam{background:#fff3b8}
 .sc-hint{position:absolute;left:50%;top:20%;transform:translateX(-50%);background:#fff;border:4px solid #b066ff;border-radius:28px;padding:12px 28px;font:600 clamp(24px,3.4vw,34px) Fredoka,sans-serif;text-align:center;pointer-events:none;width:max-content;max-width:90vw}.sc-hint[hidden]{display:none}.sc-hint span{display:block;font-size:64px;line-height:1.1;animation:bob 1s ease-in-out infinite}
 .sc-panel{position:absolute;left:0;right:0;bottom:0;padding:0 14px max(10px,env(safe-area-inset-bottom));pointer-events:none;display:flex;justify-content:center}
 .sc-panel .card{pointer-events:auto;width:100%;max-width:980px;margin:0;padding:12px 20px;max-height:62dvh;overflow:auto;touch-action:pan-y}
@@ -378,7 +386,7 @@ function unlock(){try{if(navigator.audioSession)navigator.audioSession.type='pla
 function loadSprite(i){if(AU.buf[i])return Promise.resolve(AU.buf[i]);if(!AU.loading[i])AU.loading[i]=fetch('audio/'+AU.man.sprites[i]).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(ab=>new Promise((res,rej)=>actx().decodeAudioData(ab,res,rej))).then(b=>(AU.buf[i]=b)).catch(e=>{delete AU.loading[i];throw e});return AU.loading[i]}
 function preload(){if(!AU.man||!actx())return;AU.man.sprites.forEach((n,i)=>{if(!/^(story|branch|more)-/.test(n)||n==='story-'+A.uni.name+'.mp3'||n==='branch-'+A.uni.name+'.mp3')loadSprite(i).catch(()=>{})})}
 // the big question banks load for their own activity and are dropped afterwards, to save iPad memory
-function lazyAudio(act){if(!AU.man||!actx())return;AU.man.sprites.forEach((n,i)=>{if(!n.startsWith('more-'))return;if(n==='more-'+act+'.mp3')loadSprite(i).catch(()=>{});else{delete AU.buf[i];delete AU.loading[i]}})}
+function lazyAudio(act){if(!AU.man||!actx())return;AU.man.sprites.forEach((n,i)=>{if(!n.startsWith('more-'))return;if(n.startsWith('more-'+act))loadSprite(i).catch(()=>{});else{delete AU.buf[i];delete AU.loading[i]}})}
 function stopAudio(){AU.src.forEach(s=>{try{s.stop()}catch(e){}});AU.src=[];try{speechSynthesis.cancel()}catch(e){}}
 let playId=0;
 async function play(list,each){const id=++playId;stopAudio();const c=actx();const parts=[];
@@ -832,50 +840,73 @@ draw()}
 
 // ---------- Unicorn Scouts: the 3D camp course (the world itself is in scouts.js) ----------
 const SCT=D.SCOUT,SAY=SCT.say;
-A.scout=Object.assign({gems:0,best:0,plays:0,run:1,seen:[],badges:[]},A.scout);
+A.scout=Object.assign({gems:0,plays:0,course:'camp',level:2,seen:[],badges:[],bests:{}},A.scout);if(A.scout.best&&!A.scout.bests.camp)A.scout.bests.camp=A.scout.best;
 const scripts={},needScript=src=>scripts[src]||(scripts[src]=new Promise((ok,no)=>{const e=document.createElement('script');e.src=src;e.onload=ok;e.onerror=()=>{delete scripts[src];no()};document.head.appendChild(e)}));
-const badge=on=>`<svg class="badge${on?'':' off'}" viewBox="0 0 120 120" role="img" aria-label="Camp Site badge"><circle cx="60" cy="60" r="56" fill="#7a3fc4"/><circle cx="60" cy="60" r="50" fill="none" stroke="#ffd84d" stroke-width="3" stroke-dasharray="7 5"/><circle cx="60" cy="60" r="43" fill="#bfe9ff"/><path d="M19 72 A43 43 0 0 0 101 72 Q60 58 19 72Z" fill="#7cc864"/><path d="M34 82 L60 38 L86 82Z" fill="#ff8fc8" stroke="#6a4a9c" stroke-width="3" stroke-linejoin="round"/><path d="M50 82 L60 58 L70 82Z" fill="#5b3f86"/><circle cx="84" cy="40" r="7" fill="#ffd84d"/></svg>`;
-function scoutHome(){sess=null;lazyAudio('scout');const S=A.scout,b=S.badges.includes('camp');
-render(`<div class="world done-screen sc-forest"><div class="card big-card">${badge(b)}<h1>Unicorn Scouts</h1><p>${esc(SAY.start)}</p>
-<div class="earned">💎 ${S.gems} gems${S.best?` <span class="small">Best run: ${S.best}</span>`:''}</div>
-<div class="row"><button class="btn go big" data-a="play">${b?'Play Camp Site again':'Start Camp Site'}</button><button class="btn" data-a="home">Home</button></div></div></div>`,{play:()=>scoutPlay()});play([Tx(SAY.start)])}
+const badge=(on,night)=>`<svg class="badge${on?'':' off'}" viewBox="0 0 120 120" role="img" aria-label="${night?'Night Hike':'Camp Site'} badge"><circle cx="60" cy="60" r="56" fill="${night?'#2f9e8f':'#7a3fc4'}"/><circle cx="60" cy="60" r="50" fill="none" stroke="#ffd84d" stroke-width="3" stroke-dasharray="7 5"/><circle cx="60" cy="60" r="43" fill="${night?'#27306b':'#bfe9ff'}"/>${night?'<path d="M19 74 A43 43 0 0 0 101 74 Q60 60 19 74Z" fill="#3f7f5c"/><path d="M78 26 A19 19 0 1 0 90 55 A15 15 0 0 1 78 26Z" fill="#fff0b0"/><g fill="#fff"><circle cx="36" cy="38" r="2.5"/><circle cx="50" cy="27" r="2"/><circle cx="30" cy="56" r="2"/></g><path d="M40 80 V60 M40 62 l-11 10 h22Z M40 50 l-9 12 h18Z" fill="#2c5a41" stroke="#2c5a41" stroke-width="3" stroke-linejoin="round"/><path d="M58 80 h14 M65 80 V68" stroke="#dff7ff" stroke-width="6" stroke-linecap="round"/><path d="M52 69 a13 11 0 0 1 26 0Z" fill="#ff8fe0"/>':'<path d="M19 72 A43 43 0 0 0 101 72 Q60 58 19 72Z" fill="#7cc864"/><path d="M34 82 L60 38 L86 82Z" fill="#ff8fc8" stroke="#6a4a9c" stroke-width="3" stroke-linejoin="round"/><path d="M50 82 L60 58 L70 82Z" fill="#5b3f86"/><circle cx="84" cy="40" r="7" fill="#ffd84d"/>'}</svg>`;
+const COURSES={camp:'Camp Site',night:'Night Hike'},LEVELS=[['Joey','Steady trail'],['Explorer','Faster, with more surprises'],['Super Scout','Very fast and tricky']];
+function scoutHome(quiet){sess=null;lazyAudio('scout');const S=A.scout;
+render(`<div class="world done-screen sc-forest"><div class="card big-card sc-home"><h1>Unicorn Scouts</h1><div class="earned">💎 ${S.gems} gems</div>
+<p class="sc-ask">${esc(SAY.pickCourse)}</p><div class="sc-courses">${Object.keys(COURSES).map(k=>`<button class="sc-course ${k}${S.course===k?' on':''}" data-a="course" data-k="${k}" aria-pressed="${S.course===k}">${badge(S.badges.includes(k),k==='night')}<b>${COURSES[k]}</b><span class="small">${S.bests[k]?`Best: ${S.bests[k]} gems`:'New!'}</span></button>`).join('')}</div>
+<p class="sc-ask">${esc(SAY.pickLevel)}</p><div class="sc-levels">${LEVELS.map((l,i)=>`<button class="sc-level${S.level===i+1?' on':''}" data-a="level" data-k="${i+1}" aria-pressed="${S.level===i+1}"><b>${l[0]}</b><span class="small">${l[1]}</span></button>`).join('')}</div>
+<div class="row"><button class="btn go big" data-a="play">Start</button><button class="btn" data-a="home">Home</button></div></div></div>`,{play:()=>scoutPlay(),course:b=>{S.course=b.dataset.k;save();sfx('tap');scoutHome(true)},level:b=>{S.level=+b.dataset.k;save();sfx('tap');scoutHome(true)}});if(!quiet)play([Tx(SAY.pickCourse),Tx(SAY.pickLevel)])}
 async function scoutPlay(){const ni=nextIdx(),ci=ni===null?D.CHAPTERS.length-1:ni,S=A.scout;
 render('<div class="scout"><div class="sc-view"></div><p class="sc-load">Setting up camp...</p></div>');
 try{await needScript('three.min.js');await needScript('scouts.js')}catch(e){scoutHome();return toast('The 3D camp could not load. Please check the internet and try again.')}
 const box=$('.scout');if(!box||!$('.sc-load'))return;
 sess={ci,c:D.CHAPTERS[ci],step:0,earned:0,mult:1,part:0,start:Date.now(),solo:true,steps:[],first:false,stops:0};
-box.innerHTML=`<div class="sc-view"></div><header class="sc-bar"><button class="btn" data-a="leave">Leave</button><div class="sc-dots">${[0,1,2,3].map(()=>'<i></i>').join('')}</div><div class="sc-gems">💎 <b>0</b></div></header><div class="sc-hint" hidden></div><div class="sc-panel"></div>`;
+box.innerHTML=`<div class="sc-view"></div><header class="sc-bar"><button class="btn" data-a="leave">Leave</button><div class="sc-dots">${[0,1,2,3].map(()=>'<i></i>').join('')}</div><div class="sc-right"><div class="sc-hearts" role="img" aria-label="Hearts"></div><div class="sc-gems">💎 <b>0</b></div></div></header><div class="sc-hint" hidden></div><div class="sc-fade"></div><div class="sc-panel"></div>`;
 const holder=$('.sc-view'),fr={};['pip','clover','splash','hoot','ember','blue'].forEach(id=>fr[id]=ART.friend(id));
 const h=SHOP.find(x=>x.id===A.uni.horn),HINT={steer:['👈 👉',SAY.steer],jump:['👆',SAY.jump],duck:['👇',SAY.duck],beam:['👈 👉',SAY.beam]};
-try{SW=createScoutWorld(holder,{mane:MANES[A.uni.mane]||MANES.pink,horn:!h?['#ffcf4d']:h.c==='rb'?RBC:[h.c],acc:A.uni.acc||[],run:S.run,friends:fr,seen:S.seen,on:{
+try{SW=createScoutWorld(holder,{mane:MANES[A.uni.mane]||MANES.pink,horn:!h?['#ffcf4d']:h.c==='rb'?RBC:[h.c],acc:A.uni.acc||[],course:S.course,run:S.level,friends:fr,seen:S.seen,on:{
 gem:n=>{sfx('gem');const g=$('.sc-gems b');if(g)g.textContent=n},
-bump:()=>sfx('no'),hop:k=>{if(k!=='steer')sfx('pop')},
+bump:(k,h)=>{sfx('no');scoutHearts(h,true)},hop:k=>{if(k==='thud')sfx('tap');else if(k!=='steer')sfx('pop')},
+tip:k=>{const el=$('.sc-hint');if(!el||!SAY[k])return;el.innerHTML=`<span>${TIPS[k]}</span>${esc(SAY[k])}`;el.hidden=false;clearTimeout(tipT);tipT=setTimeout(()=>{if(!SW||!SW.S.hint)el.hidden=true},2300);play([Tx(SAY[k])]);if(!S.seen.includes('tip-'+k)){S.seen.push('tip-'+k);save()}},
+faint:()=>{const f=$('.sc-fade');f.classList.add('on');play([Tx(SAY.faint)]);feedback(false,SAY.faint,null,1700)},back:h=>{scoutHearts(h);$('.sc-fade').classList.remove('on')},
 hint:(k,dir)=>{const el=$('.sc-hint');el.innerHTML=`<span>${k==='steer'||k==='beam'?(dir<0?'👈':'👉'):HINT[k][0]}</span>${esc(HINT[k][1])}`;el.hidden=false;play([Tx(HINT[k][1])])},
 hintDone:k=>{const el=$('.sc-hint');if(el)el.hidden=true;if(!S.seen.includes(k)){S.seen.push(k);save()}},
 station:i=>scoutStop(i)}})}catch(e){endTime();scoutHome();return toast('This device could not start the 3D camp.')}
-scoutKeys();scoutTouch(holder);SW.start();if(/scouttest/.test(location.hash))window.scoutWorld=SW;
-scoutPanel(`<p class="say-t">${esc(SAY.start)}</p><div class="sc-how"><span><b>👈 👉</b>Swipe to steer</span><span><b>👆</b>Tap to jump</span><span><b>👇</b>Swipe down to duck</span></div><div class="row"><button class="btn go big" data-a="run">Let's go!</button></div>`,{run:()=>{sfx('magic');scoutRun()}});
+scoutHearts(3);scoutKeys();scoutTouch(holder);SW.start();if(/scouttest/.test(location.hash))window.scoutWorld=SW;
+const hi=S.course==='night'?SAY.nightStart:SAY.start;play([Tx(hi),Tx(SAY.hearts)]);scoutPanel(`<p class="say-t">${esc(hi)} ${esc(SAY.hearts)}</p><div class="sc-how"><span><b>👈 👉</b>Swipe to steer</span><span><b>👆</b>Tap to jump</span><span><b>👇</b>Swipe down to duck</span></div><div class="row"><button class="btn go big" data-a="run">Let's go!</button></div>`,{run:()=>{sfx('magic');scoutRun()}});
 }
-function scoutPanel(html,h){DRAGS.forEach(f=>f());DRAGS=[];armHint(null);const p=$('.sc-panel');p.innerHTML=html?`<div class="card">${html}</div>`:'';if(SW)SW.panel=!!html;H=Object.assign({leave:()=>{stopAudio();endTime();save();scoutHome()}},h)}
+let tipT=0;const TIPS={tyre:'👀',roo:'🦘',nut:'🌰',roll:'👆',possum:'👀',owl:'👇',gap:'👆'};
+function scoutHearts(n,hit){const e=$('.sc-hearts');if(!e)return;e.innerHTML=[0,1,2].map(i=>`<i class="${i<n?'':'gone'}">❤️</i>`).join('');if(hit)anim(e,'shake')}
+function scoutPanel(html,h){const tip=$('.sc-hint');if(tip)tip.hidden=true;DRAGS.forEach(f=>f());DRAGS=[];armHint(null);const p=$('.sc-panel');p.innerHTML=html?`<div class="card">${html}</div>`:'';if(SW)SW.panel=!!html;H=Object.assign({leave:()=>{stopAudio();endTime();save();scoutHome()}},h)}
 function scoutRun(){scoutPanel('');SW.go()}
 // touch: a swipe steers or ducks as soon as it is long enough, anything shorter is a jump
 function scoutTouch(el){let x=0,y=0,on=false,used=false;el.addEventListener('pointerdown',e=>{x=e.clientX;y=e.clientY;on=true;used=false});
 el.addEventListener('pointermove',e=>{if(!on||!SW)return;const dx=e.clientX-x,dy=e.clientY-y;if(Math.max(Math.abs(dx),Math.abs(dy))<34)return;SW.input(Math.abs(dx)>Math.abs(dy)?(dx<0?'left':'right'):dy>0?'duck':'jump');used=true;x=e.clientX;y=e.clientY;if(Math.abs(dy)>=Math.abs(dx))on=false});
 const up=e=>{if(on&&!used&&e.type==='pointerup'&&SW)SW.input('jump');on=false};el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up)}
 let keysOn=false;function scoutKeys(){if(keysOn)return;keysOn=true;addEventListener('keydown',e=>{const k={ArrowLeft:'left',ArrowRight:'right',ArrowUp:'jump',' ':'jump',ArrowDown:'duck'}[e.key];if(!k||!SW||SW.S.mode!=='run')return;e.preventDefault();if(!e.repeat)SW.input(k)})}
-function scoutDone(ok,act,say,msg){const st=sess;if(act)record(act,ok);earn(ok?2:1);st.stops++;const i=document.querySelectorAll('.sc-dots i')[st.stops-1];if(i)i.classList.add('on');sfx('ok');SW.think(false);SW.joy();play([Tx(say)]);armHint(null);
-feedback(true,msg,()=>{if(st.stops<4)scoutRun();else scoutEnd()},st.stops<4?2300:4200)}
-function scoutStop(i){[scoutSign,scoutBridge,scoutBag,scoutStory][i]()}
+function scoutDone(ok,act,say,msg){const st=sess;if(act)record(act,ok);earn(ok?2:1);st.stops++;const i=document.querySelectorAll('.sc-dots i')[st.stops-1];if(i)i.classList.add('on');sfx('ok');SW.think(false);SW.joy();const back=st.stops<4&&SW.S.hearts<3;if(back){scoutHearts(SW.heart());toast('❤️ '+SAY.heart)}play(back?[Tx(say),Tx(SAY.heart)]:[Tx(say)]);armHint(null);
+feedback(true,msg,()=>{if(st.stops<4)scoutRun();else scoutEnd()},st.stops<4?(back?3600:2300):4200)}
+function scoutStop(i){(A.scout.course==='night'?[scoutStars,scoutTracks,scoutSecret,scoutStory]:[scoutSign,scoutBridge,scoutBag,scoutStory])[i]()}
 const scoutSay=(who,txt,btn)=>`<div class="who"><span>${esc(who)} says:</span>${btn||''}</div><p class="say-t">${esc(txt)}</p>`;
 function scoutPick(o){const opts=shuffle(o.opts);let tries=0,helped=false,done=false;if(o.shown)o.shown(opts);
 scoutPanel(`${scoutSay(o.who,o.say,hearBtn())}${o.top}<div class="opts ${o.cls||''}">${opts.map(x=>`<button class="opt" data-a="opt" data-v="${esc(x)}">${esc(x)}</button>`).join('')}</div>`,{
 hear:()=>{helped=true;play(o.hear)},
 opt:b=>{if(done||b.disabled)return;if(b.dataset.v===o.opts[0]){done=true;b.classList.add('right');sparkle(b);o.right();scoutDone(!tries&&!helped,o.act,o.doneSay,pick(D.PRAISE))}
-else{tries++;b.disabled=true;sfx('no');SW.think(true);if(tries>=2){const g=[...document.querySelectorAll('.sc-panel .opt')].find(x=>x.dataset.v===o.opts[0]);if(g)g.classList.add('glow')}play([Tx(tries>=2?o.opts[0]:D.P.tryAgain)])}}},'[data-a=hear]',18000);armHint('[data-a=hear]',18000);play([Tx(o.say)])}
+else{tries++;b.disabled=true;sfx('no');SW.think(true);if(tries>=2){const g=[...document.querySelectorAll('.sc-panel .opt')].find(x=>x.dataset.v===o.opts[0]);if(g)g.classList.add('glow')}play([Tx(tries>=2?o.opts[0]:D.P.tryAgain)])}}},'[data-a=hear]',18000);armHint('[data-a=hear]',18000);play([Tx(o.say)]);if(o.after)o.after()}
 function scoutSign(){const t=tier(lvl('path')),it=nextFrom('ssign'+t,SCT.signs[t]);
 scoutPick({who:'Pip the fox',say:SAY.sign,top:`<div class="passage">${words(it[0])}</div>`,opts:it[1],cls:'signs',act:'path',hear:[Tx(it[0])],doneSay:SAY.gate,shown:o=>SW.sign(o),right:()=>SW.openGate()})}
-function scoutStory(){const t=tier(lvl('riddle')),it=nextFrom('sstory'+t,SCT.story[t]);
-scoutPick({who:'Hoot the owl',say:SAY.story,top:`<div class="passage">${words(it[0])}</div><p class="q sc-q">${words(it[1])}</p>`,opts:it[2],act:'question',hear:[Tx(it[0]),Tx(it[1])],doneSay:SAY.fire,right:()=>SW.lightFire()})}
+function scoutStory(){const night=A.scout.course==='night',t=tier(lvl('riddle')),it=nextFrom((night?'snight':'sstory')+t,(night?SCT.nightStory:SCT.story)[t]);
+scoutPick({who:night?'Clover the bunny':'Hoot the owl',say:SAY.story,top:`<div class="passage">${words(it[0])}</div><p class="q sc-q">${words(it[1])}</p>`,opts:it[2],act:'question',hear:[Tx(it[0]),Tx(it[1])],doneSay:night?SAY.nightFire:SAY.fire,right:()=>SW.lightFire()})}
+// Night Hike 1: follow directions across a map of stars
+function scoutStars(){const t=tier(lvl('path')),CO=6,RO=4,V={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]};let moves,x0,y0,x,y,trail;
+do{x=x0=Math.floor(Math.random()*CO);y=y0=Math.floor(Math.random()*RO);moves=[];trail=[[x,y]];let ax=Math.random()<.5;for(let i=0;i<t+1;i++,ax=!ax){const can=(ax?['left','right']:['up','down']).flatMap(d=>[1,2,3].map(n=>[d,n])).filter(([d,n])=>{const a=x+V[d][0]*n,b=y+V[d][1]*n;return a>=0&&a<CO&&b>=0&&b<RO});const [d,n]=pick(can);x+=V[d][0]*n;y+=V[d][1]*n;moves.push([d,n]);trail.push([x,y])}}while(trail.slice(1).some(p=>p[0]===x0&&p[1]===y0)||new Set(trail.map(String)).size<trail.length);
+const lines=moves.map(([d,n],i)=>`${i?'Then go':'Go'} ${d} ${SCT.nums[n-1]}.`);let tries=0,helped=false,done=false;
+scoutPanel(`${scoutSay('Hoot the owl',SAY.stars,hearBtn())}<div class="sc-stars"><div class="passage">${lines.map(l=>`<div class="sc-line">${words(l)}</div>`).join('')}</div><div class="sc-sky" style="grid-template-columns:repeat(${CO},1fr)">${Array.from({length:CO*RO},(_,i)=>{const a=i%CO,b=Math.floor(i/CO),m=a===x0&&b===y0;return `<button class="sc-star${m?' moon':''}" data-a="st" data-i="${a},${b}" aria-label="${m?'the moon':`star, row ${b+1}, column ${a+1}`}" ${m?'disabled':''}>${m?'🌙':'<i class="star"></i>'}</button>`}).join('')}</div></div>`,{
+hear:()=>{helped=true;play(lines.map(l=>Tx(l)))},
+st:b=>{if(done||b.disabled)return;if(b.dataset.i===x+','+y){done=true;b.classList.add('right');sparkle(b);SW.openGate();scoutDone(!tries&&!helped,'path',SAY.starsDone,pick(D.PRAISE))}
+else{tries++;sfx('no');anim(b,'shake');SW.think(true);play(tries>=2?lines.map(l=>Tx(l)):[Tx(D.P.tryAgain)]);if(tries>=2)trail.slice(1).forEach((p,i)=>{const e=document.querySelector(`.sc-star[data-i="${p[0]},${p[1]}"]`);if(e){e.classList.add('step');e.dataset.n=i+1}})}}});armHint('[data-a=hear]',18000);play([Tx(SAY.stars)])}
+// Night Hike 2: whose tracks are these?
+const TRACK={kangaroo:'<ellipse cx="0" cy="0" rx="5" ry="16"/><ellipse cx="16" cy="0" rx="5" ry="16"/>',duck:'<path d="M0 12 L-13 -10 L-4 -6 L0 -14 L4 -6 L13 -10Z"/>',frog:'<circle r="5"/><path d="M0 0 L-12 -10 M0 0 L-4 -15 M0 0 L5 -15 M0 0 L13 -9" stroke-width="4"/>',dog:'<ellipse cy="5" rx="9" ry="7"/><circle cx="-9" cy="-6" r="4"/><circle cx="-3" cy="-11" r="4"/><circle cx="4" cy="-11" r="4"/><circle cx="10" cy="-6" r="4"/>',koala:'<ellipse cy="5" rx="10" ry="8"/><path d="M-10 -4 l-4 -10 M-4 -7 l-1 -11 M3 -7 l2 -11 M9 -4 l5 -9" stroke-width="4"/>',lizard:'<circle r="3.500"/><path d="M0 0 l-8 -6 M0 0 l-2 -10 M0 0 l6 -8" stroke-width="2.500"/>',ant:'<circle r="2"/><circle cx="7" cy="-3" r="2"/><circle cx="-6" cy="-4" r="2"/>'};
+const trackSVG=k=>{const at=[[40,96],[74,62],[116,92],[152,54],[196,84],[232,46]];const one=k==='snake'?'<path d="M10 80 Q35 30 65 75 T125 72 T185 66 T250 50" fill="none" stroke-width="9"/>':k==='owl'?'<path d="M60 105 Q120 20 215 28 Q190 95 60 105Z"/><path d="M45 118 L190 45" stroke="#c9a77d" stroke-width="4" fill="none"/>':k==='spider'?'<g fill="none" stroke-width="3">'+[14,28,44].map(r=>`<path d="M${130-r} 70 L${130-r*.6} ${70-r} L${130+r*.6} ${70-r} L${130+r} 70 L${130+r*.6} ${70+r} L${130-r*.6} ${70+r}Z"/>`).join('')+'<path d="M74 70 H186 M98 15 L162 125 M162 15 L98 125"/></g>':at.map(p=>`<g transform="translate(${p[0]} ${p[1]}) rotate(68)">${TRACK[k]}</g>`).join('')+(k==='lizard'?'<path d="M30 84 Q90 70 130 78 T250 52" fill="none" stroke-width="3"/>':'');return `<svg class="sc-track" viewBox="0 0 260 140" aria-hidden="true"><rect width="260" height="140" rx="20" fill="#e6c48d"/><g fill="#8a5f3c" stroke="#8a5f3c" stroke-linecap="round" stroke-width="0">${one}</g></svg>`};
+function scoutTracks(){const t=tier(lvl('riddle')),pool=SCT.tracks[t],it=nextFrom('strack'+t,pool),o=[it[1],...shuffle(pool.filter(x=>x!==it).map(x=>x[1])).slice(0,2)];
+scoutPick({who:'Pip the fox',say:SAY.tracks,top:`<div class="sc-clue">${trackSVG(it[1])}<div class="passage">${words(it[2])}</div></div>`,opts:o,act:'riddle',hear:[Tx(it[2])],doneSay:SAY.tracksDone,right:()=>SW.glowPlanks(7)})}
+// Night Hike 3: words that only show in the light of the torch
+function scoutSecret(){const t=tier(lvl('riddle')),it=nextFrom('ssecret'+t,SCT.secret[t]);
+scoutPick({who:'Ember the dragon',say:SAY.secret,top:`<div class="sc-dark"><div class="sc-beam"></div><div class="passage">${words(it[0])}</div></div><p class="q sc-q">${words(it[1])}</p>`,opts:it[2],act:'riddle',hear:[Tx(it[0]),Tx(it[1])],doneSay:SAY.secretDone,right:()=>{const d=$('.sc-dark');if(d)d.classList.add('lit');SW.openChest()},
+after:()=>{const d=$('.sc-dark');const mv=e=>{const q=d.getBoundingClientRect();d.style.setProperty('--x',e.clientX-q.left+'px');d.style.setProperty('--y',e.clientY-q.top+'px')};d.addEventListener('pointerdown',mv);d.addEventListener('pointermove',mv)}})}
 function scoutBridge(){const t=tier(lvl('build')),sent=nextFrom('sbridge'+t,SCT.bridge[t]),ws=sent.split(' ');let tiles=shuffle([...ws,...(t>=3?[pick(SCT.extra.filter(x=>!ws.includes(x)))]:[])]);if(tiles.join(' ')===sent)tiles.reverse();
 let ch=[],tries=0,helped=false,busy=false;const n=ws.length;
 const draw=()=>{scoutPanel(`${scoutSay('Splash the otter',SAY.bridge,hearBtn())}
@@ -903,12 +934,12 @@ thing:b=>{if(done||b.disabled)return;const i=want.findIndex(x=>x[1]===b.dataset.
 if(i>=0){found++;b.disabled=true;$(`.sc-list li[data-i="${i}"]`).classList.add('got');sfx('ok');sparkle(b);SW.packItem(b.dataset.e);SW.think(false);
 if(found===want.length){done=true;later(()=>scoutDone(!tries&&!helped,'riddle',SAY.packed,pick(D.PRAISE)),700)}else play([W(want[i][0])])}
 else{tries++;sfx('no');anim(b,'shake');SW.think(true);play([Tx(SAY.notBag)])}}});armHint('[data-a=hear]',18000);play([Tx(SAY.bag)])}
-function scoutEnd(){endTime();const S=A.scout,g=SW.S.gems,total=SW.total,bumps=SW.S.bumps,first=!S.badges.includes('camp');earn(3);const stars=sess.earned;sess=null;
-S.gems+=g;S.best=Math.max(S.best,g);S.plays++;if(first)S.badges.push('camp');if(bumps<=2)S.run=Math.min(3,S.run+1);else if(bumps>=8)S.run=Math.max(1,S.run-1);save();sfx('fanfare');
-render(`<div class="world done-screen sc-forest"><div class="card big-card">${uniSVG(A.uni,'jump')}<h1>Camp Site complete!</h1>${first?`<div class="prize">${badge(true)}<span>${esc(SAY.badge)}</span></div>`:''}
-<div class="earned">💎 ${g} of ${total} gems <span class="star"></span>${stars} stars</div><p class="small">${esc(SAY.more)}${bumps<=2&&S.run>1?' The trail will be faster too.':''}</p>
-<div class="row"><button class="btn go big" data-a="again">Play again</button><button class="btn" data-a="home">Home</button></div></div></div>`,{again:()=>scoutPlay()});
-play(first?[Tx(SAY.badge)]:[Tx(SAY.more)])}
+function scoutEnd(){endTime();const S=A.scout,k=S.course,night=k==='night',g=SW.S.gems,total=SW.total,lost=SW.S.lost,first=!S.badges.includes(k);earn(3);const stars=sess.earned;sess=null;
+S.gems+=g;S.bests[k]=Math.max(S.bests[k]||0,g);S.plays++;if(first)S.badges.push(k);save();sfx('fanfare');const say=night?SAY.nightBadge:SAY.badge,up=lost<=1&&S.level<3;
+render(`<div class="world done-screen sc-forest"><div class="card big-card">${uniSVG(A.uni,'jump')}<h1>${COURSES[k]} complete!</h1>${first?`<div class="prize">${badge(true,night)}<span>${esc(say)}</span></div>`:''}
+<div class="earned">💎 ${g} of ${total} gems <span class="star"></span>${stars} stars</div><p>${lost?`${LEVELS[S.level-1][0]}: ${lost} ${lost===1?'heart':'hearts'} lost.`:`${LEVELS[S.level-1][0]}: no hearts lost! Amazing!`}</p>
+<div class="row"><button class="btn go big" data-a="${up?'up':'again'}">${up?`Try ${LEVELS[S.level][0]}`:'Play again'}</button><button class="btn" data-a="pickc">Change course</button><button class="btn" data-a="home">Home</button></div></div></div>`,{again:()=>scoutPlay(),up:()=>{S.level++;save();scoutPlay()},pickc:()=>scoutHome()});
+play([Tx(first?say:SAY.more)])}
 
 // ---------- grown-ups ----------
 function gate(){const a=3+Math.floor(Math.random()*7),b=4+Math.floor(Math.random()*6);let tm=null;
