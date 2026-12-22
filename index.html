@@ -104,7 +104,11 @@ button.w:active,button.w.hl{background:#ffe680}
 .illus{position:relative;border-radius:30px;overflow:hidden;height:min(40vh,340px);margin-bottom:14px}
 .illus>svg.bg{position:absolute;inset:0;width:100%;height:100%}
 .actors{position:absolute;inset:0;display:flex;align-items:flex-end;justify-content:center;gap:4%;padding-bottom:3%}
-.actors .uni{height:72%;width:auto}
+.actors .uni{height:90%;width:auto;flex:0 1 auto;min-width:0}
+.fr.drawn{animation:none!important;height:72%;margin-bottom:0!important;flex:0 1 auto;min-width:0;display:flex;align-items:flex-end}.fr.drawn .frd{height:100%;width:auto;max-width:100%;display:block;transform-origin:50% 100%;animation:breathe 3.4s ease-in-out infinite}@keyframes breathe{50%{transform:scale(1.02,.975)}}
+.actors.many{gap:0}.actors.many .uni{height:64%}.actors.many .fr.drawn{height:52%;margin-left:-1.5%}
+.bl{transform-box:fill-box;transform-origin:center;animation:blink 4.6s infinite}.fr .bl,.pal .bl{animation-delay:-1.7s}@keyframes blink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.08)}}
+.tail{transform-box:fill-box;transform-origin:100% 20%;animation:swish 3.2s ease-in-out infinite}@keyframes swish{50%{transform:rotate(7deg)}}
 .actors .fr{font-size:clamp(56px,11vw,96px);line-height:1;margin-bottom:2%;animation:bob 3s ease-in-out infinite}
 @keyframes bob{50%{transform:translateY(-10px)}}
 .story h2{margin:0 0 6px;font-size:24px;color:var(--acc2)}
@@ -113,7 +117,7 @@ button.w:active,button.w.hl{background:#ffe680}
 .home{min-height:100dvh;display:flex;flex-direction:column;background:linear-gradient(#b48cff,#ffc4e3)}
 .home .hero{position:relative;flex:1;min-height:52vh}
 .home .hero svg.bg{position:absolute;inset:0;width:100%;height:100%}
-.home .hero .actors .uni{height:62%}
+.home .hero .actors .uni{height:74%}.home .hero .fr.drawn{height:58%}
 .home .panel{background:#fff;border-radius:30px 30px 0 0;padding:22px 20px 70px;text-align:center;box-shadow:0 -10px 30px rgba(90,50,140,.18)}
 .home h1{margin:0 0 6px;font-size:clamp(36px,6vw,54px);color:var(--acc2)}
 .home .next{font-size:19px;margin:0 0 6px}
@@ -137,23 +141,23 @@ button.w:active,button.w.hl{background:#ffe680}
 .done-screen{display:grid;place-items:center;padding:24px}
 .big-card{max-width:600px;width:100%;text-align:center}
 .big-card h1{font-size:clamp(32px,5vw,46px);margin:6px 0 10px;color:var(--acc2)}
-.big-card .uni{height:200px}
+.big-card .uni{height:220px;width:auto}
 .prize{display:flex;gap:16px;align-items:center;justify-content:center;background:#fff7d6;border-radius:22px;padding:12px 18px;margin:10px 0;font-size:22px;font-weight:700}
-.prize .e{font-size:58px;line-height:1}
+.prize .e{font-size:58px;line-height:1}.prize .e .frd{height:110px;width:auto;display:block}
 .earned{display:flex;justify-content:center;gap:8px;align-items:center;font-size:26px;font-weight:700}
 .namegrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:10px;margin:12px 0}
 .place{position:relative;border-radius:30px;overflow:hidden;height:min(46vh,400px);display:flex;align-items:flex-end;justify-content:center}
 .place>svg.bg{position:absolute;inset:0;width:100%;height:100%}
-.place .uni{position:relative;height:80%;width:auto;margin-bottom:2%}
+.place .pet{position:relative;height:90%;background:none;border:0;padding:0;cursor:pointer}.place .uni{height:100%;width:auto;display:block}
 .hearts{position:absolute;inset:0;pointer-events:none}
 .hearts span{position:absolute;bottom:40%;font-size:40px;color:#ff5c9a;animation:heart 1.6s ease-out forwards}
 @keyframes heart{to{transform:translateY(-200px);opacity:0}}
 .shop{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
-.item{display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 10px;background:#fff;border-radius:22px;border:3px solid #f0e2ff;font-weight:700}
+.item{text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 10px;background:#fff;border-radius:22px;border:3px solid #f0e2ff;font-weight:700}
 .item .sw{width:48px;height:48px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px #d9c2ff;font-size:32px;display:grid;place-items:center}
 .item .tag{font-size:15px;display:flex;align-items:center;gap:4px}.item .tag .star{width:18px;height:18px}
 .item.on{border-color:var(--acc);background:#f7efff}
-.item.off{opacity:.45}
+.item.off{opacity:.45}.item.frcard .sw{width:96px;height:96px;border-radius:0;border:0;box-shadow:none}.item.frcard .frd{height:96px;width:auto}
 .world h2.sec{margin:22px 0 10px;font-size:26px}
 
 /* feedback */
@@ -186,16 +190,17 @@ button.w:active,button.w.hl{background:#ffe680}
 .trail{position:relative;display:flex;align-items:center;height:30px;margin-top:2px;max-width:360px;padding-top:6px}
 .trail i{flex:1;height:7px;background:rgba(255,255,255,.85);border-radius:4px;margin:0 2px}
 .trail i.on{background:var(--acc)}
-.trail .goal{font-size:22px;margin-left:6px;line-height:1}
-.trail .tme{position:absolute;top:-6px;font-size:20px;line-height:1;transition:left .6s;transform:translateX(-50%) scaleX(-1)}
+.trail .goal{font-size:22px;margin-left:6px;line-height:1}.trail .goal .frd{height:34px;width:auto;display:block;margin-top:-8px}
+.trail .tme{position:absolute;top:-6px;font-size:20px;line-height:1;transition:left .6s;transform:translateX(-50%)}.trail .tme .uni{height:36px;width:auto;display:block;margin-top:-4px}.trail .bl,.trail .tail,.trail .frd{animation:none}
 .stage2{position:relative;border-radius:28px;overflow:hidden;height:min(30vh,250px);box-shadow:0 8px 24px rgba(60,30,100,.18)}
 .stage2.low{height:min(20vh,170px)}
 .stage2.big{height:min(46vh,380px)}
-.stage2.big .me{height:52%;left:3%}
+.stage2.big .me{height:58%;left:2%}
 .stage2>svg.bg{position:absolute;inset:0;width:100%;height:100%}
-.stage2 .me{position:absolute;left:6%;bottom:3%;height:70%;transition:transform 1.4s ease-in}
+.stage2 .me{position:absolute;left:6%;bottom:2%;height:88%;transition:transform 1.4s ease-in}
 .stage2 .me .uni{height:100%;width:auto;display:block}
 .stage2 .pal{position:absolute;right:7%;bottom:5%;font-size:clamp(56px,10vw,92px);line-height:1}
+.stage2 .pal.drawn{height:74%;bottom:3%}.stage2.big .pal.drawn{height:46%}.pal .frd{height:100%;width:auto;display:block}
 .me.jump{animation:jump .6s}@keyframes jump{40%{transform:translateY(-22%)}}
 .me.hop{animation:hop 1.2s}@keyframes hop{16%,50%,84%{transform:translate(4%,-18%)}33%{transform:translate(8%,0)}66%{transform:translate(12%,0)}}
 .me.goR{transform:translateX(110vw)}.me.goL{transform:translateX(-60vw) scaleX(-1)}
@@ -234,7 +239,7 @@ button.w:active,button.w.hl{background:#ffe680}
 .sign.glow{animation:none;filter:drop-shadow(0 0 10px #ffd84d) drop-shadow(0 5px 0 #6e4520)}
 .fb{place-items:end center;padding-bottom:9vh;background:transparent}
 .fb div{font-size:clamp(24px,4.4vw,34px);padding:12px 30px}
-@media(prefers-reduced-motion:reduce){.me,.pal,.hand,.glow{animation:none!important;transition:none!important}}
+@media(prefers-reduced-motion:reduce){.me,.pal,.hand,.glow,.bl,.tail,.frd{animation:none!important;transition:none!important}}
 /* v4: drag, swipe, mini-games */
 .ghost{position:fixed;left:0;top:0;z-index:80;pointer-events:none;opacity:.92;margin:0;filter:drop-shadow(0 10px 10px rgba(0,0,0,.25))}
 .lifted{opacity:.3}
@@ -294,7 +299,7 @@ button.w:active,button.w.hl{background:#ffe680}
 .bookpage{background:#fffaf0;border-radius:26px;padding:14px;box-shadow:0 8px 24px rgba(90,50,140,.15),inset 0 0 0 3px #f0e2c4;margin:8px 0 14px}
 .bp-pic{position:relative;height:min(24vh,200px);border-radius:18px;overflow:hidden}
 .bp-pic>svg.bg{position:absolute;inset:0;width:100%;height:100%}
-.bp-pic .actors{position:absolute;left:6%;right:6%;bottom:4%;height:70%;display:flex;align-items:flex-end;gap:10px}
+.bp-pic .actors{position:absolute;left:6%;right:6%;bottom:3%;height:92%;padding:0;display:flex;align-items:flex-end;gap:10px}
 .bp-pic .actors .uni{height:100%;width:auto}
 .bp-pic .actors .fr{font-size:clamp(40px,7vw,64px);line-height:1}
 .bp-tag{position:absolute;top:10px;right:12px;background:rgba(255,255,255,.9);border-radius:999px;padding:4px 12px;font-weight:700;color:#6b3fb0;font-size:15px}
@@ -316,6 +321,7 @@ button.w:active,button.w.hl{background:#ffe680}
 <body>
 <div id="app"><p style="text-align:center;padding:40px;font-family:sans-serif">Loading the adventure...</p></div>
 <script src="data.js"></script>
+<script src="characters.js"></script>
 <script>
 {
 // ---------- helpers ----------
@@ -371,12 +377,12 @@ app.addEventListener('click',e=>{if(dragged)return;const b=e.target.closest('[da
 function toast(m){const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),2400)}
 function feedback(ok,msg,cb,ms){const f=document.createElement('div');f.className='fb '+(ok?'ok':'no');f.innerHTML=`<div>${esc(msg)}</div>`;app.appendChild(f);later(()=>{f.remove();if(cb)cb()},ms||(ok?1200:1000))}
 const purse=()=>`<span class="star"></span>${A.coins}`;
-function trail(){const n=sess.steps.length,c=sess.c;const goal=c.friend?D.FRIENDS[c.friend][1]:c.treasure?D.TREASURES[c.treasure][1]:'🏁';
-return `<div class="trail">${sess.steps.map((_,k)=>`<i class="${k<sess.step?'on':''}"></i>`).join('')}<b class="goal">${goal}</b><span class="tme" style="left:${(sess.step+.5)/n*86}%">🦄</span></div>`}
+function trail(){const n=sess.steps.length,c=sess.c;const goal=c.friend?fig(D.FRIENDS[c.friend][1]):c.treasure?D.TREASURES[c.treasure][1]:'🏁';
+return `<div class="trail">${sess.steps.map((_,k)=>`<i class="${k<sess.step?'on':''}"></i>`).join('')}<b class="goal">${goal}</b><span class="tme" style="left:${(sess.step+.5)/n*86}%">${uniSVG(A.uni)}</span></div>`}
 function view(main,h,hint,ms){const c=sess.c,sc=D.SCENES[c.scene];
 render(`<div class="world sc-${sc.id}"><header class="bar"><button class="btn" data-a="map">Map</button><div class="prog"><b>${esc(sess.label||c.title)}</b>${trail()}</div><div class="purse">${purse()}</div></header><main class="stage">${main}</main></div>`,h);armHint(hint,ms)}
 function guide(){const c=sess.c,fid=FR_BY_SCENE[c.scene];const met=A.friends.includes(fid)||(c.friend===fid&&sess.step>=3);return met?D.FRIENDS[fid]:D.HELPER}
-function stage(o){o=o||{};const g=o.who||guide();return `<div class="stage2 ${o.big?'big':o.low?'low':''}">${sceneSVG(D.SCENES[sess.c.scene].id)}<div class="me">${uniSVG(A.uni)}</div>${o.overlay||''}<div class="pal">${g[1]}</div></div>`}
+function stage(o){o=o||{};const g=o.who||guide();return `<div class="stage2 ${o.big?'big':o.low?'low':''}">${sceneSVG(D.SCENES[sess.c.scene].id)}<div class="me">${uniSVG(A.uni)}</div>${o.overlay||''}<div class="pal${DRAWN[g[1]]?' drawn':''}">${fig(g[1])}</div></div>`}
 function bubble(who,inner,btn){return `<div class="say2"><div class="who"><span>${esc(who[0])} says:</span>${btn||''}</div>${inner}</div>`}
 const anim=(e,c)=>{if(!e)return;e.classList.remove(c);void e.offsetWidth;e.classList.add(c)};
 function sfx(type){const c=actx();if(!c)return;if(c.state!=='running')c.resume();const t=c.currentTime+.01;
@@ -391,10 +397,10 @@ else if(type==='fanfare')[[523,0],[659,.15],[784,.3],[1047,.45],[784,.7],[1047,.
 function sparkle(el){const r=el.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;for(let i=0;i<12;i++){const s=document.createElement('span');s.className='spk';s.textContent=i%3?'✦':'★';s.style.left=x+'px';s.style.top=y+'px';s.style.color=['#ffd84d','#ff8fc8','#a66bff','#6be0a0'][i%4];const a=i/12*Math.PI*2,d=60+Math.random()*50;s.style.setProperty('--dx',Math.cos(a)*d+'px');s.style.setProperty('--dy',Math.sin(a)*d+'px');document.body.appendChild(s);setTimeout(()=>s.remove(),900)}}
 function flyStar(el){const p=$('.purse');if(!el||!p)return;const a=el.getBoundingClientRect(),b=p.getBoundingClientRect();const s=document.createElement('span');s.className='star flystar';s.style.left=(a.left+a.width/2-17)+'px';s.style.top=(a.top+a.height/2-17)+'px';document.body.appendChild(s);
 requestAnimationFrame(()=>requestAnimationFrame(()=>{s.style.transform=`translate(${b.left+20-(a.left+a.width/2)}px,${b.top+12-(a.top+a.height/2)}px) scale(.7)`}));setTimeout(()=>{s.remove();sfx('tap')},850)}
-function react(ok,el){const me=$('.stage2 .me'),pal=$('.stage2 .pal');if(ok){sfx('ok');anim(me,'jump');anim(pal,'cheer');if(el){sparkle(el);flyStar(el)}}else{sfx('no');anim(pal,'giggle')}}
+function react(ok,el){const me=$('.stage2 .me'),pal=$('.stage2 .pal');if(ok){sfx('ok');setPose('jump',1300);anim(me,'jump');anim(pal,'cheer');if(el){sparkle(el);flyStar(el)}}else{sfx('no');setPose('think',2600);anim(pal,'giggle')}}
 let hintT=null,hintSel=null,hintMs=7000;
 function armHint(sel,ms){hintSel=sel||null;hintMs=ms||7000;clearTimeout(hintT);document.querySelectorAll('.hand').forEach(e=>e.remove());if(hintSel)hintT=setTimeout(showHint,hintMs)}
-function showHint(){if(!hintSel)return;const el=[...document.querySelectorAll(typeof hintSel==='function'?hintSel():hintSel)].find(e=>!e.disabled&&e.offsetParent);if(!el)return;const r=el.getBoundingClientRect();const h=document.createElement('div');h.className='hand';h.textContent='👆';h.style.left=(r.left+r.width/2+scrollX)+'px';h.style.top=(r.top+r.height*.55+scrollY)+'px';document.body.appendChild(h);el.classList.add('glow')}
+function showHint(){if(!hintSel)return;const el=[...document.querySelectorAll(typeof hintSel==='function'?hintSel():hintSel)].find(e=>!e.disabled&&e.offsetParent);if(!el)return;const r=el.getBoundingClientRect();const h=document.createElement('div');h.className='hand';h.textContent='👆';h.style.left=(r.left+r.width/2+scrollX)+'px';h.style.top=(r.top+r.height*.55+scrollY)+'px';document.body.appendChild(h);el.classList.add('glow');setPose('think',5000)}
 addEventListener('pointerdown',()=>{document.querySelectorAll('.glow').forEach(e=>e.classList.remove('glow'));if(hintSel)armHint(hintSel,hintMs)},true);
 
 // ---------- art ----------
@@ -420,26 +426,14 @@ const SHOP=[
 {id:'crown',k:'acc',n:'Flower crown',p:10,e:'🌸'},{id:'saddle',k:'acc',n:'Saddle',p:12,c:'#c86bff'},{id:'wings',k:'acc',n:'Wings',p:20,c:'#f1e6ff'},
 {id:'meadow',k:'place',n:'Meadow',p:0,c:'#8fdc7a'},{id:'bridge',k:'place',n:'Rainbow bridge',p:15,c:'rb'},{id:'night',k:'place',n:'Starry night',p:18,c:'#2d2266'},{id:'castle',k:'place',n:'Crystal castle',p:25,c:'#b9a4ff'}];
 const RB='linear-gradient(135deg,#ff6b8b,#ffb84d,#ffe95c,#6be0a0,#7aa8ff)';
-const col=(id,def)=>{const it=SHOP.find(s=>s.id===id);const c=it&&it.c||def;return c==='rb'?'url(#rb)':c};
-let uid=0;
-function uniSVG(U){const g='rb'+(++uid);const hc=col(U.horn,'#ffcf4d').replace('#rb','#'+g),mc=col(U.mane,'#ff8fc8').replace('#rb','#'+g),a=U.acc||[];
-const body=`<ellipse cx="100" cy="108" rx="58" ry="34"/><path d="M134 100 L148 54 L176 62 L160 118 Z"/><ellipse cx="170" cy="60" rx="26" ry="19"/><ellipse cx="191" cy="71" rx="15" ry="12"/>`;
-return `<svg class="uni" viewBox="0 -6 220 186" role="img" aria-label="Unicorn"><defs><linearGradient id="${g}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff6b8b"/><stop offset=".25" stop-color="#ffb84d"/><stop offset=".5" stop-color="#ffe95c"/><stop offset=".75" stop-color="#6be0a0"/><stop offset="1" stop-color="#7aa8ff"/></linearGradient></defs>
-<g stroke="#6b4c9a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
-<path d="M46 98 C14 92 6 132 22 156 C28 136 34 128 48 120 Z" fill="${mc}"/>
-<rect x="62" y="124" width="14" height="50" rx="7" fill="#f3ecff"/><rect x="130" y="124" width="14" height="50" rx="7" fill="#f3ecff"/>
-<rect x="80" y="126" width="14" height="50" rx="7" fill="#fff"/><rect x="146" y="124" width="14" height="50" rx="7" fill="#fff"/>
-<g fill="#fff" stroke-width="6">${body}</g><g fill="#fff" stroke="none">${body}</g>
-${a.includes('saddle')?`<path d="M78 78 Q100 64 124 78 L120 102 Q100 94 82 102 Z" fill="#c86bff"/>`:''}
-${a.includes('wings')?`<path d="M92 84 C72 34 116 18 126 46 C140 34 156 56 134 84 Z" fill="#f1e6ff"/><path d="M104 74 C100 56 110 44 118 54" fill="none"/>`:''}
-<g transform="translate(0 12)"><path d="M156 30 L161 12 L169 30 Z" fill="#fff"/>
-<path d="M164 30 C146 26 138 42 146 50 C132 56 132 72 144 76 C130 84 132 100 140 104 L148 102 L158 44 Z" fill="${mc}"/>
-<path d="M172 30 L182 28 L190 -2 Z" fill="${hc}"/>
-${a.includes('crown')?`<circle cx="158" cy="31" r="6" fill="#ff8fc8"/><circle cx="168" cy="28" r="6" fill="#ffd84d"/><circle cx="178" cy="31" r="6" fill="#9be36b"/><circle cx="188" cy="36" r="5" fill="#7aa8ff"/>`:''}
-<circle cx="177" cy="45" r="4.5" fill="#3a2a5a" stroke="none"/><circle cx="178.5" cy="43.5" r="1.4" fill="#fff" stroke="none"/>
-<circle cx="184" cy="60" r="6" fill="#ffc2dc" stroke="none"/><circle cx="199" cy="58" r="1.8" fill="#6b4c9a" stroke="none"/></g>
-<rect x="62" y="166" width="14" height="10" rx="4" fill="#d9c2f0"/><rect x="80" y="168" width="14" height="10" rx="4" fill="#d9c2f0"/><rect x="130" y="166" width="14" height="10" rx="4" fill="#d9c2f0"/><rect x="146" y="166" width="14" height="10" rx="4" fill="#d9c2f0"/>
-</g></svg>`}
+const RBC=['#ff6b8b','#ffb84d','#ffe95c','#6be0a0','#7aa8ff'],MANES={pink:['#ff8fc8','#ffb9ec'],purple:['#8f5bff','#d3a6ff'],blue:['#3aa3f5','#93e0f5'],rainbowm:RBC};
+function uniSVG(U,pose){const it=SHOP.find(x=>x.id===U.horn),h=it&&it.c||'#ffcf4d';return ART.unicorn({pose:pose||'happy',mane:MANES[U.mane]||MANES.pink,horn:h==='rb'?RBC:[h],acc:U.acc||[]})}
+// friends are listed by emoji in data.js; anyone with a drawing gets it, anything else stays an emoji
+const DRAWN={'🦊':'pip','🐰':'clover','🦦':'splash','🦉':'hoot','🐉':'ember','🐦':'blue','🧌':'grumble','🌾':'scarecrow','🐸':'frog'};
+const fig=(emo,mood)=>DRAWN[emo]?ART.friend(DRAWN[emo],mood):emo;
+const actor=(emo,mood)=>`<span class="fr${DRAWN[emo]?' drawn':''}">${fig(emo,mood)}</span>`;
+// change how the unicorn looks for a moment, then go back to happy
+let poseT=null;function setPose(p,ms){const u=$('.stage2 .me .uni');if(!u)return;clearTimeout(poseT);u.outerHTML=uniSVG(A.uni,p);if(ms)poseT=setTimeout(()=>setPose('happy'),ms)}
 const svgbg=s=>`<svg class="bg" viewBox="0 0 400 220" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${s}</svg>`;
 function sceneSVG(id){let s='';
 if(id==='forest'){s='<defs><linearGradient id="fs" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bfe9d0"/><stop offset="1" stop-color="#eafff2"/></linearGradient></defs><rect width="400" height="220" fill="url(#fs)"/>'
@@ -523,7 +517,7 @@ const draw=()=>{let gi=0;view(`${bubble(g,`<p class="say-t">${esc(D.P.stones)}</
 gem:b=>step(b),
 help:()=>{helped=true;play([W(w[0])])},
 pic:b=>{if(!ready()){play([Tx(D.P.tapAll)]);anim($('.gems'),'shake');return}
-if(b.dataset.w===w[0]){if(!tries)record('stones',!helped,w[0],true);earn(1);react(true,b);anim($('.stage2 .me'),'hop');sfx('hop');play([W(w[0]),Tx(pick(D.PRAISE))]);armHint(null);feedback(true,w[0]+'!',next,1600)}
+if(b.dataset.w===w[0]){if(!tries)record('stones',!helped,w[0],true);earn(1);react(true,b);setPose('jump',1500);anim($('.stage2 .me'),'hop');sfx('hop');play([W(w[0]),Tx(pick(D.PRAISE))]);armHint(null);feedback(true,w[0]+'!',next,1600)}
 else{tries++;react(false,b);if(tries===1)record('stones',false,w[0]);armHint(null);if(tries>=2){play([Tx(D.P.wasWord),W(w[0])]);feedback(false,'It was '+w[0],next,2200)}else{play([Tx(D.P.tryAgain)]);feedback(false,'Try again!',draw,1000)}}}},'.gem:not(.on), .pics:not(.dim) .pic');
 dragKit({sel:'.hopper',drop:'.gem',over:(s,t)=>step(t)})};
 draw();if(i===0)play([Tx(D.P.stones)])}
@@ -556,7 +550,7 @@ later(()=>{if(done)return;done=true;if(!tries)record('fly',false,w);sfx('no');pl
 function pathItem(i,next){const t=tier(lvl('path'));const it=pickFor('path','path'+t,D.PATHS[t]);let helped=false;const g=guide();
 ask({act:'path',ans:it[1][0],opts:it[1],miss:it[0],next,helped:()=>helped,intro:i===0?[Tx(D.P.path)]:null,h:{hear:()=>{helped=true;play([Tx(it[0])])}},hint:'.sign:not([disabled])',delay:1900,wrongMs:2800,
 build:ord=>`${stage({big:true,overlay:`<div class="post">${ord.map((x,k)=>`<button class="opt sign ${k===1?'l':'r'}" data-a="opt" data-i="${x.i}" ${x.dis?'disabled':''}>${esc(x.t)}</button>`).join('')}</div><div class="funny" hidden></div>`})}${bubble(g,`<div class="passage">${words(it[0])}</div><p class="small" style="margin:4px 0 0">Which sign shows the way?</p>`,hearBtn())}`,
-onRight:b=>{const me=$('.stage2 .me');sfx('hop');me.classList.add(b.classList.contains('l')?'goL':'goR')},
+onRight:b=>{const me=$('.stage2 .me');sfx('hop');setPose('jump');me.classList.add(b.classList.contains('l')?'goL':'goR')},
 onWrong:b=>{const f=pick(D.FUNNY);const fe=$('.funny');if(fe){fe.hidden=false;fe.textContent=f[0];fe.classList.add(b.classList.contains('l')?'atL':'atR')}play([Tx(f[1])]);anim($('.stage2 .me'),b.classList.contains('l')?'peekL':'peekR')}})}
 const RIDDLER=[['Hoot the owl','🦉'],['The scarecrow','🌾'],['The river frog','🐸'],['Grumble the troll','🧌'],['Ember the dragon','🐉']];
 function riddleItem(i,next){const t=tier(lvl('riddle'));const it=pickFor('riddle','riddle'+t,D.RIDDLES[t]);let helped=false;const r=RIDDLER[sess.c.scene];
@@ -587,7 +581,7 @@ if(cards[x].k===cards[y].k){const w=pool[cards[x].k];found.add(cards[x].k);later
 if(found.size===pool.length){earn(2);flyStar(b);later(()=>sfx('fanfare'),300);play([W(w[0]),Tx(D.P.allPairs)]);armHint(null);feedback(true,D.P.allPairs,next,2600)}else play([W(w[0]),Tx(D.P.pair)])},500)}
 else later(()=>{[x,y].forEach(j=>el(j).classList.remove('up'));open=[];busy=false},1400)}},'.card2:not(.up)',15000);
 play([Tx(D.P.memory)])}
-const SPOTS=[[24,6],[47,3],[71,8],[33,40],[55,36],[77,42]];
+const SPOTS=[[24,6],[47,3],[71,8],[31,40],[47,34],[63,41]];
 function ispyGame(next){const L=lvl('stones');const easy=L<=2;let r=0;
 const firstOf=w=>toks(w).filter(Boolean)[0];
 const round=()=>{if(r>=3){earn(2);return next()}
@@ -613,7 +607,7 @@ view(`${stage({big:true})}${bubble(ME(),text,hearBtn(easy?'Hear it again':'Read 
 hear:()=>{helped=!easy;play(voice)},
 food:b=>{if(done||b.disabled)return;const me=$('.stage2 .me');
 if(b.dataset.f===want){done=true;if(!tries)record(act,!helped);r++;flyTo(b,me,b.dataset.e);b.classList.add('eaten');later(()=>{sfx('pop');react(true,me)},650);play([W(want),Tx(D.P.yum)]);armHint(null);feedback(true,'Yum!',round,2000)}
-else{tries++;if(tries===1)record(act,false);b.disabled=true;sfx('no');anim(me,'nope');play([Tx(D.P.notThat)]);if(tries>=2&&easy)later(()=>play(voice),1800)}}},'[data-a=hear]',14000);
+else{tries++;if(tries===1)record(act,false);b.disabled=true;sfx('no');setPose('think',2000);anim(me,'nope');play([Tx(D.P.notThat)]);if(tries>=2&&easy)later(()=>play(voice),1800)}}},'[data-a=hear]',14000);
 $('.stage2 .me').classList.add('mouth');
 dragKit({sel:'.plate',drop:'.stage2',onDrop:s=>H.food(s)});
 play(easy?(r===0?[Tx(D.P.feedHow),...voice]:voice):(r===0?[Tx(D.P.feedRead),Tx(D.P.feedHow)]:[]))};
@@ -631,7 +625,7 @@ hear:()=>play([Tx(b.ask)]),
 pick:btn=>{if(done)return;done=true;const k=+btn.dataset.k;A.choices=A.choices||{};A.choices[c.id]=k;save();sfx('magic');sparkle(btn);btn.classList.add('chosen');anim($('.stage2 .pal'),'cheer');play([Tx(b.opts[k][0])]);armHint(null);later(()=>branchPage(k,next),1500)}},'[data-a=hear]',15000);
 play([Tx(D.P.choose)])}
 function branchPage(k,next){const c=sess.c,sc=D.SCENES[c.scene],o=D.BRANCH[c.id].opts[k];const txt=o[2].replace(/\{U\}/g,uname());const fid=FR_BY_SCENE[c.scene];
-const fr=(A.friends.includes(fid)||c.friend===fid)?`<span class="fr">${D.FRIENDS[fid][1]}</span>`:'';
+const fr=(A.friends.includes(fid)||c.friend===fid)?actor(D.FRIENDS[fid][1]):'';
 view(`<div class="illus">${sceneSVG(sc.id)}<div class="actors">${uniSVG(A.uni)}${fr}<span class="fr">${o[1]}</span></div></div>
 <div class="card story"><div class="passage">${words(txt)}</div>
 <div class="row"><button class="btn say" data-a="hear">Read to me</button><button class="btn go big" data-a="nx">Next</button></div></div>`,{hear:()=>play([BR(c.id,k)]),nx:next},'[data-a=nx]',20000)}
@@ -720,7 +714,7 @@ function gamesMenu(){sess=null;render(`<div class="world done-screen"><div class
 <div class="row"><button class="btn" data-a="home">Home</button></div></div></div>`,{g:b=>{unlock();preload();startGame(b.dataset.g)}});play([Tx(D.P.gamesPick)])}
 function startGame(g){const ni=nextIdx();const ci=ni===null?D.CHAPTERS.length-1:ni;sess={ci,c:D.CHAPTERS[ci],step:0,earned:0,mult:1,start:Date.now(),part:0,first:false,steps:[{g}],solo:true};runStep()}
 function soloEnd(){endTime();const e=sess.earned;sess=null;sfx('fanfare');
-render(`<div class="world done-screen"><div class="card big-card">${uniSVG(A.uni)}<h1>Well done!</h1><div class="earned"><span class="star"></span>${e} stars</div>
+render(`<div class="world done-screen"><div class="card big-card">${uniSVG(A.uni,'jump')}<h1>Well done!</h1><div class="earned"><span class="star"></span>${e} stars</div>
 <div class="row"><button class="btn go big" data-a="more">Play another game</button><button class="btn" data-a="home">Home</button></div></div></div>`,{more:()=>gamesMenu()})}
 const TRIALS={stones:[stonesItem,'Stepping Stones'],spell:[spellItem,'Magic Spells'],fly:[flyItem,'Catch the Word'],path:[pathItem,'Read the Signs'],riddle:[riddleItem,'Riddle Time'],build:[buildItem,'Build a Sentence']};
 
@@ -739,25 +733,27 @@ if('p' in s){sess.label=sess.c.title;return pageView(s.p,nx)}
 if(s.t){const [fn,name]=TRIALS[s.t];sess.label=name;return runItems(3,fn,nx)}
 sess.label='Story question';const q=sess.c.q;ask({act:'question',ans:q[1][0],opts:q[1],miss:q[0],next:nx,intro:[Tx(D.P.question)],
 top:`${stage()}${bubble(guide(),`<div class="passage">${words(q[0])}</div>`,'<button class="btn say" data-a="rq">Read to me</button>')}`,h:{rq:()=>play([Tx(q[0])])}})}
+// story pages where the friend is upset (chapter id + page number from 0)
+const SAD_PAGES=['c11','c30','c31','c60','c91'];
 function pageView(pi,next){const c=sess.c,sc=D.SCENES[c.scene];const txt=c.pages[pi].replace(/\{U\}/g,uname());
 const fid=FR_BY_SCENE[c.scene];let fr='';
-if(c.id==='c10')fr=A.friends.map(f=>`<span class="fr">${D.FRIENDS[f][1]}</span>`).join('');
-else if(A.friends.includes(fid)||(c.friend&&pi>=1))fr=`<span class="fr">${D.FRIENDS[fid][1]}</span>`;
-if(c.id==='c8'&&pi>=0)fr+=pi>=1?'<span class="fr">🧌</span>':'';
+if(c.id==='c10')fr=A.friends.map(f=>actor(D.FRIENDS[f][1])).join('');
+else if(A.friends.includes(fid)||(c.friend&&pi>=1)||SAD_PAGES.includes(c.id+pi))fr=actor(D.FRIENDS[fid][1],SAD_PAGES.includes(c.id+pi)?'worried':'happy');
+if(c.id==='c8'&&pi>=0)fr+=pi>=1?actor('🧌'):'';if(c.id==='c4')fr+=actor('🌾',pi===0?'worried':'happy');
 const bx=D.BRANCH[c.id],ec=pi===0&&bx&&bx.echo&&A.choices&&A.choices[bx.echo.from]!=null?bx.echo.lines[A.choices[bx.echo.from]]:null;
-view(`<div class="illus">${sceneSVG(sc.id)}<div class="actors">${uniSVG(A.uni)}${fr}</div></div>
+view(`<div class="illus">${sceneSVG(sc.id)}<div class="actors${c.id==='c10'&&A.friends.length>3?' many':''}">${uniSVG(A.uni)}${fr}</div></div>
 <div class="card story">${pi===0?`<h2>Chapter ${sess.ci+1}: ${esc(c.title)}</h2>`:''}<div class="passage">${words(txt)}</div>${ec?`<div class="passage echo">${words(ec)}</div>`:''}
 <div class="row"><button class="btn say" data-a="hear">Read to me</button><button class="btn go big" data-a="nx">Next</button></div></div>`,{hear:()=>play(ec?[PG(c,pi),Tx(ec)]:[PG(c,pi)]),nx:next},'[data-a=nx]',20000);
 if(pi===0&&sess.ci===nextIdx()&&!A.done.length)play([Tx(D.P.story)])}
 function chapterEnd(){endTime();const c=sess.c,first=sess.first;let prizes='',voice=[Tx(D.P.chapterDone)];
 if(first){A.done.push(c.id);earn(5);
-if(c.friend&&!A.friends.includes(c.friend)){A.friends.push(c.friend);prizes+=`<div class="prize"><span class="e">${D.FRIENDS[c.friend][1]}</span>New friend: ${esc(D.FRIENDS[c.friend][0])}</div>`;voice.push(Tx(D.P.newFriend),Tx(D.FRIENDS[c.friend][0]))}
+if(c.friend&&!A.friends.includes(c.friend)){A.friends.push(c.friend);prizes+=`<div class="prize"><span class="e">${fig(D.FRIENDS[c.friend][1])}</span>New friend: ${esc(D.FRIENDS[c.friend][0])}</div>`;voice.push(Tx(D.P.newFriend),Tx(D.FRIENDS[c.friend][0]))}
 if(c.treasure&&!A.treasures.includes(c.treasure)){A.treasures.push(c.treasure);const tr=D.TREASURES[c.treasure];const un={crown:'crown',crystal:'rainbowh',medal:'rainbowm'}[c.treasure];
 if(un&&!A.uni.owned.includes(un)){A.uni.owned.push(un)}if(c.treasure==='crown'&&!A.uni.acc.includes('crown'))A.uni.acc.push('crown');
 prizes+=`<div class="prize"><span class="e">${tr[1]}</span>Treasure: ${esc(tr[0])}${un?'<br><span class="small">Unlocked for your unicorn!</span>':''}</div>`;voice.push(Tx(D.P.treasure),Tx(tr[0]))}}
 save();sfx('fanfare');const all=A.done.length>=D.CHAPTERS.length&&c.id==='c10'&&first;if(all)voice.push(Tx(D.P.adventureDone));
 const half=sess.mult<1,earned=sess.earned;sess=null;
-render(`<div class="world done-screen"><div class="card big-card">${uniSVG(A.uni)}<h1>Chapter complete!</h1>${prizes}<div class="earned"><span class="star"></span>${earned} stars</div>
+render(`<div class="world done-screen"><div class="card big-card">${uniSVG(A.uni,'jump')}<h1>Chapter complete!</h1>${prizes}<div class="earned"><span class="star"></span>${earned} stars</div>
 ${all?'<p><b>You finished the whole adventure!</b> You can play any chapter again with new words.</p>':''}
 <p class="small">${half?'Extra chapters today earn half stars. ':''}Come back tomorrow for the next chapter!</p>
 <div class="row"><button class="btn go big" data-a="map">Back to the map</button><button class="btn" data-a="king">My unicorn</button></div></div></div>`,{king:()=>kingdom()});
@@ -777,7 +773,7 @@ node:b=>{const k=+b.dataset.k,a=k*2;play([Tx(D.SCENES[k].n)]);if(!playable(a)){p
 const opts=[a,a+1].filter(playable);$('#ch').innerHTML=`<div class="card"><h2 class="f" style="margin:0 0 10px">${esc(D.SCENES[k].n)}</h2>${opts.map(ci=>`<div class="row" style="margin:8px 0"><button class="btn ${A.done.includes(D.CHAPTERS[ci].id)?'':'go'}" data-a="go" data-ci="${ci}">Chapter ${ci+1}: ${esc(D.CHAPTERS[ci].title)}${A.done.includes(D.CHAPTERS[ci].id)?' (play again)':''}</button></div>`).join('')}</div>`;$('#ch').scrollIntoView({behavior:'smooth',block:'center'})},
 go:b=>startChapter(+b.dataset.ci)})}
 function home(){sess=null;const ni=nextIdx();const c=ni===null?null:D.CHAPTERS[ni];const sc=c?D.SCENES[c.scene].id:'castle';
-render(`<div class="home"><div class="hero">${sceneSVG(sc)}<div class="actors">${uniSVG(A.uni)}${A.friends.slice(-2).map(f=>`<span class="fr">${D.FRIENDS[f][1]}</span>`).join('')}</div></div>
+render(`<div class="home"><div class="hero">${sceneSVG(sc)}<div class="actors">${uniSVG(A.uni)}${A.friends.slice(-2).map(f=>actor(D.FRIENDS[f][1])).join('')}</div></div>
 <div class="panel"><h1>Anna's Unicorn Adventure</h1><p class="next">${c?`Next: Chapter ${ni+1}, ${esc(c.title)}`:'You finished the adventure! Play any chapter again.'}</p>
 <div class="row"><button class="btn go big" data-a="cont">${A.done.length?'Continue':'Start the adventure'}</button><button class="btn" data-a="map">Map</button><button class="btn" data-a="book">📖 My book</button><button class="btn" data-a="games">Fun games</button><button class="btn" data-a="king">My unicorn</button>${(document.fullscreenEnabled||document.webkitFullscreenEnabled)?`<button class="btn" data-a="full">Full screen</button>`:""}</div></div>
 <button class="grown" data-a="gate">For grown-ups</button></div>`,{cont:()=>begin(),king:()=>kingdom(),gate:()=>gate(),full:()=>goFull(),games:()=>{goFull();unlock();preload();gamesMenu()},book:()=>{unlock();preload();myBook()}})}
@@ -791,7 +787,7 @@ function placement(cb){// two words per level, a third if she slips once; two ri
 let i=0,L=1,k=0,right=0,lv=0;
 const step=()=>{if(k>=2&&(right>=2||k>=3||right===0)){if(right>=2){lv=L;L++}else L=9;k=0;right=0}
 if(L>5){const start=Math.max(1,Math.min(5,lv+1));['stones','spell','fly','path','riddle','build','question'].forEach(a=>A.lv[a]=start);A.placed=true;A.recent={};save();
-render(`<div class="world done-screen"><div class="card big-card">${uniSVG(A.uni)}<h1>Your adventure is ready!</h1><p>Great job on the magic test.</p><div class="row"><button class="btn go big" data-a="go">Let's go!</button></div></div></div>`,{go:cb});play([Tx(D.P.placeEnd)]);return}
+render(`<div class="world done-screen"><div class="card big-card">${uniSVG(A.uni,'jump')}<h1>Your adventure is ready!</h1><p>Great job on the magic test.</p><div class="row"><button class="btn go big" data-a="go">Let's go!</button></div></div></div>`,{go:cb});play([Tx(D.P.placeEnd)]);return}
 const [,w,opts]=D.PLACE.filter(p=>p[0]===L)[k];const order=shuffle(opts);let picked=false;
 render(`<div class="world sc-mountains"><header class="bar"><div class="prog"><b>Magic test</b><span>Word ${i+1}</span></div></header><main class="stage"><p class="lead">Listen to the word. Then tap the word you heard.</p>
 <div class="row"><button class="btn say" data-a="hear">Hear it again</button></div><div class="opts">${order.map(o=>`<button class="opt" data-a="pick" data-o="${o}">${esc(o)}</button>`).join('')}</div></main></div>`,{
@@ -806,11 +802,12 @@ const on=it=>it.k==='horn'?U.horn===it.id:it.k==='mane'?U.mane===it.id:it.k==='p
 const card=it=>{const own=it.p===0||U.owned.includes(it.id);const lab=it.k==='treat'?`<span class="tag"><span class="star"></span>${it.p} to feed</span>`:on(it)?'<span class="tag">Wearing</span>':own?'<span class="tag">Use</span>':`<span class="tag"><span class="star"></span>${it.p}</span>`;
 return `<button class="item ${on(it)?'on':''}" data-a="buy" data-id="${it.id}">${sw(it)}${esc(it.n)}${lab}</button>`};
 const sec=(t,k)=>`<h2 class="sec">${t}</h2><div class="shop">${SHOP.filter(s=>k.includes(s.k)).map(card).join('')}</div>`;
-const shelf=(t,obj,have)=>`<h2 class="sec">${t}</h2><div class="shop">${Object.keys(obj).map(id=>`<div class="item ${have.includes(id)?'':'off'}"><span class="sw">${have.includes(id)?obj[id][1]:'?'}</span>${have.includes(id)?esc(obj[id][0]):'Not found yet'}</div>`).join('')}</div>`;
-const draw=fx=>render(`<div class="world"><header class="bar"><button class="btn" data-a="home">Home</button><div class="prog"><b>${esc(UN)}'s kingdom</b><span>Spend your stars on treats and treasures</span></div><div class="purse">${purse()}</div></header>
-<main class="stage" style="max-width:1100px"><div class="place">${placeSVG(U.place)}${uniSVG(U)}${fx||''}</div>${sec('Treats',['treat'])}${sec('Make '+esc(UN)+' beautiful',['horn','mane','acc'])}${sec('Places to visit',['place'])}${shelf('Friends',D.FRIENDS,A.friends)}${shelf('Treasures',D.TREASURES,A.treasures)}</main></div>`,
-{buy:b=>{const it=SHOP.find(s=>s.id===b.dataset.id);const own=it.p===0||U.owned.includes(it.id);
-if(it.k==='treat'){if(A.coins<it.p){play([Tx(D.P.needStars)]);return toast(`You need ${it.p-A.coins} more stars.`)}A.coins-=it.p;save();play([Tx(D.P.yum)]);return draw(`<div class="hearts">${[30,42,55,64].map((x,i)=>`<span style="left:${x}%;animation-delay:${i*.15}s">&#9829;</span>`).join('')}</div>`)}
+const shelf=(t,obj,have)=>`<h2 class="sec">${t}</h2><div class="shop">${Object.keys(obj).map(id=>`<div class="item ${have.includes(id)?'':'off'} ${have.includes(id)&&DRAWN[obj[id][1]]?'frcard':''}"><span class="sw">${have.includes(id)?fig(obj[id][1]):'?'}</span>${have.includes(id)?esc(obj[id][0]):'Not found yet'}</div>`).join('')}</div>`;
+const draw=(fx,pose)=>render(`<div class="world"><header class="bar"><button class="btn" data-a="home">Home</button><div class="prog"><b>${esc(UN)}'s kingdom</b><span>Spend your stars on treats and treasures</span></div><div class="purse">${purse()}</div></header>
+<main class="stage" style="max-width:1100px"><div class="place">${placeSVG(U.place)}<button class="pet" data-a="pet" aria-label="Stroke ${esc(UN)}">${uniSVG(U,pose||(U.place==='night'?'sleep':'happy'))}</button>${fx||''}</div>${sec('Treats',['treat'])}${sec('Make '+esc(UN)+' beautiful',['horn','mane','acc'])}${sec('Places to visit',['place'])}${shelf('Friends',D.FRIENDS,A.friends)}${shelf('Treasures',D.TREASURES,A.treasures)}</main></div>`,
+{pet:()=>{sfx('hop');draw('','jump');later(()=>draw('','happy'),1200)},
+buy:b=>{const it=SHOP.find(s=>s.id===b.dataset.id);const own=it.p===0||U.owned.includes(it.id);
+if(it.k==='treat'){if(A.coins<it.p){play([Tx(D.P.needStars)]);return toast(`You need ${it.p-A.coins} more stars.`)}A.coins-=it.p;save();play([Tx(D.P.yum)]);return draw(`<div class="hearts">${[30,42,55,64].map((x,i)=>`<span style="left:${x}%;animation-delay:${i*.15}s">&#9829;</span>`).join('')}</div>`,'jump')}
 if(!own){if(A.coins<it.p){play([Tx(D.P.needStars)]);return toast(`You need ${it.p-A.coins} more stars.`)}A.coins-=it.p;U.owned.push(it.id);play([Tx(D.P.tada)])}
 if(it.k==='acc')U.acc=U.acc.includes(it.id)?U.acc.filter(a=>a!==it.id):[...U.acc,it.id];else U[it.k]=it.id;save();draw()}});
 draw()}
