@@ -571,7 +571,7 @@ const itemId=(act,x)=>typeof x==='string'?x:act==='build'?x[1]:x[0];
 const findItem=(act,id)=>BANK[act]&&BANK[act]().find(x=>itemId(act,x)===id);
 if(!A.rev){A.rev={};Object.keys(A.missed||{}).forEach(w=>{const act=['fly','spell','path','riddle','build'].find(a=>findItem(a,w));if(act)A.rev[act+'|'+w]={n:2,due:0}});save()}
 function review(act,ok,word,right){if(!word)return;const k=act+'|'+word,q=A.qn[act]||0;
-if(!right){A.missed[word]=(A.missed[word]||0)+1;if(findItem(act,word))A.rev[k]={n:2,due:q+2};return}
+if(!right){if(findItem(act,word)){A.missed[word]=(A.missed[word]||0)+1;A.rev[k]={n:2,due:q+2}}return}
 const v=A.rev[k];if(!v)return;if(!ok){v.due=q+2;return}
 if(--v.n>0){v.due=q+3;return}
 delete A.rev[k];if(!Object.keys(A.rev).some(x=>x.endsWith('|'+word)))delete A.missed[word];toast('⭐ You fixed a tricky one!')}
@@ -580,7 +580,7 @@ const pickFor=(act,key,pool)=>dueFor(act)||nextFrom(key,pool);
 // these have fewer sets of questions than levels: three for stories and Silly or Sensible, four for the others
 const band=L=>L>=5?4:tier(L),SETS={path:band,riddle:band,build:band,question:tier,silly:tier};
 // tapping most of the words to hear them is help, just like "Read to me"
-const leaned=()=>{const w=[...document.querySelectorAll('.say2 .passage .w, .sc-panel .passage .w')];return w.length>0&&w.filter(x=>x.dataset.t).length>=w.length*.6};
+const leaned=()=>{const w=[...document.querySelectorAll('.say2 .passage .w, .sc-panel .passage .w, .cnote .passage .w')];return w.length>0&&w.filter(x=>x.dataset.t).length>=w.length*.6};
 function record(act,ok,word,right){const sk=SKILL[act];const st=A.stats[sk]||(A.stats[sk]={a:0,c:0});st.a++;if(ok)st.c++;
 review(act,ok,word,right);
 const r=A.recent[act]||(A.recent[act]=[]);r.push(ok?1:0);if(r.length>8)r.shift();const L=lvl(act);
@@ -937,7 +937,7 @@ save();sfx('fanfare');const all=A.done.length>=D.CHAPTERS.length&&c.id==='c10'&&
 const half=sess.mult<1,earned=sess.earned;sess=null;
 render(`<div class="world done-screen"><div class="card big-card">${uniSVG(A.uni,'jump')}<h1>Chapter complete!</h1>${prizes}<div class="earned"><span class="star"></span>${earned} stars</div>
 ${all?'<p><b>You finished the whole adventure!</b> You can play any chapter again with new words.</p>':''}
-<p class="small">${half?'Extra chapters today earn half stars. ':''}Come back tomorrow for the next chapter!</p>
+<p class="small">${half?'Extra chapters today earn half stars. ':''}${nextIdx()===null?'':'Come back tomorrow for the next chapter!'}</p>
 <div class="row"><button class="btn go big" data-a="map">Back to the map</button><button class="btn" data-a="king">My unicorn</button></div></div></div>`,{king:()=>kingdom()});
 play(voice)}
 
@@ -1058,7 +1058,7 @@ do{x=x0=Math.floor(Math.random()*CO);y=y0=Math.floor(Math.random()*RO);moves=[];
 const lines=moves.map(([d,n],i)=>`${i?'Then go':'Go'} ${d} ${SCT.nums[n-1]}.`);let tries=0,helped=false,done=false;
 scoutPanel(`${scoutSay('Hoot the owl',SAY.stars,hearBtn())}<div class="sc-stars"><div class="passage">${lines.map(l=>`<div class="sc-line">${words(l)}</div>`).join('')}</div><div class="sc-sky" style="grid-template-columns:repeat(${CO},1fr)">${Array.from({length:CO*RO},(_,i)=>{const a=i%CO,b=Math.floor(i/CO),m=a===x0&&b===y0;return `<button class="sc-star${m?' moon':''}" data-a="st" data-i="${a},${b}" aria-label="${m?'the moon':`star, row ${b+1}, column ${a+1}`}" ${m?'disabled':''}>${m?'🌙':'<i class="star"></i>'}</button>`}).join('')}</div></div>`,{
 hear:()=>{helped=true;play(lines.map(l=>Tx(l)))},
-st:b=>{if(done||b.disabled)return;if(b.dataset.i===x+','+y){done=true;b.classList.add('right');sparkle(b);SW.openGate();scoutDone(!tries&&!helped,'path',SAY.starsDone,pick(D.PRAISE))}
+st:b=>{if(done||b.disabled)return;if(b.dataset.i===x+','+y){done=true;b.classList.add('right');sparkle(b);SW.openGate();scoutDone(!tries&&!helped&&!leaned(),'path',SAY.starsDone,pick(D.PRAISE))}
 else{tries++;sfx('no');anim(b,'shake');SW.think(true);play(tries>=2?lines.map(l=>Tx(l)):[Tx(D.P.tryAgain)]);if(tries>=2)trail.slice(1).forEach((p,i)=>{const e=document.querySelector(`.sc-star[data-i="${p[0]},${p[1]}"]`);if(e){e.classList.add('step');e.dataset.n=i+1}})}}});armHint('[data-a=hear]',18000);play([Tx(SAY.stars)])}
 // Night Hike 2: whose tracks are these?
 const TRACK={kangaroo:'<ellipse cx="0" cy="0" rx="5" ry="16"/><ellipse cx="16" cy="0" rx="5" ry="16"/>',duck:'<path d="M0 12 L-13 -10 L-4 -6 L0 -14 L4 -6 L13 -10Z"/>',frog:'<circle r="5"/><path d="M0 0 L-12 -10 M0 0 L-4 -15 M0 0 L5 -15 M0 0 L13 -9" stroke-width="4"/>',dog:'<ellipse cy="5" rx="9" ry="7"/><circle cx="-9" cy="-6" r="4"/><circle cx="-3" cy="-11" r="4"/><circle cx="4" cy="-11" r="4"/><circle cx="10" cy="-6" r="4"/>',koala:'<ellipse cy="5" rx="10" ry="8"/><path d="M-10 -4 l-4 -10 M-4 -7 l-1 -11 M3 -7 l2 -11 M9 -4 l5 -9" stroke-width="4"/>',lizard:'<circle r="3.500"/><path d="M0 0 l-8 -6 M0 0 l-2 -10 M0 0 l6 -8" stroke-width="2.500"/>',ant:'<circle r="2"/><circle cx="7" cy="-3" r="2"/><circle cx="-6" cy="-4" r="2"/>'};
@@ -1095,7 +1095,7 @@ scoutPanel(`${scoutSay('Clover the bunny',SAY.bag,hearBtn())}<div class="sc-bag"
 hear:()=>{helped=true;play(want.map(b=>Tx(line(b))))},
 thing:b=>{if(done||b.disabled)return;const i=want.findIndex(x=>x[1]===b.dataset.e);
 if(i>=0){found++;b.disabled=true;$(`.sc-list li[data-i="${i}"]`).classList.add('got');sfx('ok');sparkle(b);SW.packItem(b.dataset.e);SW.think(false);
-if(found===want.length){done=true;later(()=>scoutDone(!tries&&!helped,'riddle',SAY.packed,pick(D.PRAISE)),700)}else play([W(want[i][0])])}
+if(found===want.length){done=true;later(()=>scoutDone(!tries&&!helped&&!leaned(),'riddle',SAY.packed,pick(D.PRAISE)),700)}else play([W(want[i][0])])}
 else{tries++;sfx('no');anim(b,'shake');SW.think(true);play([Tx(SAY.notBag)])}}});armHint('[data-a=hear]',18000);play([Tx(SAY.bag)])}
 function scoutEnd(){endTime();bankGems();const S=A.scout,k=S.course,night=k==='night',g=SW.S.gems,total=SW.total,lost=SW.S.lost,first=!S.badges.includes(k);earn(3);const stars=sess.earned,way=(sess.way||[]).join('+'),fresh=way&&!S.ways.includes(way);if(fresh)S.ways.push(way);sess=null;
 S.bests[k]=Math.max(S.bests[k]||0,g);S.plays++;if(first)S.badges.push(k);save();sfx('fanfare');const say=night?SAY.nightBadge:SAY.badge,up=lost<=1&&S.level<3;
@@ -1114,14 +1114,16 @@ let tab='care',note=null,tries=0,helped=false,sel=null,busy=false,night=false,ro
 const TH=CMP.things,pic=id=>{const p=CAMPART.THINGS[id][1];return typeof p==='function'?p(uname()):p},pos=(x,y)=>`left:${x/11.8}%;top:${y/7.15}%`;
 render(`<div class="mycamp"><header class="bar"><button class="btn" data-a="home">Home</button><h1>${esc(uname())}'s camp</h1>${musicBtn()}<div class="purse">💎 <b class="cgems">${S.gems}</b></div></header>
 <div class="yard">${CAMPART.yard()}<div class="chold"></div><div class="cput"></div><div class="cnight" style="z-index:800"></div></div><div class="cbottom"><div class="cnote"></div><div class="ctray"></div></div></div>`,{
-music:musicToggle,hear:()=>{helped=true;play(said())},care:()=>{tab='care';sfx('tap');tray()},shop:()=>{tab='shop';sel=null;sfx('tap');tray();play([Tx(CS.pick)])},
+music:musicToggle,hear:()=>{aid();play(said())},care:()=>{tab='care';sfx('tap');tray()},shop:()=>{if(leaned())aid();tab='shop';sel=null;sfx('tap');tray();play([Tx(CS.pick)])},
 sel:b=>{sel=b.dataset.k;sfx('tap');const at=$('.cthings').scrollLeft;tray();$('.cthings').scrollLeft=at;play([Tx(sel==='stable'?CMP.stable[0]:TH[sel][0])])},
 buy:()=>buy(),paint:b=>{K.paint=+b.dataset.k;save();sfx('pop');house()},part:b=>lay(+b.dataset.k),night:()=>sleep(),scouts:()=>scoutHome()});
 const yard=$('.yard'),put=$('.cput');musicStart();
 const gems=n=>{S.gems+=n;save();$('.cgems').textContent=S.gems;if(n>0){sfx('gem');anim($('.mycamp .purse'),'bump')}};
 const house=()=>{const h=$('.chold');h.innerHTML=CAMPART.home(K.home,PAINTS[K.paint][1],K.task==='stable'?K.built:4);Object.assign(h.firstChild.style,{position:'absolute',left:0,top:0,height:'100%'})};
 const said=()=>text===''?[]:Array.isArray(text)?text.map(t=>Tx(t)):[Tx(text)];
-const setNote=(who,t,btn)=>{text=t;helped=false;$('.cnote').innerHTML=t?`<div class="passage">${who?`<b>${esc(who)}</b>`:''}${(Array.isArray(t)?t:[t]).map(words).join(' ')}</div>${btn||''}${hearBtn()}`:`<div class="passage">${esc(who)}</div>`};
+// help counts for the thing or the note she is reading now, also if she looks in the shop in between
+const aid=()=>{if(K.task)helped=true;else if(note&&!night)note.helped=true};
+const setNote=(who,t,btn)=>{text=t;$('.cnote').innerHTML=t?`<div class="passage">${who?`<b>${esc(who)}</b>`:''}${(Array.isArray(t)?t:[t]).map(words).join(' ')}</div>${btn||''}${hearBtn()}`:`<div class="passage">${esc(who)}</div>`};
 const things=()=>{put.innerHTML=Object.keys(K.got).filter(id=>!K.got[id].off).map(id=>{const g=K.got[id];return `<div class="ci" data-drag="thing" data-id="${id}" role="img" aria-label="${esc(TH[id][0])}" style="${pos(g.x,g.y)};width:${CAMPART.THINGS[id][0]/11.8}%;z-index:${id==='rug'?1:Math.round(g.y)}">${pic(id)}</div>`}).join('')+`<div class="ci cuni" data-drag="uni" role="img" aria-label="${esc(uname())}"></div>`;pony('happy')};
 const pony=(pose,at)=>{const u=$('.cuni'),p=at||K.uni;u.innerHTML=uniSVG(A.uni,pose);u.style.cssText=pos(p[0],p[1])+';z-index:'+Math.round(at?801:p[1]);if(mud)mudOn()};
 const hearts=()=>{const p=K.uni;for(let i=0;i<5;i++)later(()=>{const h=document.createElement('span');h.className='cheart';h.textContent='♥';h.style.cssText=pos(p[0]-70+i*34,p[1]-230-(i%2)*30)+';z-index:850';yard.appendChild(h);later(()=>h.remove(),1500)},i*110)};
@@ -1137,26 +1139,26 @@ $('.cnote').innerHTML=sel?`<div class="passage"><b>${esc(sel==='stable'?CMP.stab
 const card=(id,n,p,svg)=>`<button class="cbuy${sel===id?' on':''}${p>S.gems?' poor':''}" data-a="sel" data-k="${id}">${svg}<span>${esc(n)}</span><span class="pr">${p?'💎 '+p:'Yours'}</span></button>`;
 t.innerHTML=tabs+`<div class="cpaint" role="group" aria-label="Paint the home">${PAINTS.map((p,i)=>`<button data-a="paint" data-k="${i}" style="background:${p[1]}" aria-label="${p[0]}"></button>`).join('')}</div><div class="cthings">${off.map(id=>card(id,TH[id][0],0,pic(id))).join('')}${K.home==='tent'?card('stable',CMP.stable[0],CMP.stable[1],CAMPART.home('stable',PAINTS[K.paint][1]).replace('0 0 620 715','0 50 620 550').replace(/ class="cpart[^"]*"/g,'')):''}${ids.filter(id=>!own(id)&&TH[id][1]).sort((a,b)=>TH[a][1]-TH[b][1]).map(id=>card(id,TH[id][0],TH[id][1],pic(id))).join('')}</div>`};
 const buy=()=>{if(busy||!sel)return;const id=sel,p=id==='stable'?CMP.stable[1]:K.got[id]?0:TH[id][1];if(S.gems<p){play([Tx(CS.gems)]);return}
-sel=null;tries=0;if(p)gems(-p);sfx('magic');if(id==='stable'){K.task='stable';K.home='stable';K.built=0;tray.order=null;save();house();tray();play([Tx(CS.build)]);return}
+sel=null;tries=0;helped=false;if(p)gems(-p);sfx('magic');if(id==='stable'){K.task='stable';K.home='stable';K.built=0;tray.order=null;save();house();tray();play([Tx(CS.build)]);return}
 if(K.got[id]){K.got[id]={x:590,y:600};save();things();tray();return}
 K.task=id;save();tray();play([Tx(CS.place)])};
 const spot=on=>{const o=$('.cspot');if(o)o.remove();if(!on)return;const s=CAMPART.SPOTS[on],e=document.createElement('i');e.className='cspot';e.style.cssText=pos(s[0],s[1])+`;width:${s[2]/5.9}%;height:${s[3]/3.575}%;z-index:750`;yard.appendChild(e)};
-const oops=()=>{tries++;sfx('no');anim($('.cnote'),'shake');play([Tx(CS.again)])};
+const oops=()=>{if(K.task)tries++;else note.tries++;sfx('no');anim($('.cnote'),'shake');play([Tx(CS.again)])};
 // ----- placing and building -----
 const place=(id,x,y)=>{if(busy)return;const s=CAMPART.SPOTS[TH[id][2]],ty=['wall'].includes(TH[id][2])?y-40:y;
 if(Math.abs(x-s[0])>s[2]||Math.abs(ty-s[1])>s[3]){oops();if(tries>=2)spot(TH[id][2]);return}
-spot(null);record('path',!tries&&!helped);tries=0;K.got[id]={x,y};K.task=null;save();things();pony('jump');later(()=>{if(!night)pony('happy')},1300);sfx('ok');const e=$(`.ci[data-id="${id}"]`);sparkle(e);anim(e,'boing');play([Tx(CS.placed)]);tab=first&&id==='bed'?'care':'shop';if(!note)nextNote();tray()};
-const lay=i=>{if(busy||K.task!=='stable')return;if(i!==K.built)return oops();K.built++;save();sfx('ok');house();if(K.built<4){tray();return}
-busy=true;record('path',!tries&&!helped);tries=0;K.task=null;save();sfx('fanfare');sparkle($('.chold svg'));pony('jump');play([Tx(CS.built)]);if(!note)nextNote();tab='shop';tray();later(()=>{busy=false;if(!night)pony('happy')},1500)};
+spot(null);record('path',!tries&&!helped&&!leaned());tries=0;helped=false;K.got[id]={x,y};K.task=null;save();things();pony('jump');later(()=>{if(!night)pony('happy')},1300);sfx('ok');const e=$(`.ci[data-id="${id}"]`);sparkle(e);anim(e,'boing');play([Tx(CS.placed)]);tab=first&&id==='bed'?'care':'shop';if(!note)nextNote();tray()};
+const lay=i=>{if(busy||K.task!=='stable')return;if(leaned())aid();if(i!==K.built)return oops();K.built++;save();sfx('ok');house();if(K.built<4){tray();return}
+busy=true;record('path',!tries&&!helped);tries=0;helped=false;K.task=null;save();sfx('fanfare');sparkle($('.chold svg'));pony('jump');play([Tx(CS.built)]);if(!note)nextNote();tab='shop';tray();later(()=>{busy=false;if(!night)pony('happy')},1500)};
 // ----- looking after the unicorn -----
-const nextNote=()=>{if(!round.length)round=[...shuffle(['feed','brush']),...(K.got.bed&&!K.got.bed.off?['bed']:[])];const k=round.shift(),t=tier(lvl('riddle')),n=nextFrom('camp'+k+t,CMP[k][t]);tries=0;note=k==='feed'?{k,text:n[0],want:n[1]}:{k,text:n,want:k};if(k==='brush'&&t===1)mudOn()};
-const jobDone=say=>{record('riddle',!tries&&!helped);const d=new Date().toDateString();if(K.day!==d){K.day=d;K.jobs=0}K.jobs++;hearts();if(K.jobs<=3)gems(5);else save();const paid=K.jobs<=3;play([Tx(say)]);note=null;text='';setNote(paid?say+' 💎 +5':say,'');busy=true;later(()=>{busy=false;pony('happy');nextNote();if(tab==='care'&&!K.task)tray()},2600)};
-const give=k=>{if(busy||!note||night)return;if(k!==note.want){oops();pony('think');later(()=>{if(!busy&&!night&&!mud)pony('happy')},1500);if(tries>=2){const b=[...document.querySelectorAll('.ctool')].find(x=>x.dataset.k===note.want);if(b)b.classList.add('glow')}return}
+const nextNote=()=>{if(!round.length)round=[...shuffle(['feed','brush']),...(K.got.bed&&!K.got.bed.off?['bed']:[])];const k=round.shift(),t=tier(lvl('riddle')),n=nextFrom('camp'+k+t,CMP[k][t]);note={k,tries:0,helped:false,...(k==='feed'?{text:n[0],want:n[1]}:{text:n,want:k})};if(k==='brush'&&t===1)mudOn()};
+const jobDone=say=>{record('riddle',!note.tries&&!note.helped);const d=new Date().toDateString();if(K.day!==d){K.day=d;K.jobs=0}K.jobs++;hearts();if(K.jobs<=3)gems(5);else save();const paid=K.jobs<=3;play([Tx(say)]);note=null;text='';setNote(paid?say+' 💎 +5':say,'');busy=true;later(()=>{busy=false;pony('happy');nextNote();if(tab==='care'&&!K.task)tray()},2600)};
+const give=k=>{if(busy||!note||night)return;if(leaned())aid();if(k!==note.want){oops();pony('think');later(()=>{if(!busy&&!night&&!mud)pony('happy')},1500);if(note.tries>=2){const b=[...document.querySelectorAll('.ctool')].find(x=>x.dataset.k===note.want);if(b)b.classList.add('glow')}return}
 if(note.k==='feed'){pony('jump');sfx('pop');jobDone(CS.yum)}else if(note.k==='bed')bedtime();else{if(!mud)mudOn();play([Tx(CS.rub)])}};
 const rub=(cx,cy)=>{if(!note||note.k!=='brush'||busy)return;const u=$('.cuni').getBoundingClientRect();if(cx<u.left||cx>u.right||cy<u.top||cy>u.bottom)return;if(!mud&&!$('.cmud'))mudOn();
 document.querySelectorAll('.cmud').forEach(m=>{const r=m.getBoundingClientRect();if(m.dataset.gone||Math.hypot(cx-r.left-r.width/2,cy-r.top-r.height/2)>r.width*.75+14)return;const n=+(m.dataset.n||0)+1;m.dataset.n=n;m.style.opacity=1-n/7;if(n>=7){m.dataset.gone=1;mud--;sfx('tap');if(!mud){pony('jump');sfx('magic');sparkle($('.cuni'));jobDone(CS.shiny)}}})};
 const bedtime=()=>{const b=K.got.bed;if(!b||b.off)return;night=true;$('.cnight').classList.add('on');pony('sleep',[b.x+6,b.y-46]);sfx('magic');const t=tier(lvl('riddle'));setNote('',nextFrom('campsleepy'+t,CMP.sleepy[t]),'<button class="btn go" data-a="night">Good night 🌙</button>');$('.ctray').style.visibility='hidden';play([Tx(CS.sleepy)])};
-const sleep=()=>{if(!night||busy)return;busy=true;stopAudio();$('.cnote').innerHTML='<div class="passage">Shh...</div>';later(()=>{$('.cnight').classList.remove('on');night=false;busy=false;$('.ctray').style.visibility='';pony('jump');helped=false;jobDone(CS.morning)},4200)};
+const sleep=()=>{if(!night||busy)return;busy=true;stopAudio();$('.cnote').innerHTML='<div class="passage">Shh...</div>';later(()=>{$('.cnight').classList.remove('on');night=false;busy=false;$('.ctray').style.visibility='';pony('jump');jobDone(CS.morning)},4200)};
 // ----- dragging: things and the unicorn move themselves, everything from the tray is carried as a copy -----
 let pid=null;const down=e=>{const src=e.target.closest('[data-drag]');if(pid!==null||!src||busy||night)return;pid=e.pointerId;const kind=src.dataset.drag,own=kind==='thing'||kind==='uni',Y=yard.getBoundingClientRect(),k=1180/Y.width,r=src.getBoundingClientRect(),sx=e.clientX,sy=e.clientY,id=src.dataset.id;let moved=false,g=null,gw=r.width,x=0,y=0;
 const mv=ev=>{if(ev.pointerId!==pid)return;const dx=ev.clientX-sx,dy=ev.clientY-sy;if(!moved){if(Math.hypot(dx,dy)<9)return;moved=true;sfx('tap');armHint(null);if(own)src.classList.add('moving');else{g=document.createElement('div');g.className='cghost';gw=kind==='new'?CAMPART.THINGS[id][0]/k:kind==='part'?150:78;g.style.width=gw+'px';g.style.fontSize='64px';g.innerHTML=src.innerHTML;document.body.appendChild(g);src.style.opacity=.3}}
@@ -1185,7 +1187,7 @@ function grown(){resetArm=false;let wk=0,ws=0;for(let i=0;i<7;i++){const d=new D
 const td=A.days[today()]||{min:0,n:0};
 const bars=SKN.map(([k,l])=>{const s=A.stats[k];if(!s||!s.a)return `<div class="sk"><span>${l}</span><div class="track"><i style="width:0"></i></div><b>Not yet</b></div>`;const p=Math.round(100*s.c/s.a);return `<div class="sk"><span>${l}</span><div class="track"><i style="width:${p}%"></i></div><b>${p}% of ${s.a}</b></div>`}).join('');
 const lv=Object.keys(ACTS).map(a=>`<div class="lvl"><span>${ACTS[a]}</span><button data-a="lv" data-x="${a}" data-d="-1" aria-label="Lower level">&minus;</button><b>${lvl(a)}</b><button data-a="lv" data-x="${a}" data-d="1" aria-label="Raise level">+</button></div>`).join('');
-const miss=Object.entries(A.missed).sort((a,b)=>b[1]-a[1]).slice(0,14);
+const miss=Object.entries(A.missed).filter(([w])=>Object.keys(A.rev).some(k=>k.endsWith('|'+w))).sort((a,b)=>b[1]-a[1]).slice(0,14);
 render(`<div class="parent"><header class="pbar"><h1>Grown-ups</h1><button class="btn" data-a="home">Back to the game</button></header><section class="pgrid">
 <div class="card"><h2>Time played</h2><p class="bigno">${mins(td)} min</p><p>today, ${td.n} chapter${td.n===1?'':'s'}. ${wk} min and ${ws} chapters in the last 7 days.</p></div>
 <div class="card"><h2>Adventure</h2><p class="bigno">${A.done.length} of ${D.CHAPTERS.length}</p><p>chapters finished. Friends: ${A.friends.length?A.friends.map(f=>esc(D.FRIENDS[f][0])).join(', '):'none yet'}.</p></div>
