@@ -684,6 +684,50 @@ const SCOUT = {
   notBag:'That is not on the list.', splash:'Splash! The planks fell in. Try again!', badge:'You earned the Camp Site badge!', more:'Can you find more gems next time?'}
 };
 
+// My camp: the home Anna builds for her unicorn. Lists of three are easy, medium, hard.
+const CAMP = {
+ // id: [name, price in gems, where it belongs (see SPOTS in camp.js), [the three instructions]]
+ things: {
+  bed:['bed',0,'in',['Put the bed in the home.','The bed goes inside, where it is warm and dry.','Rain would soak the blankets, so choose somewhere with a roof.']],
+  rug:['rug',15,'in',['Put the rug on the floor in the home.','Lay the soft rug inside, in the middle of the floor.','Cold hooves need something soft to stand on when they come indoors.']],
+  ball:['ball',10,'tree',['Put the ball under the tree.','Leave the ball in the shade, next to the tree trunk.','Roll the ball to the shadiest place in the yard, ready for a game.']],
+  pot:['flowers',15,'front',['Put the pot in front of the home.','Stand the flowers on the grass in front of the home.','Let these flowers welcome visitors before they step inside.']],
+  teddy:['teddy',15,'in',['Ted gets to sleep in the home.','Teddy is scared of the dark, so take him inside.','Teddy hates getting wet fur, so find him some shelter.']],
+  lantern:['lantern',20,'water',['Put the lamp by the pond.','Put the lantern next to the pond, so nobody falls in at night.','Somebody nearly stepped in the water last night. Make that spot easier to see.']],
+  picture:['picture',20,'wall',['Hang it up on the wall in the home.','Hang the picture inside, high up on the wall.','Hang it indoors, well above the floor, where everyone can admire it.']],
+  hay:['hay',20,'tree',['Put the hay under the tree.','Stack the hay beside the tree, out of the hot sun.','Find the coolest spot outside for this hay, beneath the leaves.']],
+  duck:['toy duck',20,'water',['Put the duck in the pond.','Let the toy duck float on the pond.','This toy is happiest where it can bob up and down.']],
+  chair:['chair',25,'fire',['Put the seat by the camp fire.','Put the chair next to the campfire, so you can toast marshmallows.','Place the chair where you could warm your hooves on a chilly night.']],
+  birdbath:['bird bath',30,'tree',['Put the bird bath by the tree.','Birds live in the branches, so put their bath close by.','The birds should not have to fly far from their nest to wash.']],
+  shelf:['bookshelf',30,'in',['Put the books in the home.','Keep the books inside, so the pages stay dry.','Paper and rain do not mix, so give these books some shelter.']],
+  patch:['garden',35,'front',['Dig the garden in front of the home.','Plant the carrots on the grass in front of the home.','Plant this where you can see it as soon as you step out of the door.']],
+  sign:['name sign',35,'front',['Put the sign in front of the home.','Stand the sign outside, in front of the home.','Everyone who walks up to the door should know who lives here.']],
+  lights:['fairy lights',40,'wall',['Hang the lights up on the wall in the home.','Hang the fairy lights inside, up near the roof.','Fairy lights look best up high, just beneath the roof.']]},
+ stable: ['stable',100],
+ // building the stable: always floor, walls, roof, door
+ build: [['First, lay the floor.','Next, put up the walls.','Then, put on the roof.','Last, hang the door.'],['Start at the bottom with the floor.','After that, the walls go up.','The roof sits on top of the walls.','The door goes on at the end.'],['Never start with the roof, because it needs walls to hold it up.','The walls must stand on a floor.','The door is the finishing touch.']],
+ // notes from the unicorn: [note, what it wants]
+ feed: {
+  1:[['I want a red apple.','🍎'],['Can I have a carrot?','🥕'],['I wish for a cupcake!','🧁'],['I want a red berry with a green top.','🍓']],
+  2:[['I am hungry for something orange that grows under the ground.','🥕'],['Today I want a sweet treat with icing on top.','🧁'],['I want a crunchy fruit that grows on a tree.','🍎'],['I want a little red fruit with tiny seeds on the outside.','🍓']],
+  3:[['Rabbits love this snack too, and people say it helps you see in the dark.','🥕'],['Something baked would be lovely, but please leave off the candles.','🧁'],['If you planted the pips from my snack, a whole tree might grow.','🍎'],['My snack wears its seeds on its skin and tastes wonderful with cream.','🍓']]},
+ brush: {
+  1:['I am so dusty!','I ran in the mud.','My mane has a big knot in it.'],
+  2:['I rolled on the ground and now my coat is full of dust.','The wind blew my mane into a tangle. Can you help?','There are leaves and mud all over my back.'],
+  3:['Friends are coming to visit, but my coat has lost its shine.','I slid down a slippery bank and now I look like a chocolate pony.','Nobody can see my sparkle under all this dirt.']},
+ bed: {
+  1:['I am sleepy. I need to rest.','It is late. Can you tuck me in?','Yawn! I need a nap.'],
+  2:['I keep yawning and my eyes will not stay open.','The sun has gone down and my legs are tired.','I played all day. Now I need my soft blanket.'],
+  3:['The stars are out, my eyelids are heavy and my hooves ache.','I galloped so far today that I could curl up right here.','Please whisper good night and let me dream.']},
+ // read together before the unicorn falls asleep
+ sleepy: {
+  1:['The moon is up. The owl is up too. You can rest now.','Hush, little fox. Hush, little frog. It is time to nap.','The stars wink. The wind is soft. Good night, camp.'],
+  2:['One by one the stars came out. Each star said good night to the quiet camp.','The river sang a slow song. The ducks tucked their heads under their wings.','Far above the trees, the moon smiled. She promised to watch until morning.'],
+  3:['The last spark of the campfire floated up and became a star. Now it shines over everyone who sleeps below.','Somewhere in the ferns a wombat began to snore. The whole forest listened, and then it snored along.','Dreams arrive on quiet wings. If you lie very still, one might land on your pillow.']},
+ tools: ['brush','bed time'],
+ say: { welcome:'Welcome to your camp! This is a home for you and your unicorn.', note:'Read the note. What does your unicorn need?', place:'Read where it goes. Then drag it there.', placed:'Perfect! That looks lovely.', again:'Not quite. Read it again.', yum:'Yum! Thank you!', rub:'Rub the brush all over your unicorn.', shiny:'So clean and shiny!', sleepy:'Read the bedtime story, then say good night.', morning:'Good morning! What a lovely sleep.', gems:'You need more gems. Run a Scout trail to find some!', build:'Read the steps. Which part comes next?', built:'You built a stable! What a lovely home.', locked:'Finish the Camp Site trail to open your camp.', pick:'What would you like for your camp?' }
+};
+
 // Everything the voice should say, for the audio builder.
 function speechList(){
  const items = []; const seen = new Set(); const isMore = (k, r) => Object.values(MORE[k]).some(a => a.includes(r));
@@ -723,9 +767,12 @@ function speechList(){
  Object.values(SCOUT.say).forEach(sc); SCOUT.extra.forEach(addWords); Object.values(SCOUT.bridge).flat().forEach(sc); Object.values(SCOUT.forks).forEach(w => Object.values(w).flat().forEach(sc)); SCOUT.bag.forEach(b => { sc(b[0]); sc(b[2]); sc(b[3]); });
  Object.values(SCOUT.signs).flat().concat(Object.values(SCOUT.story).flat().map(x => [x[0], [x[1], ...x[2]]]), [SCOUT.secret, SCOUT.nightStory].flatMap(o => Object.values(o).flat()).map(x => [x[0], [x[1], ...x[2]]])).forEach(x => { sc(x[0]); x[1].forEach(sc); });
  Object.values(SCOUT.tracks).flat().forEach(x => { sc(x[1]); sc(x[2]); }); SCOUT.dirs.forEach(a => SCOUT.nums.forEach(n => { sc('Go ' + a + ' ' + n + '.'); sc('Then go ' + a + ' ' + n + '.'); }));
+ const cp = s => { addT(s, 'more-camp'); addWords(s); };
+ Object.values(CAMP.say).forEach(cp); Object.values(CAMP.things).forEach(t => { cp(t[0]); t[3].forEach(cp); }); cp(CAMP.stable[0]); CAMP.build.flat().forEach(cp); CAMP.tools.forEach(cp);
+ [CAMP.feed, CAMP.brush, CAMP.bed, CAMP.sleepy].forEach(o => Object.values(o).flat().forEach(x => cp(Array.isArray(x) ? x[0] : x)));
  return items;
 }
 
-return {norm, wkey, tkey, SND, WORDS, TILE_POOL, SIGHT, RIDDLES, PATHS, BUILD, EXTRA_TILES, PLACE, NAMES, SCENES, FRIENDS, TREASURES, CHAPTERS, P, PRAISE, FUNNY, HELPER, ISPY_CLUES, FOODS, FEED_CLUES, BRANCH, LOOK, RHYMES, SILLY, SCOUT, speechList};
+return {norm, wkey, tkey, SND, WORDS, TILE_POOL, SIGHT, RIDDLES, PATHS, BUILD, EXTRA_TILES, PLACE, NAMES, SCENES, FRIENDS, TREASURES, CHAPTERS, P, PRAISE, FUNNY, HELPER, ISPY_CLUES, FOODS, FEED_CLUES, BRANCH, LOOK, RHYMES, SILLY, SCOUT, CAMP, speechList};
 })();
 if (typeof module !== 'undefined') module.exports = D;
