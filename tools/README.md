@@ -7,3 +7,7 @@ Any new text in data.js needs a rebuild, or the game falls back to the iPad voic
 Unicorn Scouts (3D): scouts.js draws the world with three.min.js, a small copy of three.js 0.188 (MIT licence, three.js authors).
 To rebuild it: npm i three esbuild, then
 npx esbuild three-entry.js --bundle --minify --format=iife --global-name=THREE --target=es2020 --outfile=../three.min.js
+
+Offline copy: sw.js keeps sounds on the iPad for good, so never change an mp3 under its old name. Put new or changed lines
+in a new sprite (gen_audio_incremental.py, for example extra11) and let manifest.json point to it, or raise the number in CACHE in sw.js.
+When a question is reworded, add the old and new words to REWORDED in data.js, so missed ones still come back.

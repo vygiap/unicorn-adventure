@@ -10,7 +10,7 @@ const SND = {
  a_e:['eɪ','cake'],i_e:['aɪ','bike'],o_e:['əʊ','bone'],u_e:['juː','cube'],
  ai:['eɪ','rain'],ay:['eɪ','play'],ee:['iː','tree'],ea:['iː','leaf'],igh:['aɪ','night'],oa:['əʊ','boat'],ow:['əʊ','snow'],ow2:['aʊ','cow'],ou:['aʊ','cloud'],oo:['uː','moon'],
  ar:['ɑː','car'],or:['ɔː','fork'],er:['ɜː','her'],ir:['ɜː','bird'],oi:['ɔɪ','coin'],oy:['ɔɪ','boy'],aw:['ɔː','paw'],y_ee:['iː','happy'],y_igh:['aɪ','fly'],
- silent:[null,'This e is quiet. It is a magic e.'],
+ silent:[null,'This e is quiet. It is a magic e.'],quiet:[null,'This e is quiet.'],
  b:['bə','bat'],c:['kə','cat'],k:['kə','kite'],ck:['kə','duck'],d:['də','dog'],f:['fːː','fish'],ff:['fːː','puff'],g:['gə','goat'],g_j:['dʒə','giraffe'],h:['hə','hat'],j:['dʒə','jam'],
  l:['lːː','leg'],ll:['lːː','bell'],m:['mːː','map'],n:['nːː','net'],p:['pə','pig'],r:['ɹːː','red'],rr:['ɹːː','carrot'],s:['sːː','sun'],s_z:['zːː','rose'],t:['tə','top'],tt:['tə','kitten'],
  v:['vːː','van'],w:['wə','web'],x:['ks','fox'],y:['jə','yes'],z:['zːː','zip'],sh:['ʃːː','ship'],ch:['tʃə','chip'],th:['θːː','thumb'],ng:['ŋːː','ring'],qu:['kwə','queen'],ph:['fːː','phone']
@@ -18,11 +18,11 @@ const SND = {
 
 // word banks by level: [word, tokens ("g" or "g=soundkey", "|" = syllable break), picture]
 const WORDS = {
-1:[['cat','c a t','🐱'],['dog','d o g','🐶'],['pig','p i g','🐷'],['hat','h a t','🎩'],['bed','b e d','🛏️'],['sun','s u n','☀️'],['bus','b u s','🚌'],['fox','f o x','🦊'],['box','b o x','📦'],['web','w e b','🕸️'],['map','m a p','🗺️'],['van','v a n','🚐'],['bat','b a t','🦇'],['hen','h e n','🐔'],['bug','b u g','🐛'],['jet','j e t','✈️'],['ship','sh i p','🚢'],['fish','f i sh','🐟'],['chick','ch i ck','🐤'],['duck','d u ck','🦆'],['shell','sh e ll','🐚'],['sock','s o ck','🧦'],['ring','r i ng','💍'],['king','k i ng','🤴']],
+1:[['cat','c a t','🐱'],['dog','d o g','🐶'],['pig','p i g','🐷'],['hat','h a t','🎩'],['bed','b e d','🛏️'],['sun','s u n','☀️'],['bus','b u s','🚌'],['fox','f o x','🦊'],['box','b o x','📦'],['web','w e b','🕸️'],['map','m a p','🗺️'],['van','v a n','🚐'],['bat','b a t','🦇'],['hen','h e n','🐔'],['bug','b u g','🪲'],['jet','j e t','✈️'],['ship','sh i p','🚢'],['fish','f i sh','🐟'],['chick','ch i ck','🐤'],['duck','d u ck','🦆'],['shell','sh e ll','🐚'],['sock','s o ck','🧦'],['ring','r i ng','💍'],['king','k i ng','🤴']],
 2:[['frog','f r o g','🐸'],['crab','c r a b','🦀'],['drum','d r u m','🥁'],['flag','f l a g','🚩'],['sled','s l e d','🛷'],['truck','t r u ck','🚚'],['clock','c l o ck','⏰'],['tent','t e n t','⛺'],['milk','m i l k','🥛'],['plant','p l a n t','🪴'],['snake','s n a=a_e k e=silent','🐍'],['cake','c a=a_e k e=silent','🎂'],['bike','b i=i_e k e=silent','🚲'],['kite','k i=i_e t e=silent','🪁'],['bone','b o=o_e n e=silent','🦴'],['rose','r o=o_e s=s_z e=silent','🌹'],['cube','c u=u_e b e=silent','🧊'],['grapes','g r a=a_e p e=silent s','🍇']],
 3:[['rain','r ai n','🌧️'],['train','t r ai n','🚆'],['snail','s n ai l','🐌'],['boat','b oa t','⛵'],['goat','g oa t','🐐'],['coat','c oa t','🧥'],['tree','t r ee','🌳'],['bee','b ee','🐝'],['sheep','sh ee p','🐑'],['moon','m oo n','🌙'],['spoon','s p oo n','🥄'],['night','n igh t','🌃'],['light','l igh t','💡'],['star','s t ar','⭐'],['car','c ar','🚗'],['fork','f or k','🍴'],['cow','c ow=ow2','🐄'],['cloud','c l ou d','☁️'],['bird','b ir d','🐦'],['leaf','l ea f','🍃'],['snow','s n ow','❄️'],['coin','c oi n','🪙'],['shark','sh ar k','🦈'],['queen','qu ee n','👸'],['owl','ow=ow2 l','🦉'],['boy','b oy','👦']],
 4:[['sunset','s u n | s e t','🌅'],['rocket','r o ck | e t','🚀'],['rabbit','r a b | b i t','🐇'],['robot','r o=o_e | b o t','🤖'],['pumpkin','p u m p | k i n','🎃'],['dragon','d r a | g o n','🐉'],['unicorn','u=u_e | n i | c or n','🦄'],['rainbow','r ai n | b ow','🌈'],['hotdog','h o t | d o g','🌭'],['sandwich','s a n d | w i ch','🥪'],['picnic','p i c | n i c','🧺'],['laptop','l a p | t o p','💻'],['popcorn','p o p | c or n','🍿'],['cupcake','c u p | c a=a_e k e=silent','🧁'],['snowman','s n ow | m a n','⛄'],['sunflower','s u n | f l ow=ow2 | er','🌻'],['toothbrush','t oo th | b r u sh','🪥'],['butterfly','b u tt | er | f l y=y_igh','🦋']],
-5:[['crown','c r ow=ow2 n','👑'],['scarf','s c ar f','🧣'],['splash','s p l a sh','💦'],['string','s t r i ng','🧵'],['strawberry','s t r aw | b e rr | y=y_ee','🍓'],['giraffe','g=g_j i | r a ff e=silent','🦒'],['parrot','p a rr | o t','🦜'],['elephant','e | l e | ph a n t','🐘'],['dolphin','d o l | ph i n','🐬'],['chicken','ch i ck | e n','🐔'],['kitten','k i tt | e n','🐱'],['mushroom','m u sh | r oo m','🍄'],['thunder','th u n | d er','⛈️'],['present','p r e | s=s_z e n t','🎁'],['spider','s p i=i_e | d er','🕷️'],['tiger','t i=i_e | g er','🐯'],['monkey','m o=u n | k ey=y_ee','🐒']]
+5:[['crown','c r ow=ow2 n','👑'],['scarf','s c ar f','🧣'],['splash','s p l a sh','💦'],['string','s t r i ng','🧵'],['strawberry','s t r aw | b e rr | y=y_ee','🍓'],['giraffe','g=g_j i | r a ff e=quiet','🦒'],['parrot','p a rr | o t','🦜'],['elephant','e | l e | ph a n t','🐘'],['dolphin','d o l | ph i n','🐬'],['chicken','ch i ck | e n','🐔'],['kitten','k i tt | e n','🐱'],['mushroom','m u sh | r oo m','🍄'],['thunder','th u n | d er','⛈️'],['present','p r e | s=s_z e n t','🎁'],['spider','s p i=i_e | d er','🕷️'],['tiger','t i=i_e | g er','🐯'],['monkey','m o=u n | k ey=y_ee','🐒']]
 };
 const TILE_POOL = ['a','e','i','o','u','s','t','p','n','m','b','d','r','l','sh','ch','th','ck','ee','ai','oa','igh','ar','or','ow','ou','er','oo'];
 
@@ -35,12 +35,12 @@ const SIGHT = {
 
 const RIDDLES = {
 1:[['I am pink and I say oink. What am I?',['a pig','a cat','a hen']],['I am hot and yellow. I am up in the sky. What am I?',['the sun','the moon','a cloud']],['I have a shell on my back. I am very slow. What am I?',['a snail','a frog','a fox']],['I am green and I can hop. I like ponds. What am I?',['a frog','a bee','a sheep']],['I am white and soft. I say baa. What am I?',['a sheep','a duck','a dog']],['You put me on your head when it is cold. What am I?',['a hat','a sock','a cup']],['I go buzz and I make honey. What am I?',['a bee','a bat','a bug']]],
-2:[['I have a long neck and spots. I eat leaves from tall trees. What am I?',['a giraffe','a mouse','a duck']],['I fall from the clouds and make puddles. What am I?',['rain','sand','leaves']],['I have eight legs and I spin a web. What am I?',['a spider','a snail','a fish']],['I have a trunk, but I am not a tree. What am I?',['an elephant','a shark','an owl']],['I come out at night and I say hoot. What am I?',['an owl','a hen','a cow']],['I am cold and white. You can make a man out of me. What am I?',['snow','milk','paper']],['I have hands and a face, but I can not smile. I tell you the time. What am I?',['a clock','a doll','a robot']]],
-3:[['I have wings, but I am not a bird. I glow at night in the forest. What am I?',['a firefly','a fish','a stone']],['The more of me you take, the more you leave behind. What am I?',['footsteps','apples','coins']],['I have keys, but I can not open a door. What am I?',['a piano','a car','a chest']],['I go up when the rain comes down. What am I?',['an umbrella','a kite','a boat']],['I am full of holes, but I can still hold water. What am I?',['a sponge','a cup','a bucket']],['I have a neck but no head. What am I?',['a bottle','a giraffe','a sock']],['What gets wetter the more it dries?',['a towel','the sun','a fire']]]
+2:[['I have a long neck and spots. I eat leaves from tall trees. What am I?',['a giraffe','a mouse','a duck']],['I fall from the clouds and make puddles. What am I?',['rain','sand','leaves']],['I have eight legs and I spin a web. What am I?',['a spider','a snail','a fish']],['I have a trunk, but I am not a tree. What am I?',['an elephant','a shark','an owl']],['I come out at night and I say hoot. What am I?',['an owl','a hen','a cow']],['I am cold and white. You can make a man out of me. What am I?',['snow','milk','paper']],['I have hands and a face, but I cannot smile. I tell you the time. What am I?',['a clock','a doll','a robot']]],
+3:[['I have wings, but I am not a bird. I glow at night in the forest. What am I?',['a firefly','a fish','a stone']],['The more of me you take, the more you leave behind. What am I?',['footsteps','apples','coins']],['I have keys, but I cannot open a door. What am I?',['a piano','a car','a chest']],['I go up when the rain comes down. What am I?',['an umbrella','a kite','a boat']],['I am full of holes, but I can still hold water. What am I?',['a sponge','a cup','a bucket']],['I have a neck but no head. What am I?',['a bottle','a giraffe','a sock']],['What gets wetter the more it dries?',['a towel','the sun','a fire']]]
 };
 
 const PATHS = {
-1:[['We want a drink of water.',['to the pond','to the hill','to the shed']],['We want to pick apples.',['to the apple tree','to the sand','to the rocks']],['It is wet. We need to get out of the rain.',['to the cave','to the pond','to the top of the hill']],['We want to see the ducks.',['to the pond','to the den','to the log']],['We are hungry for carrots.',['to the carrot patch','to the river','to the rocks']],['We want to sleep.',['to the cosy den','to the windy hill','to the wet bog']]],
+1:[['We want a drink of water.',['to the tap','to the hill','to the shed']],['We want to pick apples.',['to the apple tree','to the sand','to the rocks']],['It is wet. We need to get out of the rain.',['to the cave','to the pond','to the top of the hill']],['We want to see the ducks.',['to the pond','to the den','to the log']],['We are hungry for carrots.',['to the carrot patch','to the river','to the rocks']],['We want to sleep.',['to the cosy den','to the windy hill','to the wet bog']]],
 2:[['The bunny wants to dig a new home.',['to the soft green field','to the hard grey rocks','to the deep river']],['We need to see far away.',['up the tall hill','into the dark cave','down the deep well']],['Brr! We are too cold.',['to the warm fire','to the snowy peak','to the icy lake']],['We want to hear the birds sing.',['to the leafy trees','to the empty cave','to the dusty road']],['We need to cross the river.',['to the wooden bridge','to the old barn','to the flower bed']],['Our boots are muddy. We need to wash them.',['to the clear stream','to the hay barn','to the sandy path']]],
 3:[['The sun is too hot. We need some shade.',['under the shady oak tree','across the sunny meadow','along the dry riverbed']],['We are lost. We need someone who knows the way.',['to the wise old owl','to the sleeping bear','to the noisy frogs']],['We want to find shiny crystals.',['into the sparkling cave','through the muddy swamp','past the haystack']],['It will be dark soon. We need some light.',['to the glowing mushrooms','to the shadowy pond','to the sleepy sheep']],['We need to climb the mountain.',['along the rocky trail','through the sunflower field','into the cosy den']],['We want to send a message to the castle.',['to the friendly messenger bird','to the grumpy troll','to the quiet snail']]]
 };
@@ -76,17 +76,17 @@ riddle:{
  ['I run on tracks and I pull lots of people. What am I?',['a train','a kite','a truck']],
  ['I am made of snow. I have a carrot for a nose. What am I?',['a snowman','a rabbit','a cloud']],
  ['I was a caterpillar. Now I have bright wings. What am I?',['a butterfly','a snail','a bat']],
- ['I have lots of teeth, but I can not eat. I tidy your hair. What am I?',['a comb','a shark','a fork']],
+ ['I have lots of teeth, but I cannot eat. I tidy your hair. What am I?',['a comb','a shark','a fork']],
  ['I shine at night with the stars. What am I?',['the moon','the sun','a rainbow']],
  ['I am cold and sweet. If you are slow, I will melt. What am I?',['ice cream','toast','soup']],
  ['I have a pouch to carry my baby. I jump very far. What am I?',['a kangaroo','a horse','a frog']],
  ['I have roots, a trunk and lots of leaves. What am I?',['a tree','an elephant','a flower']]],
 3:[
  ['I follow you all day when it is sunny, but I vanish in the dark. What am I?',['your shadow','your brother','your bag']],
- ['I have pages, but I am not a tree. I am full of stories. What am I?',['a book','a letter','a leaf']],
+ ['I have a spine, but I am not an animal. I am full of stories. What am I?',['a book','a letter','a leaf']],
  ['I get smaller every time you use me in the bath. What am I?',['soap','a towel','a tap']],
- ['I have four legs, but I can not walk. You sit on me to eat dinner. What am I?',['a chair','a horse','a bed']],
- ['I have an eye, but I can not see. I help you to sew. What am I?',['a needle','a potato','a button']],
+ ['I have four legs, but I cannot walk. You sit on me to eat dinner. What am I?',['a chair','a horse','a bed']],
+ ['I have an eye, but I cannot see. I help you to sew. What am I?',['a needle','a potato','a button']],
  ['I am tall when I am young and short when I am old. I give you light. What am I?',['a candle','a tree','a lamp']],
  ['I copy everything you say in a cave. What am I?',['an echo','a parrot','a bat']],
  ['I have rivers and roads, but no water and no cars. What am I?',['a map','a city','a boat']],
@@ -130,7 +130,7 @@ path:{
  ['The bridge is broken, but we must reach the other side of the river.',['to the ferry boat','to the broken bridge','to the waterfall']],
  ['A storm is coming and we can hear thunder. We need somewhere safe.',['inside the stone cottage','under the tallest tree','on top of the hill']],
  ['The dragon is asleep. We must not wake her up.',['tiptoe past on the soft moss','march over the crunchy leaves','race across the rattling stones']],
- ['We have a heavy cart, so we can not use any steps.',['up the gentle ramp','up the steep stairs','up the rope ladder']],
+ ['We have a heavy cart, so we cannot use any steps.',['up the gentle ramp','up the steep stairs','up the rope ladder']],
  ['We want to learn how people lived long ago.',['to the museum','to the swimming pool','to the supermarket']],
  ['The snow is melting and the low path is flooded.',['along the high ridge','along the riverbank','through the low valley']],
  ['We followed the footprints, but they stopped at the water. Our friend must have gone for a swim.',['to the edge of the lake','back up the mountain','into the dusty attic']],
@@ -150,7 +150,19 @@ build:{
  ['🐳','A whale swam beside our boat.'],['🕯️','She lit a candle so she could see.'],['🏰👑','The queen lives in an enormous castle.'],['🦔','The hedgehog curled up when it heard us.'],['🎂','Everyone cheered when I blew out the candles.'],['🚀','Would you like to fly to the moon?']]}
 };
 [[MORE.riddle, RIDDLES], [MORE.path, PATHS], [MORE.build, BUILD]].forEach(([m, bank]) => { for (const t in m) bank[t].push(...m[t]); });
-const EXTRA_TILES = ['ran','can','sat','up'];
+// words that do not belong: none of these may fit into a sentence of the hardest set
+const EXTRA_TILES = ['ran','can','sat'];
+// other word orders that make sense too, for BUILD and the Scouts bridge
+const ORDERS = {
+ 'We had a picnic in the park today.':['We had the picnic in a park today.'],
+ 'We saw a kangaroo near the creek.':['We saw the kangaroo near a creek.'],
+ 'Clover tied a rope to the tree.':['Clover tied the rope to a tree.'],
+ 'The brave Scouts climbed slowly over the slippery rocks.':['The brave Scouts slowly climbed over the slippery rocks.'],
+ 'We cooked damper on a stick at the campfire.':['We cooked damper on the stick at a campfire.'],
+ 'Always tell a grown-up before you leave the camp.':['Always tell the grown-up before you leave a camp.'],
+ 'Hoot heard a possum climbing on the tent roof.':['Hoot heard the possum climbing on a tent roof.']};
+// questions that were reworded, so that missed ones can still come back: old words, new words
+const REWORDED = {'I have pages, but I am not a tree.':'I have a spine, but I am not an animal.','He looks sad':'He still looks a bit sad'};
 
 const PLACE = [[1,'cat',['cat','cot','cut']],[1,'ship',['ship','shop','chip']],[2,'crab',['crab','crib','grab']],[2,'bike',['bike','bake','back']],[3,'boat',['boat','bat','boot']],[3,'night',['night','nut','knit']],[4,'rocket',['rocket','racket','locket']],[4,'rainbow',['rainbow','rainy','raincoat']],[5,'giraffe',['giraffe','graph','gruff']],[5,'elephant',['elephant','element','eleven']],[1,'fish',['fish','fist','dish']],[2,'flag',['flag','frog','flap']],[3,'train',['train','tray','rain']],[4,'sunset',['sunset','sunny','basket']],[5,'dolphin',['dolphin','doorbell','dungeon']]];
 
@@ -171,13 +183,13 @@ const TREASURES = {acorn:['Golden acorn','🌰'],lamp:['Glowing mushroom','🍄'
 const LOOK = {cat:[['cap','🧢'],['can','🥫']],hat:[['hand','✋'],['bat','🦇']],bed:[['bag','👜'],['bell','🔔']],fox:[['fog','🌫️'],['box','📦']],box:[['bow','🎀'],['bus','🚌']],
  map:[['man','👨'],['cap','🧢']],van:[['pan','🍳'],['man','👨']],bat:[['bag','👜'],['bath','🛁']],hen:[['pen','🖊️'],['ten','🔟']],bug:[['bag','👜'],['mug','☕']],
  jet:[['net','🥅'],['jeans','👖']],ship:[['shop','🏪'],['chip','🍟']],fish:[['dish','🍽️'],['fist','✊']],sock:[['rock','🪨'],['lock','🔒']],dog:[['log','🪵'],['doll','🪆']],
- pig:[['pin','📌'],['pie','🥧']],sun:[['nut','🥜'],['sock','🧦']],duck:[['truck','🚚'],['sock','🧦']],ring:[['king','🤴'],['rat','🐀']],web:[['bed','🛏️'],['wave','🌊']],
+ pig:[['pin','📌'],['pie','🥧']],sun:[['run','🏃'],['sock','🧦']],duck:[['truck','🚚'],['sock','🧦']],ring:[['king','🤴'],['rat','🐀']],web:[['bed','🛏️'],['wave','🌊']],
  shell:[['bell','🔔'],['ship','🚢']],chick:[['cheese','🧀'],['chip','🍟']],king:[['kite','🪁'],['kiss','💋']],
  frog:[['fog','🌫️'],['flag','🚩']],crab:[['cab','🚕'],['crown','👑']],drum:[['dress','👗'],['thumb','👍']],flag:[['frog','🐸'],['flame','🔥']],sled:[['sleep','😴'],['bed','🛏️']],
  truck:[['track','🛤️'],['duck','🦆']],clock:[['lock','🔒'],['sock','🧦']],tent:[['ten','🔟'],['net','🥅']],milk:[['mask','😷'],['mug','☕']],plant:[['plane','✈️'],['pants','👖']],
  snake:[['snail','🐌'],['cake','🎂']],cake:[['snake','🐍'],['lake','🏞️']],bike:[['bee','🐝'],['kite','🪁']],kite:[['bike','🚲'],['kiss','💋']],bone:[['cone','🍦'],['phone','📱']],
  rose:[['nose','👃'],['rope','🪢']],cube:[['tube','🧪'],['cub','🐻']],grapes:[['grass','🌱'],['apes','🦍']],
- rain:[['train','🚆'],['ring','💍']],train:[['rain','🌧️'],['tree','🌳']],snail:[['nail','💅'],['snake','🐍']],boat:[['goat','🐐'],['coat','🧥']],goat:[['boat','⛵'],['coat','🧥']],coat:[['goat','🐐'],['cat','🐱']],
+ rain:[['train','🚆'],['ring','💍']],train:[['rain','🌧️'],['tree','🌳']],snail:[['mail','📬'],['snake','🐍']],boat:[['goat','🐐'],['coat','🧥']],goat:[['boat','⛵'],['coat','🧥']],coat:[['goat','🐐'],['cat','🐱']],
  tree:[['three','3️⃣'],['bee','🐝']],bee:[['tree','🌳'],['bed','🛏️']],sheep:[['ship','🚢'],['sleep','😴']],moon:[['spoon','🥄'],['mouse','🐭']],spoon:[['moon','🌙'],['spider','🕷️']],
  night:[['light','💡'],['kite','🪁']],light:[['night','🌃'],['kite','🪁']],star:[['car','🚗'],['scarf','🧣']],car:[['star','⭐'],['cat','🐱']],fork:[['frog','🐸'],['four','4️⃣']],
  cow:[['owl','🦉'],['cloud','☁️']],cloud:[['clown','🤡'],['crowd','👥']],bird:[['bed','🛏️'],['beard','🧔']],leaf:[['loaf','🍞'],['leg','🦵']],snow:[['snail','🐌'],['bow','🎀']],
@@ -185,10 +197,10 @@ const LOOK = {cat:[['cap','🧢'],['can','🥫']],hat:[['hand','✋'],['bat','�
 
 const RHYMES = [[['cat','🐱'],['hat','🎩'],['bat','🦇']],[['fox','🦊'],['box','📦']],[['ring','💍'],['king','🤴']],[['boat','⛵'],['goat','🐐'],['coat','🧥']],
  [['rain','🌧️'],['train','🚆'],['chain','⛓️']],[['night','🌃'],['light','💡'],['kite','🪁']],[['star','⭐'],['car','🚗'],['jar','🫙']],[['moon','🌙'],['spoon','🥄']],
- [['tree','🌳'],['bee','🐝'],['key','🔑']],[['sock','🧦'],['rock','🪨'],['clock','⏰']],[['bug','🐛'],['mug','☕']],[['hen','🐔'],['pen','🖊️'],['ten','🔟']],
+ [['tree','🌳'],['bee','🐝'],['key','🔑']],[['sock','🧦'],['rock','🪨'],['clock','⏰']],[['bug','🪲'],['mug','☕']],[['hen','🐔'],['pen','🖊️'],['ten','🔟']],
  [['fish','🐟'],['dish','🍽️']],[['cake','🎂'],['snake','🐍']],[['bone','🦴'],['cone','🍦'],['phone','📱']],[['rose','🌹'],['nose','👃']],[['duck','🦆'],['truck','🚚']],
  [['bed','🛏️'],['sled','🛷'],['bread','🍞']],[['frog','🐸'],['log','🪵'],['dog','🐶']],[['shell','🐚'],['bell','🔔']],[['bear','🐻'],['pear','🍐'],['chair','🪑']],
- [['mouse','🐭'],['house','🏠']],[['snail','🐌'],['whale','🐋'],['nail','💅']]];
+ [['mouse','🐭'],['house','🏠']],[['snail','🐌'],['whale','🐋'],['mail','📬']]];
 const SILLY = [['The cat is on the mat.',1],['A fish can swim.',1],['The sun is hot.',1],['Birds can fly in the sky.',1],['We eat cake at a party.',1],['A cow says moo.',1],
  ['You wear a hat on your head.',1],['Snow is cold and white.',1],['A duck can swim in the pond.',1],['We sleep in a bed at night.',1],['Bees make honey.',1],['A clock tells the time.',1],
  ['The pig can fly to the moon.',0],['A fish can ride a bike.',0],['The dog has six legs.',0],['We eat soup with a fork.',0],['The sun is blue and cold.',0],['A cow can drive a car.',0],
@@ -286,7 +298,7 @@ const BRANCH = {
 ]
 },
 "c4": {
-"ask": "\"He looks sad,\" said Clover. \"Shall we sing him a song, or tell him a joke?\"",
+"ask": "\"He still looks a bit sad,\" said Clover. \"Shall we sing him a song, or tell him a joke?\"",
 "opts": [
 [
 "sing a song",
@@ -405,7 +417,7 @@ const BRANCH = {
 ]
 },
 "c8": {
-"ask": "\"Before the riddles,\" said Hoot, \"shall we say hello to Grumble, or give him a snack?\"",
+"ask": "\"Before the next riddles,\" said Hoot, \"shall we say hello to Grumble, or give him a snack?\"",
 "opts": [
 [
 "say hello",
@@ -415,7 +427,7 @@ const BRANCH = {
 [
 "give him a snack",
 "🍪",
-"{U} gave Grumble a cookie. He ate it in one big bite. \"Yum,\" he said. \"But you still need to answer my riddles!\""
+"{U} gave Grumble a biscuit. He ate it in one big bite. \"Yum,\" he said. \"But you still need to answer my riddles!\""
 ]
 ],
 "w": [
@@ -484,7 +496,7 @@ const BRANCH = {
 [
 "cake",
 "jelly",
-"cookies"
+"biscuits"
 ]
 ]
 }
@@ -502,14 +514,14 @@ const CHAPTERS = [
   q:['Why did the unicorn pick a mushroom?',['to use as a lamp','to eat it','to give to a frog']],trials:['riddle','stones','fly','build'],treasure:'lamp'},
  {id:'c3',scene:1,title:'The Sunflower Fields',pages:[
   'Past the forest were the Sunflower Fields. The flowers were taller than {U}! A little bunny was sitting by a gate, crying.',
-  '"I am Clover," sniffed the bunny. "The wind blew my carrots all over the field. I can not find them."',
+  '"I am Clover," sniffed the bunny. "The wind blew my carrots all over the field. I cannot find them."',
   '{U} and Clover hunted high and low. They found every carrot and filled the basket to the top. Clover gave {U} a big hug.'],
   q:['Why was Clover crying?',['the wind blew her carrots away','she was cold','she lost her hat']],trials:['path','build','stones','riddle'],friend:'clover'},
  {id:'c4',scene:1,title:'The Grumpy Scarecrow',pages:[
   'In the middle of the field stood a grumpy scarecrow. "Nobody can pass," he said, "unless you answer my riddles!"',
   '{U} read each riddle carefully. Slowly, the scarecrow began to smile. "You are clever," he said.',
   'The scarecrow was not really grumpy. He was just lonely. Clover and {U} made him a flower crown, and now they visit him every day.'],
-  q:['Why was the scarecrow grumpy?',['he was lonely','he was hungry','he was sleepy']],trials:['riddle','spell','riddle','fly'],treasure:'crown'},
+  q:['Why did the scarecrow seem grumpy?',['he was lonely','he was hungry','he was sleepy']],trials:['riddle','spell','riddle','fly'],treasure:'crown'},
  {id:'c5',scene:2,title:'The Crystal River',pages:[
   'Next, they came to the Crystal River. The water was so clear that {U} could see the fish below. But there was no bridge!',
   'An otter popped up out of the water. "I am Splash," she said. "Hop on the stepping stones to get across!"',
@@ -527,7 +539,7 @@ const CHAPTERS = [
   q:['Why was it hard to see the way?',['thick clouds hid the path','it was night','the sun was too bright']],trials:['path','stones','path','riddle'],friend:'hoot'},
  {id:'c8',scene:3,title:'The Troll Bridge',pages:[
   'At the top of the mountain was a wobbly bridge. Under it lived a troll called Grumble.',
-  '"Answer my riddles or you can not cross!" said Grumble. Hoot whispered, "Take your time and read every word."',
+  '"Answer my riddles or you cannot cross!" said Grumble. Hoot whispered, "Take your time and read every word."',
   '{U} answered every riddle. Grumble laughed a big, booming laugh. "Nobody has ever beaten me! You may cross, and take this silver bell."'],
   q:['What did Grumble give as a prize?',['a silver bell','a gold coin','a hat']],trials:['riddle','spell','riddle','build'],treasure:'bell'},
  {id:'c9',scene:4,title:'The Moonlight Castle',pages:[
@@ -551,7 +563,7 @@ const ISPY_CLUES = [
  ['It is sweet and cold. It melts in the sun.','🍦'],['It shines in the sky at night.','🌙'],['It has petals and smells nice.','🌸'],
  ['It tells you the time.','⏰'],['It can swim and fly. It says quack.','🦆'],['You wrap it around your neck when it is cold.','🧣'],
  ['It is a big cat with stripes.','🐯'],['It keeps you dry when it rains.','☂️']];
-const FOODS = [['apple','🍎'],['banana','🍌'],['carrot','🥕'],['cake','🍰'],['grapes','🍇'],['corn','🌽'],['bread','🍞'],['cheese','🧀'],['pear','🍐'],['milk','🥛'],['egg','🥚'],['lemon','🍋'],['cherry','🍒'],['pie','🥧'],['honey','🍯'],['strawberry','🍓'],['cookie','🍪'],['pizza','🍕']];
+const FOODS = [['apple','🍎'],['banana','🍌'],['carrot','🥕'],['cake','🍰'],['grapes','🍇'],['corn','🌽'],['bread','🍞'],['cheese','🧀'],['pear','🍐'],['milk','🥛'],['egg','🥚'],['lemon','🍋'],['cherry','🍒'],['pie','🥧'],['honey','🍯'],['strawberry','🍓'],['biscuit','🍪'],['pizza','🍕']];
 const FEED_CLUES = [['Something long and yellow that monkeys love.','banana'],['Something orange that grows under the ground.','carrot'],['Something sweet and sticky that bees make.','honey'],['Something white to drink that comes from a cow.','milk'],['Something with candles for a birthday.','cake'],['A small red fruit with a stone inside.','cherry'],['Something sour and yellow.','lemon'],['Little round fruit that grow in a bunch.','grapes'],['Something that a hen lays.','egg'],['Something yellow with holes that mice like.','cheese'],['A red fruit with seeds on the outside.','strawberry'],['Something you use to make toast.','bread'],['A round flat food with cheese and tomato on top.','pizza']];
 const P = {
  stones:'Help your unicorn hop across the stones. Drag or tap each stone to hear its sound. Then find the picture.',
@@ -598,6 +610,7 @@ const P = {
  rhyme:'Which picture rhymes with',
  rhymeIntro:'Rhyming words sound the same at the end, like cat and hat.',
  missing:'Which letter is missing? Drag it into the gap, or tap it.',
+ missing2:'Which letters are missing? Drag them into the gap, or tap them.',
  silly:'Read the sentence. Is it sensible, or is it silly?',
  sensible:'Sensible!',
  sillyYes:'Silly!',
@@ -610,7 +623,7 @@ const P = {
  hopAcross:'Hop, hop, hop!',
  locked:'That place is still locked. Finish the chapters before it first.'
 };
-const FUNNY = [['🐻','Oops! A sleeping bear! Shh, let us tiptoe back.'],['🦨','Pee-yew! A smelly skunk! Back we go.'],['🌧️','Oh no, a big rain cloud! Let us go back.'],['🐊','Yikes, a snappy crocodile! Run back!'],['🕳️','Whoops! A muddy hole! Back we go.'],['🐝','Bzzz! An angry bee hive! Let us go back.']];
+const FUNNY = [['🐻','Oops! A sleeping bear! Shh, let us tiptoe back.'],['🧦','Pee-yew! Smelly old socks! Back we go.'],['🌧️','Oh no, a big rain cloud! Let us go back.'],['🐊','Yikes, a snappy crocodile! Run back!'],['🕳️','Whoops! A muddy hole! Back we go.'],['🐝','Bzzz! An angry bee hive! Let us go back.']];
 const HELPER = ['Blue the bird','🐦'];
 const PRAISE = ['Great reading!','Wonderful!','You got it!','Super star!','Magical!','Brilliant!','Well done!','Yes! That is right!'];
 
@@ -625,9 +638,9 @@ const SCOUT = {
   1:['We can camp by the log.','The Scouts ran up the hill.','Pip has a red hat.','The tent is big and green.','I can jump on the log.','We got wet in the pond.','A frog sat in the mud.'],
   2:['The Scouts sat around the warm fire.','We saw a kangaroo near the creek.','Splash can swim across the deep river.','Pack your torch before it gets dark.','The brown owl is awake at night.','We helped each other cross the bridge.','Clover tied a rope to the tree.'],
   3:['The brave Scouts climbed slowly over the slippery rocks.','We cooked damper on a stick at the campfire.','Always tell a grown-up before you leave the camp.','Hoot heard a possum climbing on the tent roof.','After the rain stopped, we followed the muddy trail.','Remember to fill your bottle before a long walk.','The stars were so bright that nobody needed a torch.']},
- extra: ['under','because','very','their','then','quickly'],
+ extra: ['because','what','they'],
  // things to pack: [word, picture, a short phrase, a clue to work out]
- bag: [['hat','👒','a hat for the sun','something to keep the sun off your face'],['map','🗺️','a map of the camp','something that shows you the way'],['torch','🔦','a torch for the night','something to help you see in the dark'],['socks','🧦','two warm socks','something to keep your feet warm'],['bottle','🥤','a bottle of water','something to hold your drink'],['soap','🧼','some soap for your hands','something to wash your hands with'],['apple','🍎','a red apple to eat','a crunchy fruit for a snack'],['book','📕','a book for bed time','something to read before you sleep'],['coat','🧥','a coat for the rain','something to wear when it rains'],['rope','🪢','a rope to tie up','something you can tie in a knot'],['brush','🪥','a brush for your teeth','something to clean your teeth with'],['boots','🥾','big boots for the mud','something to wear on a muddy walk'],['compass','🧭','a compass for the walk','something that points to the north']],
+ bag: [['hat','👒','a hat for the sun','something to keep the sun off your face'],['map','🗺️','a map of the camp','something that shows you the way'],['torch','🔦','a torch for the night','something to help you see in the dark'],['socks','🧦','two warm socks','something to keep your feet warm'],['cup','🥤','a cup for your drink','something to hold your drink'],['soap','🧼','some soap for your hands','something to wash your hands with'],['apple','🍎','a red apple to eat','a crunchy fruit for a snack'],['book','📕','a book for bed time','something to read before you sleep'],['coat','🧥','a coat for the rain','something to wear when it rains'],['rope','🪢','a rope to tie up','something you can tie in a knot'],['brush','🪥','a brush for your teeth','something to clean your teeth with'],['boots','🥾','big boots for the mud','something to wear on a muddy walk'],['compass','🧭','a compass for the walk','something that points to the north']],
  notBag: ['📺','🪑','🎹','🛁','🧸','🚲','🎂','🪀'],
  // the signs where the trail splits. Both turns are right: she reads what each route is like and picks one
  forks: {
@@ -651,7 +664,7 @@ const SCOUT = {
  story: {
   1:[['The sun went down. Pip got a stick. He put it by the fire. Then a frog sat on it!','What sat on the stick?',['a frog','a fox','a bug']],['Clover had a big red tent. The wind was strong. The tent fell on her! Pip got her out.','What fell on Clover?',['the tent','the tree','the rain']],['Splash had a hot bun. She put it on a rock. A duck came and ran off with the bun!','Who took the bun?',['a duck','a dog','Pip']],['Ember had a drum. She hit it at camp. Tap, tap, bang! All the Scouts got up to dance.','What did the Scouts do?',['They got up to dance.','They went to bed.','They had a swim.']],['It was dark. Hoot lost his map. Pip had a torch. They found the map in a log.','Where was the map?',['in a log','in a tent','in the pond']]],
   2:[['Clover heard a noise outside her tent. Scratch, scratch! She turned on her torch. It was a little possum looking for crumbs.','What was making the noise?',['a possum','a branch','a big bear']],['The Scouts went for a bush walk. Pip stopped to look at a beetle. When he looked up, his friends were gone. He stayed still and called out. Soon Hoot flew down to him.','What did Pip do when he was lost?',['He stayed still and called out.','He ran into the bush.','He went to sleep.']],['Splash wanted to cross the creek. The rocks were wet, so she held on to a rope. Clover did not hold on. Splosh!','Why did Clover fall in?',['She did not hold the rope.','She wanted to swim.','The rope broke.']],['Ember cooked damper on a long stick. She held it too close to the fire and it went black. The next time she held it up high. It was golden and yummy.','How did Ember fix her damper?',['She held it up high.','She used more water.','She asked Pip to eat it.']],['It rained all morning at camp. The Scouts could not go on their walk. They made a cubby with blankets and told funny stories.','Why did they stay in?',['It was raining.','They were tired.','It was too hot.']]],
-  3:[['Hoot led the Scouts along the trail at night. Nobody was allowed to use a torch. At first everyone felt nervous, but after a while their eyes got used to the dark. Then they noticed tiny glow worms shining under the bridge.','Why did they notice the glow worms?',['It was dark and nobody used a torch.','Hoot told them where to look.','The glow worms were very loud.']],['Pip packed his bag in a hurry. He remembered his pillow, his teddy and six biscuits. That night it was freezing, and Pip shivered. Clover gave him her spare blanket.','What did Pip most likely forget?',['something warm','something to eat','his teddy']],['Ember was sure she could put up the tent by herself. The poles kept slipping and the roof sagged. At last she asked Splash to hold one end. In five minutes the tent was standing.','What did Ember learn?',['Some jobs are easier with help.','Tents are only for otters.','She should never go camping.']],['The Scouts found a baby bird on the ground. Clover wanted to pick it up. Hoot told everyone to step back and wait quietly. Soon the mother bird landed with a worm.','Why did Hoot tell them to step back?',['so the mother bird would come back','because the bird was dangerous','because it was time for lunch']],['Splash read the rules by the river. "Swim between the flags, and always with a buddy." Pip was still eating, so Splash sat on the sand and waited.','Why did Splash wait?',['She needed a buddy to swim with.','The water was too cold.','She could not read the rules.']]]},
+  3:[['Hoot led the Scouts along the trail at night. Nobody was allowed to use a torch. At first everyone felt nervous, but after a while their eyes got used to the dark. Then they noticed tiny glow worms shining under the bridge.','Why did they notice the glow worms?',['It was dark and nobody used a torch.','Hoot told them where to look.','The glow worms were very loud.']],['Pip packed his bag in a hurry. He remembered his pillow, his teddy and six biscuits. That night it was freezing, and Pip shivered. Clover gave him her spare blanket.','What did Pip most likely forget?',['something warm','something to eat','his teddy']],['Ember was sure she could put up the tent by herself. The poles kept slipping and the roof sagged. At last she asked Splash to hold one end. In five minutes the tent was standing.','What did Ember learn?',['Some jobs are easier with help.','Tents are only for otters.','She should never go camping.']],['The Scouts found a baby bird on the ground. Clover wanted to pick it up. Hoot told everyone to step back and wait quietly. Soon the mother bird landed with a worm.','Why did Hoot tell them to step back?',['so the mother bird would come back','because the bird was dangerous','because it was time for lunch']],['Splash read the sign at the beach. "Swim between the flags, and always with a grown-up watching." The Scout leader was still putting up the sunshade, so Splash sat on the sand and waited.','Why did Splash wait?',['She needed a grown-up to watch her.','The water was too cold.','She could not read the sign.']]]},
  // ----- Night Hike -----
  // star map: the parts of a direction, joined up by the game; the numbers say how many stars to move
  dirs: ['up','down','left','right'], nums: ['one star','two stars','three stars'],
@@ -773,6 +786,6 @@ function speechList(){
  return items;
 }
 
-return {norm, wkey, tkey, SND, WORDS, TILE_POOL, SIGHT, RIDDLES, PATHS, BUILD, EXTRA_TILES, PLACE, NAMES, SCENES, FRIENDS, TREASURES, CHAPTERS, P, PRAISE, FUNNY, HELPER, ISPY_CLUES, FOODS, FEED_CLUES, BRANCH, LOOK, RHYMES, SILLY, SCOUT, CAMP, speechList};
+return {ORDERS, REWORDED, norm, wkey, tkey, SND, WORDS, TILE_POOL, SIGHT, RIDDLES, PATHS, BUILD, EXTRA_TILES, PLACE, NAMES, SCENES, FRIENDS, TREASURES, CHAPTERS, P, PRAISE, FUNNY, HELPER, ISPY_CLUES, FOODS, FEED_CLUES, BRANCH, LOOK, RHYMES, SILLY, SCOUT, CAMP, speechList};
 })();
 if (typeof module !== 'undefined') module.exports = D;

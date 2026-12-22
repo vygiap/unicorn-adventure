@@ -1,0 +1,20 @@
+// Keeps a copy of the game on the iPad so it opens without internet.
+// Pages and scripts: always the newest from the internet, the kept copy only when there is none.
+// Sounds, icons, fonts and three.min.js: the kept copy first. So a changed sound needs a NEW file name (see tools/README.md).
+const CACHE = 'unicorn-v1', SHELL = ['./', 'index.html', 'data.js', 'camp.js', 'characters.js', 'scouts.js', 'manifest.webmanifest', 'audio/manifest.json', 'icon-180.png'];
+const keepFirst = u => /\.(mp3|png)$|three\.min\.js$/.test(u.pathname) || /^fonts\./.test(u.hostname);
+self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL))); });
+self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('unicorn-') && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())));
+self.addEventListener('fetch', e => {
+  const r = e.request, u = new URL(r.url);
+  if (r.method !== 'GET' || (u.origin !== location.origin && !/^fonts\./.test(u.hostname))) return;
+  e.respondWith((async () => {
+    const c = await caches.open(CACHE), old = () => c.match(r, { ignoreSearch: true });
+    if (keepFirst(u)) { const hit = await old(); if (hit) return hit; }
+    try {
+      const res = await fetch(r);
+      if (res.status === 200 || res.type === 'opaque') e.waitUntil(c.put(r, res.clone()).catch(() => {}));
+      return res;
+    } catch (err) { const hit = await old(); if (hit) return hit; throw err; }
+  })());
+});

@@ -25,7 +25,7 @@ for n,it in enumerate(items):
         print('FAIL',it['key'],e,flush=True); continue
     sprites.setdefault(it['sprite'],[]).append((it['key'],a.astype(np.float32)))
     if n%100==0: print(n,len(items),flush=True)
-man=json.load(open('/mnt/project-files/reading-games/adventure/audio/manifest.json'))
+man=json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'../audio/manifest.json')))
 for name,lst in sorted(sprites.items()):
     si=len(man['sprites'])
     buf=[gap]; pos=len(gap)
