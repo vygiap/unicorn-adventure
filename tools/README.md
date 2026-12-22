@@ -11,3 +11,7 @@ npx esbuild three-entry.js --bundle --minify --format=iife --global-name=THREE -
 Offline copy: sw.js keeps sounds on the iPad for good, so never change an mp3 under its old name. Put new or changed lines
 in a new sprite (gen_audio_incremental.py, for example extra11) and let manifest.json point to it, or raise the number in CACHE in sw.js.
 When a question is reworded, add the old and new words to REWORDED in data.js, so missed ones still come back.
+
+The story has three reading levels. Level 2 is the text in CHAPTERS and BRANCH, spoken page by page (story-<name>, branch-<name>).
+Levels 1 and 3 are in TALES, spoken sentence by sentence: tale-<chapter> holds the sentences without the unicorn's name,
+tale1-<name> and tale3-<name> the ones with it. TALES also holds the questions for all three levels.
