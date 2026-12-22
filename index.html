@@ -110,6 +110,7 @@ button.w:active,button.w.hl{background:#ffe680}
 .sc-dots{display:flex;gap:10px}.sc-dots i{width:22px;height:22px;border-radius:50%;background:rgba(255,255,255,.75);border:3px solid #7a3fc4}.sc-dots i.on{background:#ffd84d}
 .sc-gems{font-size:24px;font-weight:700;background:rgba(255,255,255,.9);padding:6px 16px;border-radius:14px}
 
+.sc-music{position:relative;padding:6px 14px;font-size:22px;line-height:1.3}.sc-music.off span{opacity:.35}.sc-music.off::after{content:'';position:absolute;left:22%;right:22%;top:50%;height:4px;border-radius:2px;background:#d6336c;transform:rotate(-40deg)}
 .sc-right{display:flex;gap:10px;align-items:center}.sc-hearts{background:rgba(255,255,255,.9);padding:6px 12px;border-radius:14px;font-size:24px;line-height:1.5;display:flex;gap:4px}.sc-hearts i{font-style:normal}.sc-hearts .gone{filter:grayscale(1);opacity:.3}
 .sc-fade{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity .5s}.sc-fade.on{opacity:.85;transition:opacity 1.3s}
 .sc-home{max-width:720px!important}.sc-ask{font-weight:700;margin:12px 0 8px}.sc-courses,.sc-levels{display:grid;grid-template-columns:1fr 1fr;gap:12px}.sc-levels{grid-template-columns:repeat(3,1fr)}
@@ -376,7 +377,7 @@ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(A))}catch(e){}};
 save();
 
 // ---------- voice ----------
-const AU={ctx:null,man:null,buf:{},loading:{},src:[]};
+const AU={ctx:null,man:null,buf:{},loading:{},src:[],until:0};
 const Tx=s=>({k:D.tkey(s),x:s}),W=w=>({k:D.wkey(w),x:w}),SN=k=>({k:'s:'+k,x:(D.SND[k]||[0,k])[1]});
 const PG=(c,i)=>({k:'p:'+c.id+':'+i+':'+A.uni.name,x:c.pages[i].replace(/\{U\}/g,uname())});
 const uname=()=>A.uni.name||'Sparkle';
@@ -387,17 +388,31 @@ function loadSprite(i){if(AU.buf[i])return Promise.resolve(AU.buf[i]);if(!AU.loa
 function preload(){if(!AU.man||!actx())return;AU.man.sprites.forEach((n,i)=>{if(!/^(story|branch|more)-/.test(n)||n==='story-'+A.uni.name+'.mp3'||n==='branch-'+A.uni.name+'.mp3')loadSprite(i).catch(()=>{})})}
 // the big question banks load for their own activity and are dropped afterwards, to save iPad memory
 function lazyAudio(act){if(!AU.man||!actx())return;AU.man.sprites.forEach((n,i)=>{if(!n.startsWith('more-'))return;if(n.startsWith('more-'+act))loadSprite(i).catch(()=>{});else{delete AU.buf[i];delete AU.loading[i]}})}
-function stopAudio(){AU.src.forEach(s=>{try{s.stop()}catch(e){}});AU.src=[];try{speechSynthesis.cancel()}catch(e){}}
+function stopAudio(){AU.src.forEach(s=>{try{s.stop()}catch(e){}});AU.src=[];AU.until=0;try{speechSynthesis.cancel()}catch(e){}}
 let playId=0;
 async function play(list,each){const id=++playId;stopAudio();const c=actx();const parts=[];
 for(const it of list){const cl=AU.man&&AU.man.clips[it.k];if(cl&&c){try{parts.push({b:await loadSprite(cl[0]),st:cl[1],d:cl[2]})}catch(e){parts.push(null)}}else parts.push(null)}
 if(id!==playId)return;
-if(c&&parts.every(Boolean)){if(c.state!=='running')c.resume();let t=c.currentTime+.04;parts.forEach((p,i)=>{const s=c.createBufferSource();s.buffer=p.b;s.connect(c.destination);s.start(t,p.st,p.d);AU.src.push(s);if(each){const ms=(t-c.currentTime)*1000;later(()=>{if(id===playId)each(i)},ms)}t+=p.d+.15});if(each){const ms=(t-c.currentTime)*1000;later(()=>{if(id===playId)each(-1)},ms)}}
+if(c&&parts.every(Boolean)){if(c.state!=='running')c.resume();let t=c.currentTime+.04;parts.forEach((p,i)=>{const s=c.createBufferSource();s.buffer=p.b;s.connect(c.destination);s.start(t,p.st,p.d);AU.src.push(s);if(each){const ms=(t-c.currentTime)*1000;later(()=>{if(id===playId)each(i)},ms)}t+=p.d+.15});AU.until=t;if(each){const ms=(t-c.currentTime)*1000;later(()=>{if(id===playId)each(-1)},ms)}}
 else{try{const u=new SpeechSynthesisUtterance(list.map(x=>x.x).join('. '));const v=speechSynthesis.getVoices().find(x=>/en[-_](AU|GB)/i.test(x.lang));if(v)u.voice=v;u.rate=.85;speechSynthesis.speak(u)}catch(e){}}}
 addEventListener('pointerdown',unlock,{capture:true});
 
+// ---------- background music (Unicorn Scouts) ----------
+// Each tune holds its loop once plus 2 spare seconds, so looping from 1 s has no gap. tools/gen_music.py writes them.
+const MUSIC={camp:64,night:160/3},VOL={run:.3,read:.09,voice:.05};let MU=null;
+function musicLevel(){if(!MU||!MU.gain)return;const c=AU.ctx,talking=c.currentTime<AU.until||(window.speechSynthesis&&speechSynthesis.speaking);
+const v=!A.scout.music||document.hidden?0:talking?VOL.voice:SW&&SW.panel?VOL.read:VOL.run;if(v===MU.v)return;const fast=!v||v<MU.v;MU.v=v;MU.gain.gain.cancelScheduledValues(c.currentTime);MU.gain.gain.setTargetAtTime(v,c.currentTime,fast?.08:.5)}
+function musicStop(){const m=MU;MU=null;if(!m)return;clearInterval(m.timer);if(m.src){const t=AU.ctx.currentTime;m.gain.gain.cancelScheduledValues(t);m.gain.gain.setTargetAtTime(0,t,.25);m.src.stop(t+1.5)}}
+async function musicStart(course){musicStop();const c=actx();if(!c||!A.scout.music)return;const m=MU={v:0};
+try{const ab=await(await fetch('audio/music-'+course+'.mp3').then(r=>{if(!r.ok)throw 0;return r})).arrayBuffer();if(m!==MU)return;const b=await new Promise((res,rej)=>c.decodeAudioData(ab,res,rej));if(m!==MU)return;
+m.gain=c.createGain();m.gain.gain.value=0;m.gain.connect(c.destination);m.src=c.createBufferSource();m.src.buffer=b;m.src.loop=true;m.src.loopStart=1;m.src.loopEnd=1+MUSIC[course];m.src.connect(m.gain);m.src.start(0,1);m.timer=setInterval(musicLevel,120);musicLevel()}catch(e){if(m===MU)MU=null}}
+const musicBtn=()=>`<button class="btn sc-music${A.scout.music?'':' off'}" data-a="music" aria-label="Music" aria-pressed="${A.scout.music}"><span>🎵</span></button>`;
+function musicToggle(b){A.scout.music=!A.scout.music;save();b.classList.toggle('off',!A.scout.music);b.setAttribute('aria-pressed',A.scout.music);if(A.scout.music&&!MU)musicStart(A.scout.course);else musicLevel()}
+// go silent when the iPad is locked or another app is opened
+document.addEventListener('visibilitychange',()=>{const c=AU.ctx;if(!c)return;musicLevel();if(document.hidden)c.suspend();else c.resume()});
+
 // ---------- rendering ----------
-function render(html,h){if(SW){SW.dispose();SW=null}T.forEach(clearTimeout);T=[];DRAGS.forEach(f=>f());DRAGS=[];if(typeof armHint==='function')armHint(null);H=h||{};app.innerHTML=html;window.scrollTo(0,0)}
+function render(html,h){musicStop();if(SW){SW.dispose();SW=null}T.forEach(clearTimeout);T=[];DRAGS.forEach(f=>f());DRAGS=[];if(typeof armHint==='function')armHint(null);H=h||{};app.innerHTML=html;window.scrollTo(0,0)}
 const DEF={home:()=>home(),map:()=>{endTime();map()},w:b=>{play([W(b.textContent)]);b.classList.add('hl');setTimeout(()=>b.classList.remove('hl'),500)}};
 app.addEventListener('click',e=>{if(dragged)return;const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const f=H[b.dataset.a]||DEF[b.dataset.a];if(f)f(b,e)});
 function toast(m){const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),2400)}
@@ -840,7 +855,7 @@ draw()}
 
 // ---------- Unicorn Scouts: the 3D camp course (the world itself is in scouts.js) ----------
 const SCT=D.SCOUT,SAY=SCT.say;
-A.scout=Object.assign({gems:0,plays:0,course:'camp',level:2,seen:[],badges:[],bests:{}},A.scout);if(A.scout.best&&!A.scout.bests.camp)A.scout.bests.camp=A.scout.best;
+A.scout=Object.assign({gems:0,plays:0,course:'camp',level:2,seen:[],badges:[],bests:{},music:true},A.scout);if(A.scout.best&&!A.scout.bests.camp)A.scout.bests.camp=A.scout.best;
 const scripts={},needScript=src=>scripts[src]||(scripts[src]=new Promise((ok,no)=>{const e=document.createElement('script');e.src=src;e.onload=ok;e.onerror=()=>{delete scripts[src];no()};document.head.appendChild(e)}));
 const badge=(on,night)=>`<svg class="badge${on?'':' off'}" viewBox="0 0 120 120" role="img" aria-label="${night?'Night Hike':'Camp Site'} badge"><circle cx="60" cy="60" r="56" fill="${night?'#2f9e8f':'#7a3fc4'}"/><circle cx="60" cy="60" r="50" fill="none" stroke="#ffd84d" stroke-width="3" stroke-dasharray="7 5"/><circle cx="60" cy="60" r="43" fill="${night?'#27306b':'#bfe9ff'}"/>${night?'<path d="M19 74 A43 43 0 0 0 101 74 Q60 60 19 74Z" fill="#3f7f5c"/><path d="M78 26 A19 19 0 1 0 90 55 A15 15 0 0 1 78 26Z" fill="#fff0b0"/><g fill="#fff"><circle cx="36" cy="38" r="2.5"/><circle cx="50" cy="27" r="2"/><circle cx="30" cy="56" r="2"/></g><path d="M40 80 V60 M40 62 l-11 10 h22Z M40 50 l-9 12 h18Z" fill="#2c5a41" stroke="#2c5a41" stroke-width="3" stroke-linejoin="round"/><path d="M58 80 h14 M65 80 V68" stroke="#dff7ff" stroke-width="6" stroke-linecap="round"/><path d="M52 69 a13 11 0 0 1 26 0Z" fill="#ff8fe0"/>':'<path d="M19 72 A43 43 0 0 0 101 72 Q60 58 19 72Z" fill="#7cc864"/><path d="M34 82 L60 38 L86 82Z" fill="#ff8fc8" stroke="#6a4a9c" stroke-width="3" stroke-linejoin="round"/><path d="M50 82 L60 58 L70 82Z" fill="#5b3f86"/><circle cx="84" cy="40" r="7" fill="#ffd84d"/>'}</svg>`;
 const COURSES={camp:'Camp Site',night:'Night Hike'},LEVELS=[['Joey','Steady trail'],['Explorer','Faster, with more surprises'],['Super Scout','Very fast and tricky']];
@@ -854,7 +869,7 @@ render('<div class="scout"><div class="sc-view"></div><p class="sc-load">Setting
 try{await needScript('three.min.js');await needScript('scouts.js')}catch(e){scoutHome();return toast('The 3D camp could not load. Please check the internet and try again.')}
 const box=$('.scout');if(!box||!$('.sc-load'))return;
 sess={ci,c:D.CHAPTERS[ci],step:0,earned:0,mult:1,part:0,start:Date.now(),solo:true,steps:[],first:false,stops:0};
-box.innerHTML=`<div class="sc-view"></div><header class="sc-bar"><button class="btn" data-a="leave">Leave</button><div class="sc-dots">${[0,1,2,3].map(()=>'<i></i>').join('')}</div><div class="sc-right"><div class="sc-hearts" role="img" aria-label="Hearts"></div><div class="sc-gems">💎 <b>0</b></div></div></header><div class="sc-hint" hidden></div><div class="sc-fade"></div><div class="sc-panel"></div>`;
+box.innerHTML=`<div class="sc-view"></div><header class="sc-bar"><button class="btn" data-a="leave">Leave</button><div class="sc-dots">${[0,1,2,3].map(()=>'<i></i>').join('')}</div><div class="sc-right">${musicBtn()}<div class="sc-hearts" role="img" aria-label="Hearts"></div><div class="sc-gems">💎 <b>0</b></div></div></header><div class="sc-hint" hidden></div><div class="sc-fade"></div><div class="sc-panel"></div>`;
 const holder=$('.sc-view'),fr={};['pip','clover','splash','hoot','ember','blue'].forEach(id=>fr[id]=ART.friend(id));
 const h=SHOP.find(x=>x.id===A.uni.horn),HINT={steer:['👈 👉',SAY.steer],jump:['👆',SAY.jump],duck:['👇',SAY.duck],beam:['👈 👉',SAY.beam]};
 try{SW=createScoutWorld(holder,{mane:MANES[A.uni.mane]||MANES.pink,horn:!h?['#ffcf4d']:h.c==='rb'?RBC:[h.c],acc:A.uni.acc||[],course:S.course,run:S.level,friends:fr,seen:S.seen,on:{
@@ -865,12 +880,12 @@ faint:()=>{const f=$('.sc-fade');f.classList.add('on');play([Tx(SAY.faint)]);fee
 hint:(k,dir)=>{const el=$('.sc-hint');el.innerHTML=`<span>${k==='steer'||k==='beam'?(dir<0?'👈':'👉'):HINT[k][0]}</span>${esc(HINT[k][1])}`;el.hidden=false;play([Tx(HINT[k][1])])},
 hintDone:k=>{const el=$('.sc-hint');if(el)el.hidden=true;if(!S.seen.includes(k)){S.seen.push(k);save()}},
 station:i=>scoutStop(i)}})}catch(e){endTime();scoutHome();return toast('This device could not start the 3D camp.')}
-scoutHearts(3);scoutKeys();scoutTouch(holder);SW.start();if(/scouttest/.test(location.hash))window.scoutWorld=SW;
+musicStart(S.course);scoutHearts(3);scoutKeys();scoutTouch(holder);SW.start();if(/scouttest/.test(location.hash))window.scoutWorld=SW;
 const hi=S.course==='night'?SAY.nightStart:SAY.start;play([Tx(hi),Tx(SAY.hearts)]);scoutPanel(`<p class="say-t">${esc(hi)} ${esc(SAY.hearts)}</p><div class="sc-how"><span><b>👈 👉</b>Swipe to steer</span><span><b>👆</b>Tap to jump</span><span><b>👇</b>Swipe down to duck</span></div><div class="row"><button class="btn go big" data-a="run">Let's go!</button></div>`,{run:()=>{sfx('magic');scoutRun()}});
 }
 let tipT=0;const TIPS={tyre:'👀',roo:'🦘',nut:'🌰',roll:'👆',possum:'👀',owl:'👇',gap:'👆'};
 function scoutHearts(n,hit){const e=$('.sc-hearts');if(!e)return;e.innerHTML=[0,1,2].map(i=>`<i class="${i<n?'':'gone'}">❤️</i>`).join('');if(hit)anim(e,'shake')}
-function scoutPanel(html,h){const tip=$('.sc-hint');if(tip)tip.hidden=true;DRAGS.forEach(f=>f());DRAGS=[];armHint(null);const p=$('.sc-panel');p.innerHTML=html?`<div class="card">${html}</div>`:'';if(SW)SW.panel=!!html;H=Object.assign({leave:()=>{stopAudio();endTime();save();scoutHome()}},h)}
+function scoutPanel(html,h){const tip=$('.sc-hint');if(tip)tip.hidden=true;DRAGS.forEach(f=>f());DRAGS=[];armHint(null);const p=$('.sc-panel');p.innerHTML=html?`<div class="card">${html}</div>`:'';if(SW)SW.panel=!!html;H=Object.assign({music:musicToggle,leave:()=>{stopAudio();endTime();save();scoutHome()}},h)}
 function scoutRun(){scoutPanel('');SW.go()}
 // touch: a swipe steers or ducks as soon as it is long enough, anything shorter is a jump
 function scoutTouch(el){let x=0,y=0,on=false,used=false;el.addEventListener('pointerdown',e=>{x=e.clientX;y=e.clientY;on=true;used=false});
