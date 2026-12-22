@@ -3,3 +3,7 @@ github.com/thewh1teagle/kokoro-onnx releases (model-files-v1.0). Steps:
 1. node -e "const D=require('../data.js');fs=require('fs');fs.writeFileSync('/tmp/abuild/items.json',JSON.stringify(D.speechList()));fs.writeFileSync('/tmp/abuild/snd.json',JSON.stringify(D.SND))"
 2. python gen_audio.py  -> /tmp/abuild/out (sprites + manifest.json); copy into ../audio/
 Any new text in data.js needs a rebuild, or the game falls back to the iPad voice for it.
+
+Unicorn Scouts (3D): scouts.js draws the world with three.min.js, a small copy of three.js 0.188 (MIT licence, three.js authors).
+To rebuild it: npm i three esbuild, then
+npx esbuild three-entry.js --bundle --minify --format=iife --global-name=THREE --target=es2020 --outfile=../three.min.js

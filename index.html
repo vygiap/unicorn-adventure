@@ -100,6 +100,24 @@ button.w:active,button.w.hl{background:#ffe680}
 .floaty.popped{animation:popb .35s forwards}@keyframes popb{to{transform:scale(1.6);opacity:0}}
 .shake{animation:shake .45s!important}@keyframes shake{25%{margin-left:-10px}75%{margin-left:10px}}
 
+/* Unicorn Scouts */
+.scoutbtn{background:#2f9e6e;border-color:#1f7a53;color:#fff;font-size:22px;padding:12px 30px}
+.badge{width:120px;height:120px}.badge.off{filter:grayscale(1);opacity:.45}.prize .badge{width:90px;height:90px;flex:none}
+.scout{position:fixed;inset:0;background:#aee3fb;overflow:hidden;touch-action:none}
+.sc-view,.sc-view canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.sc-load{position:absolute;inset:40% 0 auto;text-align:center;font:600 28px Fredoka,sans-serif}
+.sc-bar{position:absolute;left:0;right:0;top:0;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;padding-top:max(12px,env(safe-area-inset-top));pointer-events:none}.sc-bar .btn{pointer-events:auto}
+.sc-dots{display:flex;gap:10px}.sc-dots i{width:22px;height:22px;border-radius:50%;background:rgba(255,255,255,.75);border:3px solid #7a3fc4}.sc-dots i.on{background:#ffd84d}
+.sc-gems{font-size:24px;font-weight:700;background:rgba(255,255,255,.9);padding:6px 16px;border-radius:14px}
+.sc-hint{position:absolute;left:50%;top:20%;transform:translateX(-50%);background:#fff;border:4px solid #b066ff;border-radius:28px;padding:12px 28px;font:600 clamp(24px,3.4vw,34px) Fredoka,sans-serif;text-align:center;pointer-events:none;width:max-content;max-width:90vw}.sc-hint[hidden]{display:none}.sc-hint span{display:block;font-size:64px;line-height:1.1;animation:bob 1s ease-in-out infinite}
+.sc-panel{position:absolute;left:0;right:0;bottom:0;padding:0 14px max(10px,env(safe-area-inset-bottom));pointer-events:none;display:flex;justify-content:center}
+.sc-panel .card{pointer-events:auto;width:100%;max-width:980px;margin:0;padding:12px 20px;max-height:62dvh;overflow:auto;touch-action:pan-y}
+.sc-panel .who{display:flex;justify-content:space-between;align-items:center;gap:10px;font-weight:700;color:var(--acc2);font-size:16px}.sc-panel .say-t{margin:2px 0 6px}.sc-panel .passage{font-size:clamp(21px,2.8vw,27px);line-height:1.45}.sc-panel .q{font-size:23px;justify-content:flex-start;margin:4px 0}
+.sc-panel .opt{min-height:58px;padding:10px 12px;font-size:22px}.sc-panel .opt.right{border-color:#4fae5b;box-shadow:0 5px 0 #4fae5b}.sc-panel .signs .opt{padding-right:12%}.sc-panel .row{margin:6px 0}.sc-panel .slotrow{min-height:62px;margin:4px auto;max-width:none}.sc-panel .tiles{margin:8px 0}
+.sc-how{display:flex;flex-wrap:wrap;justify-content:center;gap:12px 34px;font-weight:700;font-size:20px}.sc-how span{display:grid;justify-items:center}.sc-how b{font-size:44px;line-height:1.2}
+.sc-bag{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:14px;align-items:center}.sc-list{list-style:none;margin:0;padding:0;display:grid;gap:6px}.sc-list li{display:flex;gap:10px;align-items:flex-start}.sc-list li::before{content:"";flex:none;width:26px;height:26px;margin-top:5px;border:3px solid var(--acc);border-radius:8px}.sc-list li.got::before{background:#4fae5b;border-color:#4fae5b}.sc-list li.got{opacity:.55}
+.sc-things{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.sc-things .pic{height:84px;font-size:46px;border-radius:20px}.sc-things .pic:disabled{opacity:.2}
+
 /* illustration */
 .illus{position:relative;border-radius:30px;overflow:hidden;height:min(40vh,340px);margin-bottom:14px}
 .illus>svg.bg{position:absolute;inset:0;width:100%;height:100%}
@@ -118,10 +136,10 @@ button.w:active,button.w.hl{background:#ffe680}
 .home .hero{position:relative;flex:1;min-height:52vh}
 .home .hero svg.bg{position:absolute;inset:0;width:100%;height:100%}
 .home .hero .actors .uni{height:74%}.home .hero .fr.drawn{height:58%}
-.home .panel{background:#fff;border-radius:30px 30px 0 0;padding:22px 20px 70px;text-align:center;box-shadow:0 -10px 30px rgba(90,50,140,.18)}
+.home .panel{background:#fff;border-radius:30px 30px 0 0;padding:22px 20px 26px;text-align:center;box-shadow:0 -10px 30px rgba(90,50,140,.18)}
 .home h1{margin:0 0 6px;font-size:clamp(36px,6vw,54px);color:var(--acc2)}
 .home .next{font-size:19px;margin:0 0 6px}
-.grown{position:fixed;left:50%;bottom:max(12px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:3;background:#fff;border:2px solid #3b2160;border-radius:999px;padding:6px 18px;font-size:15px;font-weight:700}
+.grown{position:absolute;right:max(16px,env(safe-area-inset-right));top:max(16px,env(safe-area-inset-top));z-index:3;background:#fff;border:2px solid #3b2160;border-radius:999px;padding:6px 18px;font-size:15px;font-weight:700}
 .loadnote{font-size:14px;opacity:.75;margin-top:8px}
 
 /* map */
@@ -334,7 +352,7 @@ const today=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(
 const words=t=>t.split(' ').map(x=>`<button class="w" data-a="w">${esc(x)}</button>`).join(' ');
 const tier=L=>L<=2?1:L===3?2:3;
 let DRAGS=[];let T=[];const later=(f,ms)=>{T.push(setTimeout(f,ms))};
-let H={},sess=null;
+let H={},sess=null,SW=null;
 
 // ---------- state ----------
 const KEY='unicorn-adventure-v2';
@@ -371,7 +389,7 @@ else{try{const u=new SpeechSynthesisUtterance(list.map(x=>x.x).join('. '));const
 addEventListener('pointerdown',unlock,{capture:true});
 
 // ---------- rendering ----------
-function render(html,h){T.forEach(clearTimeout);T=[];DRAGS.forEach(f=>f());DRAGS=[];if(typeof armHint==='function')armHint(null);H=h||{};app.innerHTML=html;window.scrollTo(0,0)}
+function render(html,h){if(SW){SW.dispose();SW=null}T.forEach(clearTimeout);T=[];DRAGS.forEach(f=>f());DRAGS=[];if(typeof armHint==='function')armHint(null);H=h||{};app.innerHTML=html;window.scrollTo(0,0)}
 const DEF={home:()=>home(),map:()=>{endTime();map()},w:b=>{play([W(b.textContent)]);b.classList.add('hl');setTimeout(()=>b.classList.remove('hl'),500)}};
 app.addEventListener('click',e=>{if(dragged)return;const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const f=H[b.dataset.a]||DEF[b.dataset.a];if(f)f(b,e)});
 function toast(m){const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),2400)}
@@ -389,6 +407,7 @@ function sfx(type){const c=actx();if(!c)return;if(c.state!=='running')c.resume()
 const note=(f,st,d,typ,g,f2)=>{const o=c.createOscillator(),v=c.createGain();o.type=typ||'sine';o.frequency.setValueAtTime(f,t+st);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+st+d);v.gain.setValueAtTime(0.0001,t+st);v.gain.exponentialRampToValueAtTime(g||.12,t+st+.012);v.gain.exponentialRampToValueAtTime(.0001,t+st+d);o.connect(v);v.connect(c.destination);o.start(t+st);o.stop(t+st+d+.05)};
 if(type==='ok')[784,988,1175,1568].forEach((f,i)=>note(f,i*.07,.4,'triangle',.11));
 else if(type==='no'){note(330,0,.22,'sine',.12,260);note(262,.14,.3,'sine',.1,200)}
+else if(type==='gem'){note(1320,0,.12,'triangle',.06);note(1980,.05,.16,'triangle',.05)}
 else if(type==='pop')note(500,0,.12,'sine',.18,1400);
 else if(type==='tap')note(880,0,.07,'sine',.05);
 else if(type==='magic')[523,659,784,1047,1319,1568,2093].forEach((f,i)=>note(f,i*.06,.5,'triangle',.07));
@@ -775,8 +794,7 @@ go:b=>startChapter(+b.dataset.ci)})}
 function home(){sess=null;const ni=nextIdx();const c=ni===null?null:D.CHAPTERS[ni];const sc=c?D.SCENES[c.scene].id:'castle';
 render(`<div class="home"><div class="hero">${sceneSVG(sc)}<div class="actors">${uniSVG(A.uni)}${A.friends.slice(-2).map(f=>actor(D.FRIENDS[f][1])).join('')}</div></div>
 <div class="panel"><h1>Anna's Unicorn Adventure</h1><p class="next">${c?`Next: Chapter ${ni+1}, ${esc(c.title)}`:'You finished the adventure! Play any chapter again.'}</p>
-<div class="row"><button class="btn go big" data-a="cont">${A.done.length?'Continue':'Start the adventure'}</button><button class="btn" data-a="map">Map</button><button class="btn" data-a="book">📖 My book</button><button class="btn" data-a="games">Fun games</button><button class="btn" data-a="king">My unicorn</button>${(document.fullscreenEnabled||document.webkitFullscreenEnabled)?`<button class="btn" data-a="full">Full screen</button>`:""}</div></div>
-<button class="grown" data-a="gate">For grown-ups</button></div>`,{cont:()=>begin(),king:()=>kingdom(),gate:()=>gate(),full:()=>goFull(),games:()=>{goFull();unlock();preload();gamesMenu()},book:()=>{unlock();preload();myBook()}})}
+<div class="row"><button class="btn go big" data-a="cont">${A.done.length?'Continue':'Start the adventure'}</button><button class="btn" data-a="map">Map</button><button class="btn" data-a="book">📖 My book</button><button class="btn" data-a="games">Fun games</button><button class="btn" data-a="king">My unicorn</button>${(document.fullscreenEnabled||document.webkitFullscreenEnabled)?`<button class="btn" data-a="full">Full screen</button>`:""}</div><div class="row"><button class="btn scoutbtn" data-a="scouts">🏕️ Unicorn Scouts</button></div></div><button class="grown" data-a="gate">Parents</button></div>`,{scouts:()=>{goFull();unlock();preload();scoutHome()},cont:()=>begin(),king:()=>kingdom(),gate:()=>gate(),full:()=>goFull(),games:()=>{goFull();unlock();preload();gamesMenu()},book:()=>{unlock();preload();myBook()}})}
 function goFull(){try{const d=document,e=d.documentElement;if(d.fullscreenElement||d.webkitFullscreenElement)return;const f=e.requestFullscreen||e.webkitRequestFullscreen;if(f){const r=f.call(e);if(r&&r.catch)r.catch(()=>{})}}catch(x){}}
 function begin(){goFull();unlock();preload();if(!A.uni.name)return nameUni(begin);if(!A.placed)return placement(begin);const ni=nextIdx();if(ni===null)return map();startChapter(ni)}
 function nameUni(cb){let sel=null;const draw=()=>render(`<div class="world done-screen"><div class="card big-card">${uniSVG(A.uni)}<h1>What is your unicorn called?</h1><p>Tap a name to hear it.</p>
@@ -811,6 +829,86 @@ if(it.k==='treat'){if(A.coins<it.p){play([Tx(D.P.needStars)]);return toast(`You 
 if(!own){if(A.coins<it.p){play([Tx(D.P.needStars)]);return toast(`You need ${it.p-A.coins} more stars.`)}A.coins-=it.p;U.owned.push(it.id);play([Tx(D.P.tada)])}
 if(it.k==='acc')U.acc=U.acc.includes(it.id)?U.acc.filter(a=>a!==it.id):[...U.acc,it.id];else U[it.k]=it.id;save();draw()}});
 draw()}
+
+// ---------- Unicorn Scouts: the 3D camp course (the world itself is in scouts.js) ----------
+const SCT=D.SCOUT,SAY=SCT.say;
+A.scout=Object.assign({gems:0,best:0,plays:0,run:1,seen:[],badges:[]},A.scout);
+const scripts={},needScript=src=>scripts[src]||(scripts[src]=new Promise((ok,no)=>{const e=document.createElement('script');e.src=src;e.onload=ok;e.onerror=()=>{delete scripts[src];no()};document.head.appendChild(e)}));
+const badge=on=>`<svg class="badge${on?'':' off'}" viewBox="0 0 120 120" role="img" aria-label="Camp Site badge"><circle cx="60" cy="60" r="56" fill="#7a3fc4"/><circle cx="60" cy="60" r="50" fill="none" stroke="#ffd84d" stroke-width="3" stroke-dasharray="7 5"/><circle cx="60" cy="60" r="43" fill="#bfe9ff"/><path d="M19 72 A43 43 0 0 0 101 72 Q60 58 19 72Z" fill="#7cc864"/><path d="M34 82 L60 38 L86 82Z" fill="#ff8fc8" stroke="#6a4a9c" stroke-width="3" stroke-linejoin="round"/><path d="M50 82 L60 58 L70 82Z" fill="#5b3f86"/><circle cx="84" cy="40" r="7" fill="#ffd84d"/></svg>`;
+function scoutHome(){sess=null;lazyAudio('scout');const S=A.scout,b=S.badges.includes('camp');
+render(`<div class="world done-screen sc-forest"><div class="card big-card">${badge(b)}<h1>Unicorn Scouts</h1><p>${esc(SAY.start)}</p>
+<div class="earned">💎 ${S.gems} gems${S.best?` <span class="small">Best run: ${S.best}</span>`:''}</div>
+<div class="row"><button class="btn go big" data-a="play">${b?'Play Camp Site again':'Start Camp Site'}</button><button class="btn" data-a="home">Home</button></div></div></div>`,{play:()=>scoutPlay()});play([Tx(SAY.start)])}
+async function scoutPlay(){const ni=nextIdx(),ci=ni===null?D.CHAPTERS.length-1:ni,S=A.scout;
+render('<div class="scout"><div class="sc-view"></div><p class="sc-load">Setting up camp...</p></div>');
+try{await needScript('three.min.js');await needScript('scouts.js')}catch(e){scoutHome();return toast('The 3D camp could not load. Please check the internet and try again.')}
+const box=$('.scout');if(!box||!$('.sc-load'))return;
+sess={ci,c:D.CHAPTERS[ci],step:0,earned:0,mult:1,part:0,start:Date.now(),solo:true,steps:[],first:false,stops:0};
+box.innerHTML=`<div class="sc-view"></div><header class="sc-bar"><button class="btn" data-a="leave">Leave</button><div class="sc-dots">${[0,1,2,3].map(()=>'<i></i>').join('')}</div><div class="sc-gems">💎 <b>0</b></div></header><div class="sc-hint" hidden></div><div class="sc-panel"></div>`;
+const holder=$('.sc-view'),fr={};['pip','clover','splash','hoot','ember','blue'].forEach(id=>fr[id]=ART.friend(id));
+const h=SHOP.find(x=>x.id===A.uni.horn),HINT={steer:['👈 👉',SAY.steer],jump:['👆',SAY.jump],duck:['👇',SAY.duck],beam:['👈 👉',SAY.beam]};
+try{SW=createScoutWorld(holder,{mane:MANES[A.uni.mane]||MANES.pink,horn:!h?['#ffcf4d']:h.c==='rb'?RBC:[h.c],acc:A.uni.acc||[],run:S.run,friends:fr,seen:S.seen,on:{
+gem:n=>{sfx('gem');const g=$('.sc-gems b');if(g)g.textContent=n},
+bump:()=>sfx('no'),hop:k=>{if(k!=='steer')sfx('pop')},
+hint:(k,dir)=>{const el=$('.sc-hint');el.innerHTML=`<span>${k==='steer'||k==='beam'?(dir<0?'👈':'👉'):HINT[k][0]}</span>${esc(HINT[k][1])}`;el.hidden=false;play([Tx(HINT[k][1])])},
+hintDone:k=>{const el=$('.sc-hint');if(el)el.hidden=true;if(!S.seen.includes(k)){S.seen.push(k);save()}},
+station:i=>scoutStop(i)}})}catch(e){endTime();scoutHome();return toast('This device could not start the 3D camp.')}
+scoutKeys();scoutTouch(holder);SW.start();if(/scouttest/.test(location.hash))window.scoutWorld=SW;
+scoutPanel(`<p class="say-t">${esc(SAY.start)}</p><div class="sc-how"><span><b>👈 👉</b>Swipe to steer</span><span><b>👆</b>Tap to jump</span><span><b>👇</b>Swipe down to duck</span></div><div class="row"><button class="btn go big" data-a="run">Let's go!</button></div>`,{run:()=>{sfx('magic');scoutRun()}});
+}
+function scoutPanel(html,h){DRAGS.forEach(f=>f());DRAGS=[];armHint(null);const p=$('.sc-panel');p.innerHTML=html?`<div class="card">${html}</div>`:'';if(SW)SW.panel=!!html;H=Object.assign({leave:()=>{stopAudio();endTime();save();scoutHome()}},h)}
+function scoutRun(){scoutPanel('');SW.go()}
+// touch: a swipe steers or ducks as soon as it is long enough, anything shorter is a jump
+function scoutTouch(el){let x=0,y=0,on=false,used=false;el.addEventListener('pointerdown',e=>{x=e.clientX;y=e.clientY;on=true;used=false});
+el.addEventListener('pointermove',e=>{if(!on||!SW)return;const dx=e.clientX-x,dy=e.clientY-y;if(Math.max(Math.abs(dx),Math.abs(dy))<34)return;SW.input(Math.abs(dx)>Math.abs(dy)?(dx<0?'left':'right'):dy>0?'duck':'jump');used=true;x=e.clientX;y=e.clientY;if(Math.abs(dy)>=Math.abs(dx))on=false});
+const up=e=>{if(on&&!used&&e.type==='pointerup'&&SW)SW.input('jump');on=false};el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up)}
+let keysOn=false;function scoutKeys(){if(keysOn)return;keysOn=true;addEventListener('keydown',e=>{const k={ArrowLeft:'left',ArrowRight:'right',ArrowUp:'jump',' ':'jump',ArrowDown:'duck'}[e.key];if(!k||!SW||SW.S.mode!=='run')return;e.preventDefault();if(!e.repeat)SW.input(k)})}
+function scoutDone(ok,act,say,msg){const st=sess;if(act)record(act,ok);earn(ok?2:1);st.stops++;const i=document.querySelectorAll('.sc-dots i')[st.stops-1];if(i)i.classList.add('on');sfx('ok');SW.think(false);SW.joy();play([Tx(say)]);armHint(null);
+feedback(true,msg,()=>{if(st.stops<4)scoutRun();else scoutEnd()},st.stops<4?2300:4200)}
+function scoutStop(i){[scoutSign,scoutBridge,scoutBag,scoutStory][i]()}
+const scoutSay=(who,txt,btn)=>`<div class="who"><span>${esc(who)} says:</span>${btn||''}</div><p class="say-t">${esc(txt)}</p>`;
+function scoutPick(o){const opts=shuffle(o.opts);let tries=0,helped=false,done=false;if(o.shown)o.shown(opts);
+scoutPanel(`${scoutSay(o.who,o.say,hearBtn())}${o.top}<div class="opts ${o.cls||''}">${opts.map(x=>`<button class="opt" data-a="opt" data-v="${esc(x)}">${esc(x)}</button>`).join('')}</div>`,{
+hear:()=>{helped=true;play(o.hear)},
+opt:b=>{if(done||b.disabled)return;if(b.dataset.v===o.opts[0]){done=true;b.classList.add('right');sparkle(b);o.right();scoutDone(!tries&&!helped,o.act,o.doneSay,pick(D.PRAISE))}
+else{tries++;b.disabled=true;sfx('no');SW.think(true);if(tries>=2){const g=[...document.querySelectorAll('.sc-panel .opt')].find(x=>x.dataset.v===o.opts[0]);if(g)g.classList.add('glow')}play([Tx(tries>=2?o.opts[0]:D.P.tryAgain)])}}},'[data-a=hear]',18000);armHint('[data-a=hear]',18000);play([Tx(o.say)])}
+function scoutSign(){const t=tier(lvl('path')),it=nextFrom('ssign'+t,SCT.signs[t]);
+scoutPick({who:'Pip the fox',say:SAY.sign,top:`<div class="passage">${words(it[0])}</div>`,opts:it[1],cls:'signs',act:'path',hear:[Tx(it[0])],doneSay:SAY.gate,shown:o=>SW.sign(o),right:()=>SW.openGate()})}
+function scoutStory(){const t=tier(lvl('riddle')),it=nextFrom('sstory'+t,SCT.story[t]);
+scoutPick({who:'Hoot the owl',say:SAY.story,top:`<div class="passage">${words(it[0])}</div><p class="q sc-q">${words(it[1])}</p>`,opts:it[2],act:'question',hear:[Tx(it[0]),Tx(it[1])],doneSay:SAY.fire,right:()=>SW.lightFire()})}
+function scoutBridge(){const t=tier(lvl('build')),sent=nextFrom('sbridge'+t,SCT.bridge[t]),ws=sent.split(' ');let tiles=shuffle([...ws,...(t>=3?[pick(SCT.extra.filter(x=>!ws.includes(x)))]:[])]);if(tiles.join(' ')===sent)tiles.reverse();
+let ch=[],tries=0,helped=false,busy=false;const n=ws.length;
+const draw=()=>{scoutPanel(`${scoutSay('Splash the otter',SAY.bridge,hearBtn())}
+<div class="slotrow line">${ch.length?ch.map(k=>`<span class="tile wtile">${esc(tiles[k])}</span>`).join(''):`<span class="hint">${t>=3?'One word does not belong. Leave it out!':'Tap the words to lay the planks'}</span>`}</div>
+<div class="tiles">${tiles.map((w,k)=>`<button class="tile wtile" data-a="tile" data-k="${k}" ${ch.includes(k)||ch.length>=n?'disabled':''}>${esc(w)}</button>`).join('')}</div>
+<div class="row"><button class="btn" data-a="clear" ${ch.length?'':'disabled'}>Start again</button><button class="btn go big" data-a="check" ${ch.length===n?'':'disabled'}>Done</button></div>`,{
+hear:()=>{helped=true;play([Tx(sent)])},
+tile:b=>{if(busy)return;const k=+b.dataset.k;sfx('tap');play([W(tiles[k])]);SW.plank(tiles[k],ch.length,n);ch.push(k);draw()},
+clear:()=>{if(busy)return;SW.dropPlanks();ch=[];draw()},
+check:()=>{if(busy)return;busy=true;if(ch.map(k=>tiles[k]).join(' ')===sent)return scoutDone(!tries&&!helped,'build',SAY.crossed,pick(D.PRAISE));
+tries++;SW.dropPlanks();sfx('no');SW.think(true);armHint(null);
+if(tries<2){play([Tx(SAY.splash)]);later(()=>{busy=false;ch=[];draw()},1700)}
+else{play([Tx(sent)]);later(()=>{ws.forEach((w,i)=>later(()=>SW.plank(w,i,n),i*180));$('.sc-panel .slotrow').innerHTML=ws.map(w=>`<span class="tile wtile">${esc(w)}</span>`).join('')},900);later(()=>scoutDone(false,'build',SAY.crossed,'We fixed it!'),1500+n*420)}}});
+armHint(()=>ch.length>=n?'[data-a=check]':'.sc-panel .tiles .tile:not([disabled])',12000)};
+draw();play([Tx(SAY.bridge)])}
+function scoutBag(){const t=tier(lvl('riddle')),n=t===1?3:4,CLASH=[['map','compass'],['socks','boots'],['coat','boots']];
+const want=[];for(let i=0;i<n;i++){let g=0,b;do b=nextFrom('sbag',SCT.bag);while(want.includes(b)&&g++<9);if(!want.includes(b))want.push(b)}
+const bad=w=>CLASH.some(c=>c.includes(w)&&want.some(x=>x[0]!==w&&c.includes(x[0])));
+const others=shuffle([...shuffle(SCT.bag.filter(b=>!want.includes(b)&&!bad(b[0])).map(b=>b[1])).slice(0,t===1?2:3),...shuffle(SCT.notBag)]).slice(0,8-want.length);
+const things=shuffle([...want.map(b=>b[1]),...others]);let found=0,tries=0,helped=false,done=false;const line=b=>t===1?b[0]:t===2?b[2]:b[3];
+scoutPanel(`${scoutSay('Clover the bunny',SAY.bag,hearBtn())}<div class="sc-bag"><ul class="sc-list">${want.map((b,i)=>`<li data-i="${i}"><span class="passage">${words(line(b))}</span></li>`).join('')}</ul>
+<div class="sc-things">${things.map(e=>`<button class="pic" data-a="thing" data-e="${e}">${e}</button>`).join('')}</div></div>`,{
+hear:()=>{helped=true;play(want.map(b=>Tx(line(b))))},
+thing:b=>{if(done||b.disabled)return;const i=want.findIndex(x=>x[1]===b.dataset.e);
+if(i>=0){found++;b.disabled=true;$(`.sc-list li[data-i="${i}"]`).classList.add('got');sfx('ok');sparkle(b);SW.packItem(b.dataset.e);SW.think(false);
+if(found===want.length){done=true;later(()=>scoutDone(!tries&&!helped,'riddle',SAY.packed,pick(D.PRAISE)),700)}else play([W(want[i][0])])}
+else{tries++;sfx('no');anim(b,'shake');SW.think(true);play([Tx(SAY.notBag)])}}});armHint('[data-a=hear]',18000);play([Tx(SAY.bag)])}
+function scoutEnd(){endTime();const S=A.scout,g=SW.S.gems,total=SW.total,bumps=SW.S.bumps,first=!S.badges.includes('camp');earn(3);const stars=sess.earned;sess=null;
+S.gems+=g;S.best=Math.max(S.best,g);S.plays++;if(first)S.badges.push('camp');if(bumps<=2)S.run=Math.min(3,S.run+1);else if(bumps>=8)S.run=Math.max(1,S.run-1);save();sfx('fanfare');
+render(`<div class="world done-screen sc-forest"><div class="card big-card">${uniSVG(A.uni,'jump')}<h1>Camp Site complete!</h1>${first?`<div class="prize">${badge(true)}<span>${esc(SAY.badge)}</span></div>`:''}
+<div class="earned">💎 ${g} of ${total} gems <span class="star"></span>${stars} stars</div><p class="small">${esc(SAY.more)}${bumps<=2&&S.run>1?' The trail will be faster too.':''}</p>
+<div class="row"><button class="btn go big" data-a="again">Play again</button><button class="btn" data-a="home">Home</button></div></div></div>`,{again:()=>scoutPlay()});
+play(first?[Tx(SAY.badge)]:[Tx(SAY.more)])}
 
 // ---------- grown-ups ----------
 function gate(){const a=3+Math.floor(Math.random()*7),b=4+Math.floor(Math.random()*6);let tm=null;
