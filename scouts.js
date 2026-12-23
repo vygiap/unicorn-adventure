@@ -450,20 +450,21 @@ function again() {
 // where a crossing animal or the tyre will be at moment t
 const sway = (o, t) => o.kind === 'tyre' ? Math.sin(o.ph + t * [0, 1.7, 2, 2.3, 2.5][run]) * 2.5 : (() => { const w = 4.7, v = (o.kind === 'possum' ? [0, 3.6, 4.6, 5.4, 6] : o.kind === 'emu' ? [0, 4, 5.2, 6.2, 6.8] : o.kind === 'frog' ? [0, 2.6, 3.4, 4, 4.4] : [0, 2.8, 3.6, 4.2, 4.6])[run], q = (o.ph * 3 + t * v) % (4 * w); return q < 2 * w ? q - w : 3 * w - q; })();
 const TOLD = ['croc', 'raft', 'pad', 'padj', 'owl', 'roll', 'gap', 'bat', 'bird', 'stream', 'hole', 'chasm', 'stones', 'rocks', 'wombat', 'crystal'];
-function moveObs(dt) {
+// still: she is waiting or reading, so nothing comes closer, falls or gives a tip until she runs again
+function moveObs(dt, still) {
   S.mt += dt; const t = S.mt;
   for (const o of obs) { const gone = o.d - S.d; if (gone < -14 || gone > 60 || o.kick) continue; const h = -heading(o.d);
-    if (o.kind === 'roll' && !o.done && gone < 30) { o.d -= [0, 2.6, 3.4, 4.2, 4.6][run] * dt; place(o.d, 0, .55, o.m.position); o.m.rotation.set(0, -heading(o.d), 0); o.spin = (o.spin || 0) + dt * 6; o.m.rotateX(o.spin); }
+    if (o.kind === 'roll' && !still && !o.done && gone < 30) { o.d -= [0, 2.6, 3.4, 4.2, 4.6][run] * dt; place(o.d, 0, .55, o.m.position); o.m.rotation.set(0, -heading(o.d), 0); o.spin = (o.spin || 0) + dt * 6; o.m.rotateX(o.spin); }
     else if (o.kind === 'tyre') { o.lat = sway(o, t); o.m.userData.arm.rotation.z = Math.asin(clamp(o.lat / 4, -1, 1)); }
     else if (o.kind === 'roo' || o.kind === 'possum' || o.kind === 'frog' || o.kind === 'emu') { const x = sway(o, t), right = sway(o, t + .02) > x; o.lat = x; const hop = o.kind !== 'possum' ? Math.abs(Math.sin(t * 5 + o.ph)) * .75 : Math.abs(Math.sin(t * 14)) * .08; place(o.d, x, hop, o.m.position); o.m.rotation.set(0, h + (right ? 0 : Math.PI), o.kind === 'roo' ? (Math.cos(t * 10) * .1) : 0); if (o.kind === 'emu') { o.m.position.y *= .25; o.m.userData.legs.forEach(l => { l.rotation.z = Math.sin(t * 15) * .7 * l.userData.k; }); } }
-    else if (o.fly) { if (!o.done && gone < 32) o.d -= [0, 2.6, 3.6, 4.6, 5][run] * dt; if (gone > 9) o.lat += (S.lat - o.lat) * Math.min(1, dt * 1.5); if (o.done) o.fall = (o.fall || 0) + dt * 13; place(o.d, o.lat, 2.15 + Math.sin(t * 3) * .1 + (o.fall || 0), o.m.position); o.m.rotation.set(0, h, Math.sin(t * 2) * .1); o.m.userData.w.forEach(w => { w.rotation.z = w.userData.k * Math.sin(t * 11) * .55; }); }
-    else if (o.kind === 'boulder') { if (gone < 34 && gone > -10) { o.d -= [0, 2.4, 3.2, 3.9, 4.3][run] * dt; o.spin = (o.spin || 0) + dt * 5; } place(o.d, o.lat, .95, o.m.position); o.m.rotation.set(0, -heading(o.d), 0); o.m.rotateX(o.spin || 0); }
+    else if (o.fly) { if (!still && !o.done && gone < 32) o.d -= [0, 2.6, 3.6, 4.6, 5][run] * dt; if (gone > 9) o.lat += (S.lat - o.lat) * Math.min(1, dt * 1.5); if (o.done) o.fall = (o.fall || 0) + dt * 13; place(o.d, o.lat, 2.15 + Math.sin(t * 3) * .1 + (o.fall || 0), o.m.position); o.m.rotation.set(0, h, Math.sin(t * 2) * .1); o.m.userData.w.forEach(w => { w.rotation.z = w.userData.k * Math.sin(t * 11) * .55; }); }
+    else if (o.kind === 'boulder') { if (!still && gone < 34 && gone > -10) { o.d -= [0, 2.4, 3.2, 3.9, 4.3][run] * dt; o.spin = (o.spin || 0) + dt * 5; } place(o.d, o.lat, .95, o.m.position); o.m.rotation.set(0, -heading(o.d), 0); o.m.rotateX(o.spin || 0); }
     else if (o.kind === 'croc') o.m.userData.jaw.rotation.z = .12 + Math.abs(Math.sin(t * 3 + o.ph)) * .55;
     else if (o.kind === 'raft') { if (gone > o.half + SPEED * 1.15) { const q = (t * [0, .55, .7, .85, .95][run] + o.ph) % 4; o.lane = [-1, 0, 1, 0][Math.floor(q)]; o.aim = o.lane * LANE; } if (o.aim === undefined) o.aim = o.lat; o.lat += (o.aim - o.lat) * Math.min(1, dt * 7); o.m.userData.raft.position.x = o.lat; }
     else if (o.kind === 'geyser') { const q = Math.sin(o.ph + t * [0, 1.5, 1.9, 2.3, 2.6][run]); o.hot = q > -.1; o.m.userData.jet.scale.set(1, clamp(q * 2.5 + .35, .04, 1), 1); o.m.userData.jet.position.y = .2; }
     else if (o.kind === 'wind') { o.m.userData.gust.visible = gone > -4 && gone < 26; o.m.userData.gust.children.forEach(c => { const u = c.userData; c.position.set((((u.x + t * 9) % 11) - 5.5) * o.lane, u.y, u.z); }); }
-    else if (o.kind === 'nut' || o.kind === 'stone') { const n = o.m.userData.nut; n.visible = !!o.fall; if (gone < SPEED * 1.75) { o.fall = (o.fall || 0) + dt; n.position.y = Math.max(.8, 11 - 16 * o.fall * o.fall); if (n.position.y <= .8 && !o.thud) { o.thud = true; if (Math.abs(gone) < 30) on.hop && on.hop('thud'); } n.rotation.z = n.position.y > .8 ? o.fall * 3 : 0; } }
-    if (!o.told && gone < SPEED * 2.6 && gone > 0 && (o.need === 'dodge' || TOLD.includes(o.kind)) && !seen.has('tip-' + o.kind)) { seen.add('tip-' + o.kind); on.tip && on.tip(o.kind); }
+    else if (o.kind === 'nut' || o.kind === 'stone') { const n = o.m.userData.nut; n.visible = !!o.fall; if (!still && gone < SPEED * 1.75) { o.fall = (o.fall || 0) + dt; n.position.y = Math.max(.8, 11 - 16 * o.fall * o.fall); if (n.position.y <= .8 && !o.thud) { o.thud = true; if (Math.abs(gone) < 30) on.hop && on.hop('thud'); } n.rotation.z = n.position.y > .8 ? o.fall * 3 : 0; } }
+    if (!still && !o.told && gone < SPEED * 2.6 && gone > 0 && (o.need === 'dodge' || TOLD.includes(o.kind)) && !seen.has('tip-' + o.kind)) { seen.add('tip-' + o.kind); on.tip && on.tip(o.kind); }
   }
 }
 function update(dt) {
@@ -471,7 +472,7 @@ function update(dt) {
   const fork = FORKS.find(f => !f.took && f.d < STOPS[Math.min(3, S.next)]), target = fork ? fork.d : STOPS[Math.min(3, S.next)];
   if (S.mode === 'fork') S.wait -= dt;
   if (S.mode === 'faint') { S.wait -= dt; S.v *= .9; if (S.wait <= 0) again(); }
-  S.safe = Math.max(0, S.safe - dt); if (S.mode !== 'run') moveObs(dt);
+  S.safe = Math.max(0, S.safe - dt); if (S.mode !== 'run') moveObs(dt, true);
   if (S.mode === 'run') {
     const pace = SPEED * (1 - .1 * Math.min(2, S.fails[S.next]));
     let want = pace; const left = target - S.d; if (left < 8) want = Math.max(1.6, pace * left / 8); if (S.next === 2 && S.d < CREEK + 9) { want = Math.min(want, 5); S.lane = 0; }
