@@ -15,3 +15,6 @@ When a question is reworded, add the old and new words to REWORDED in data.js, s
 The story has three reading levels. Level 2 is the text in CHAPTERS and BRANCH, spoken page by page (story-<name>, branch-<name>).
 Levels 1 and 3 are in TALES, spoken sentence by sentence: tale-<chapter> holds the sentences without the unicorn's name,
 tale1-<name> and tale3-<name> the ones with it. TALES also holds the questions for all three levels.
+
+Creek Trail and Rocky Trail (SCOUT.trails in data.js) have their own sound files: more-trail (words), more-trail-say,
+more-trail-creek and more-trail-rocky. Each trail loads only its own, to save memory on the iPad.
