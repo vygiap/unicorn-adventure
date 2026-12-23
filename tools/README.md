@@ -18,3 +18,8 @@ tale1-<name> and tale3-<name> the ones with it. TALES also holds the questions f
 
 Creek Trail and Rocky Trail (SCOUT.trails in data.js) have their own sound files: more-trail (words), more-trail-say,
 more-trail-creek and more-trail-rocky. Each trail loads only its own, to save memory on the iPad.
+
+Missed questions: A.rev holds them as "<bank>|<text>" (BANK in index.html says where to find them). They come back the same day,
+then after 1, 3 and 7 days, and the first Continue of the day starts with up to five of them. record() moves the levels.
+READTEST is the reading part of the magic test, OWN the sentence starts for "My own words", and KNOWN the extra words its
+spelling check accepts. extra12 and more-scout4 hold the voice lines added with them.
