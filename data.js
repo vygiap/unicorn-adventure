@@ -867,34 +867,34 @@ const SCOUT = {
 // ---------- Unicorn Scouts: the harder trails, Creek Trail and Rocky Trail ----------
 // Every list is easy, medium, hard, and the text is a step longer than on the first two courses.
 SCOUT.trails = {
- // where the trail splits (turns[0] is the first fork): the routes, then a sign for each and a clue that fits only that one
+ // where the trail splits (turns[0] is the first fork): the routes, then [sign for the first way, sign for the second, clue for the first way, clue for the second]
  turns: {
   creek: [{ways:['lily','falls'],
-   1:[['Hop on the big green lily pads.','Run on the path by the waterfall.','Pip has wet fur. A lot of water fell on his head!','Pip did not go near the waterfall. He went hop, hop, hop.'],
-      ['Frogs sit on the flat green pads.','The water falls down with a splash!','Pip went past a high rock with water falling down it.','Pip had to jump from pad to pad.']],
-   2:[['Leap from one lily pad to the next, all the way across the pond.','Take the path that goes behind a wall of falling water.','Pip needed his raincoat, even though it was a sunny day.','Pip never touched the path. He crossed the pond without a boat.'],
-      ['Pink flowers float beside the giant leaves on this pond.','Loud water tumbles over the cliff and splashes the path.','It was so noisy that Pip had to cover his ears.','It was very quiet, and Pip stopped to smell the flowers.']],
-   3:[['The lake is calm, and its floating leaves are strong enough to carry a unicorn.','Spray drifts across this track, and the rocks behind the falls are always slippery.','Before Pip reached the first rock, his whiskers were already dripping.','Pip would rather balance on a leaf than walk behind a curtain of water.'],
-      ['Choose your landing place carefully, because some of the pads are missing.','You will hear this track long before you see it.','Pip followed the roaring sound until he found its source.','Pip looked for gaps before every jump, and nothing roared at him.']]},
+   1:[['Hop on the big green lily pads.','Run on the path by the waterfall.','Pip did not go near the waterfall. He went hop, hop, hop.','Pip has wet fur. A lot of water fell on his head!'],
+      ['Frogs sit on the flat green pads.','The water falls down with a splash!','Pip had to jump from pad to pad.','Pip went past a high rock with water falling down it.']],
+   2:[['Leap from one lily pad to the next, all the way across the pond.','Take the path that goes behind a wall of falling water.','Pip never touched the path. He crossed the pond without a boat.','Pip needed his raincoat, even though it was a sunny day.'],
+      ['Pink flowers float beside the giant leaves on this pond.','Loud water tumbles over the cliff and splashes the path.','It was very quiet, and Pip stopped to smell the flowers.','It was so noisy that Pip had to cover his ears.']],
+   3:[['The lake is calm, and its floating leaves are strong enough to carry a unicorn.','Spray drifts across this track, and the rocks behind the falls are always slippery.','Pip would rather balance on a leaf than walk behind a curtain of water.','Before Pip reached the first rock, his whiskers were already dripping.'],
+      ['Choose your landing place carefully, because some of the pads are missing.','You will hear this track long before you see it.','Pip looked for gaps before every jump, and nothing roared at him.','Pip followed the roaring sound until he found its source.']]},
    {ways:['swamp','ferns'],
    1:[['Mind the crocodiles! Snap, snap!','Wombats nap in the green ferns.','Pip had to run past some big teeth.','Pip did not see a crocodile. He went on tiptoe past the wombats.'],
       ['Get on the raft to cross the mud.','Duck under the long green vines.','Pip got a ride on some logs.','Pip bent down low so he did not hit his head.']],
-   2:[['Crocodiles rest beside this wooden path, so jump quickly.','Creep past the wombats and try not to wake them.','Pip whispered the whole way, because someone was snoring.','Pip kept away from the water, but he still heard jaws snapping shut.'],
-      ['A raft slides from side to side. Wait for it, then step on.','Tall ferns keep this path cool and shady.','Pip was hot, so he chose the way with the most shade.','Pip stood on something that moved, but it was not an animal.']],
+   2:[['Crocodiles rest beside this wooden path, so jump quickly.','Creep past the wombats and try not to wake them.','Pip kept away from the water, but he still heard jaws snapping shut.','Pip whispered the whole way, because someone was snoring.'],
+      ['A raft slides from side to side. Wait for it, then step on.','Tall ferns keep this path cool and shady.','Pip stood on something that moved, but it was not an animal.','Pip was hot, so he chose the way with the most shade.']],
    3:[['What looks like a floating log in this swamp may have eyes and teeth.','Watch your step among the ferns, where furry sleepers block the track.','Pip thought he saw a log, until it blinked at him.','Pip stepped around something furry instead of jumping over something scaly.'],
       ['The boardwalk stops at the water, so you will need good timing to catch the raft.','Vines hang across this leafy track like green curtains.','Pip could not go on until the raft had drifted back to him.','Pip pushed through the leaves and never needed to cross any water.']]}],
   rocky: [{ways:['canyon','tunnel'],
-   1:[['Run in the gap. The rocks go up and up!','It is black in the tunnel. Bats hang from the top.','Pip could not see the sun or the sky.','Pip could see the sky, but the rocks on each side were very tall.'],
+   1:[['Run in the gap. The rocks go up and up!','It is black in the tunnel. Bats hang from the top.','Pip could see the sky, but the rocks on each side were very tall.','Pip could not see the sun or the sky.'],
       ['Big round rocks roll down this path.','Pink and blue rocks shine in the dark.','Pip had to jump out of the way. A big rock came at him!','Pip did not need a lamp. The rocks lit up the path.']],
    2:[['Strong winds blow between the tall red cliffs.','Bats sleep in this tunnel, deep under the hill.','Pip held on to his hat so it would not blow away.','Pip was out of the wind, but he had to be quiet and not wake anyone.'],
-      ['Listen for boulders rolling down the canyon.','Follow the glowing crystals under the ground.','When Pip came out, the sunlight hurt his eyes.','Pip looked up and saw a thin strip of blue sky.']],
+      ['Listen for boulders rolling down the canyon.','Follow the glowing crystals under the ground.','Pip looked up and saw a thin strip of blue sky.','When Pip came out, the sunlight hurt his eyes.']],
    3:[['The canyon walls are so high that the sun only reaches the path at lunch time.','Crystals light this passage, because the sun has never shone here.','Pip felt a sudden gust of wind and grabbed the cliff beside him.','It could have been midnight or midday. Pip had no way to tell.'],
-      ['Shout your name between these cliffs and the echo will answer you.','Keep your head low where the roots have broken through the ceiling.','Pip bumped his head on a root, although there were no trees around.','Pip heard a boulder coming and pressed himself against the canyon wall.']]},
+      ['Shout your name between these cliffs and the echo will answer you.','Keep your head low where the roots have broken through the ceiling.','Pip heard a boulder coming and pressed himself against the canyon wall.','Pip bumped his head on a root, although there were no trees around.']]},
    {ways:['steam','bridge'],
    1:[['Hot water shoots up from the rocks!','The bridge is up high. It can tip!','Pip got hot, and he did not go up high.','Pip did not look down. It was a long way to fall.'],
       ['Puff! Hot steam comes out of the ground.','Hang on to the ropes and jump the gaps.','Pip saw the ground puff and hiss at him.','Pip held a rope in each paw.']],
-   2:[['Steam hisses out of the ground, so wait until it stops.','Planks are missing from this long rope bridge.','Pip saw the river far below his feet.','Pip stayed on the ground, but his fur got warm and damp.'],
-      ['Orange and blue pools bubble beside this path. They are too hot to touch.','The bridge swings when the wind blows.','Pip felt as if he was on a swing.','Pip wanted a swim, but the water was much too hot.']],
+   2:[['Steam hisses out of the ground, so wait until it stops.','Planks are missing from this long rope bridge.','Pip stayed on the ground, but his fur got warm and damp.','Pip saw the river far below his feet.'],
+      ['Orange and blue pools bubble beside this path. They are too hot to touch.','The bridge swings when the wind blows.','Pip wanted a swim, but the water was much too hot.','Pip felt as if he was on a swing.']],
    3:[['Between each burst of steam there is just enough time to dash past.','Lean against the tilt, or this old bridge will slide you to the edge.','Pip counted slowly, waited for the hissing to stop, and then he ran.','Pip moved to the left each time the ropes on the right dipped.'],
       ['Deep under these colourful pools, hot rocks heat the water until it boils.','Only ropes and planks lie between you and the valley below.','Pip could have cooked an egg beside the track.','A bird flew past, and Pip was surprised that it was underneath him.']]}]},
  // tap the steps in order
@@ -1121,6 +1121,6 @@ function speechList(){
  return items;
 }
 
-return {VERSION: 9, TORCH, MATH, ORDERS, REWORDED, TALES, sents, nkey, SILLY2, SILLY3, OPPOSITES, FEED2, RHYME_WORDS, norm, wkey, tkey, SND, WORDS, TILE_POOL, SIGHT, RIDDLES, PATHS, BUILD, EXTRA_TILES, PLACE, READTEST, OWN, KNOWN, NAMES, SCENES, FRIENDS, TREASURES, CHAPTERS, P, PRAISE, FUNNY, HELPER, ISPY_CLUES, FOODS, FEED_CLUES, BRANCH, LOOK, RHYMES, SILLY, SCOUT, CAMP, speechList};
+return {VERSION: 10, TORCH, MATH, ORDERS, REWORDED, TALES, sents, nkey, SILLY2, SILLY3, OPPOSITES, FEED2, RHYME_WORDS, norm, wkey, tkey, SND, WORDS, TILE_POOL, SIGHT, RIDDLES, PATHS, BUILD, EXTRA_TILES, PLACE, READTEST, OWN, KNOWN, NAMES, SCENES, FRIENDS, TREASURES, CHAPTERS, P, PRAISE, FUNNY, HELPER, ISPY_CLUES, FOODS, FEED_CLUES, BRANCH, LOOK, RHYMES, SILLY, SCOUT, CAMP, speechList};
 })();
 if (typeof module !== 'undefined') module.exports = D;

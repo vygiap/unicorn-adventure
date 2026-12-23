@@ -99,7 +99,6 @@ button.w:active,button.w.hl{background:#ffe680}
 .fly .floaty{color:#3b2a00;background:radial-gradient(circle,#fff7c2 0 35%,#ffd84d 60%,rgba(255,216,77,0) 72%);box-shadow:0 0 30px 10px rgba(255,220,90,.35)}
 @keyframes rise{to{transform:translateY(-560px)}}
 .sky.hold .floaty{animation-play-state:paused}
-.floaty.popped{animation:popb .35s forwards}@keyframes popb{to{transform:scale(1.6);opacity:0}}
 .shake{animation:shake .45s!important}@keyframes shake{25%{margin-left:-10px}75%{margin-left:10px}}
 
 /* Unicorn Scouts */
@@ -423,7 +422,7 @@ button.w:active,button.w.hl{background:#ffe680}
 {
 // The same number is in data.js. Just after an update an iPad can hold the new page and an old data.js, so then all the
 // scripts are fetched again before the game starts. Raise both numbers with every release (see tools/README.md).
-const VERSION=9,SAME=D.VERSION===VERSION;
+const VERSION=10,SAME=D.VERSION===VERSION;
 if(!SAME){let again=false;try{again=sessionStorage.getItem('fresh')!==String(VERSION);sessionStorage.setItem('fresh',VERSION)}catch(e){}
 if(again){Promise.all(['./','data.js','characters.js','camp.js','scouts.js'].map(f=>fetch(f,{cache:'reload'}))).catch(()=>{}).then(()=>location.reload());throw new Error('Fetching the new version')}}
 // ---------- helpers ----------
@@ -736,14 +735,15 @@ const editD=(a,b)=>{let r=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;
 const mixUps=(w,L)=>[1,2,3,4].filter(k=>k<=L).flatMap(k=>D.SIGHT[k]).filter(x=>x!==w&&!(/^the(re|ir)$/.test(x)&&/^the(re|ir)$/.test(w))).map(x=>[x,editD(x,w)-(x[0]===w[0]?1:0)+Math.random()*1.5]).sort((a,b)=>a[1]-b[1]).slice(0,3).map(x=>x[0]);
 function flyItem(i,next){const L=lvl('fly');const {it:w,t:set}=pickMix('fly','fly',D.SIGHT),list=D.SIGHT[set];const style=D.SCENES[sess.c.scene].fly;const g=guide();
 const opts=shuffle([w,...(L>=3?mixUps(w,Math.max(set,2)):shuffle(list.filter(x=>x!==w)).slice(0,3))]);const Dur=[12,11,10,9,8][L-1]||10;let done=false,tries=0,off=false;
+// a shake or a pop must not replace the CSS animation that carries the bubble up, or it drops back to the start
 // the words start to move once she has heard which one to catch
 const go=()=>{if(off)return;off=true;const k=$('.sky');if(!k)return;k.classList.remove('hold');later(late,(Dur+.7)*1000)},said=i=>{if(i<0)go()};
 const late=()=>{if(done)return;done=true;if(!tries)record('fly',false,w);sfx('no');play([Tx(D.P.floated),Tx(D.P.wasWord),W(w)]);feedback(false,'It got away! The word was '+w,next,2800)};const line=style==='fly'?D.P.fly:D.P.bubble;
 view(`${bubble(g,`<p class="say-t">${esc(line)}</p>`,'<button class="btn say" data-a="again">Hear it again</button>')}
 <div class="sky hold ${style}"><div class="skyme">${uniSVG(A.uni)}</div>${opts.map((o,k)=>`<button class="floaty" style="left:${3+k*24.5}%;animation-duration:${Dur}s;animation-delay:${(k%2)*.6}s" data-a="pop" data-w="${esc(o)}">${esc(o)}</button>`).join('')}</div>`,{
 again:()=>play([W(w)],said),
-pop:b=>{if(done)return;if(b.dataset.w===w){done=true;if(!tries)record('fly',true,w,true);sfx('pop');sparkle(b);flyStar(b);b.classList.add('popped');earn(1);setTimeout(()=>sfx('ok'),150);play([W(w),Tx(pick(D.PRAISE))]);armHint(null);feedback(true,w+'!',next,1500)}
-else{tries++;if(tries===1)record('fly',false,w);sfx('no');anim(b,'shake');play([W(w)])}}},'[data-a=again]',9000);
+pop:b=>{if(done)return;if(b.dataset.w===w){done=true;if(!tries)record('fly',true,w,true);sfx('pop');sparkle(b);flyStar(b);b.style.animationPlayState='paused';b.animate([{scale:1,opacity:1},{scale:1.6,opacity:0}],{duration:350,fill:'forwards'});earn(1);setTimeout(()=>sfx('ok'),150);play([W(w),Tx(pick(D.PRAISE))]);armHint(null);feedback(true,w+'!',next,1500)}
+else{tries++;if(tries===1)record('fly',false,w);sfx('no');b.animate([{marginLeft:0},{marginLeft:'-10px'},{marginLeft:'10px'},{marginLeft:0}],450);play([W(w)])}}},'[data-a=again]',9000);
 {const sky=$('.sky'),net=document.createElement('div');net.className='net';net.textContent=style==='fly'?'🫙':'🪄';sky.appendChild(net);let down=null,swiped=false,hitS=new Set();
 const pos=e=>{const r=sky.getBoundingClientRect();net.style.left=(e.clientX-r.left)+'px';net.style.top=(e.clientY-r.top)+'px'};
 let pid=null;sky.addEventListener('pointerdown',e=>{if(down)return;pid=e.pointerId;down=[e.clientX,e.clientY];swiped=false;hitS=new Set();pos(e)});
@@ -1130,7 +1130,8 @@ if(bad.length&&(quiet||seen!==t)){seen=t;fix(`<p class="small">${esc(D.P.ownLook
 if(!/[.!?]$/.test(t)&&!told){told=true;fix(`<p class="small">${esc(D.P.ownStop)}</p>`);if(!quiet)play([Tx(D.P.ownStop)]);return}
 if(quiet){fix('');return}
 const mine=/[.!?]$/.test(t)?t:t+'.',s=start+' '+mine;A.own[c.id]={s,d:today()};save();i.blur();earn(3);sfx('fanfare');
-const say=()=>{const w=sentAudio(mine).filter(x=>x.k.length>2),ok=AU.man&&w.every(x=>AU.man.clips[x.k]);play([Tx(start),...(ok?w:[])])};
+// a word with no recording: the iPad voice reads the whole sentence
+const say=()=>{const w=sentAudio(mine).filter(x=>x.k.length>2),ok=AU.man&&w.every(x=>AU.man.clips[x.k]);play(ok?[Tx(start),...w]:[{k:'',x:s}])};
 view(`<div class="bookpage"><p class="bp-s">${esc(s)}</p></div><p class="lead">${esc(D.P.ownDone)}</p><div class="row"><button class="btn say" data-a="rd">Read it to me</button><button class="btn go big" data-a="nx">Next</button></div>`,{rd:say,nx:()=>{hush();next()}},'[data-a=nx]',15000);sparkle($('.bp-s'));play([Tx(D.P.ownDone)])};
 $('#own').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();check()}});
 play([Tx(D.P.own),Tx(start)])}
