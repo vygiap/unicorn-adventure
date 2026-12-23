@@ -23,3 +23,18 @@ Missed questions: A.rev holds them as "<bank>|<text>" (BANK in index.html says w
 then after 1, 3 and 7 days, and the first Continue of the day starts with up to five of them. record() moves the levels.
 READTEST is the reading part of the magic test, OWN the sentence starts for "My own words", and KNOWN the extra words its
 spelling check accepts. extra12 and more-scout4 hold the voice lines added with them.
+
+Easy and hard mix: pickMix() in index.html deals each activity a bag of ten questions, eight at the usual level and two one step up
+(MIX says which sets a level draws from). The two show a Challenge star. A miss on one never lowers the level. A set that an
+activity does not have is skipped, so a bank with three sets is fine.
+
+Torch stories: TORCH in data.js has three sets of [text, question, [right answer, wrong, wrong], find prompt, [proof phrases]].
+Every proof phrase must be in the text, word for word. The torch only counts a word as read when the light rests on it.
+
+Maths: Gem Jars, Number Stones, Mend the Bridge and Fair Feast make their own numbers in index.html (jarItem, stepItem, bridgeItem,
+feastItem); MATH in data.js holds the voice lines, the torch number stories and the number test. Numbers are single clips, up to 130
+or so, so a game must not ask for a bigger one. Chapters list their steps in "trials"; when a chapter is played again
+the number game changes. The maths levels come from the number test, which can be redone on the Parents page.
+
+more-maths, more-torch, more-build3, more-path3, more-riddle3, more-scout5 and more-trail-rocky2 are loaded only when needed;
+extra13 is always loaded.
