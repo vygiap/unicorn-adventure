@@ -12,7 +12,8 @@ self.addEventListener('fetch', e => {
     const c = await caches.open(CACHE), old = () => c.match(r, { ignoreSearch: true });
     if (keepFirst(u)) { const hit = await old(); if (hit) return hit; }
     try {
-      const res = await fetch(r);
+      // ask the server again, so the page and data.js are never from two different versions
+      const res = await fetch(u.origin === location.origin && !keepFirst(u) ? new Request(r.url, { cache: 'no-cache' }) : r);
       if (res.status === 200 || res.type === 'opaque') e.waitUntil(c.put(r, res.clone()).catch(() => {}));
       return res;
     } catch (err) { const hit = await old(); if (hit) return hit; throw err; }

@@ -8,6 +8,9 @@ Unicorn Scouts (3D): scouts.js draws the world with three.min.js, a small copy o
 To rebuild it: npm i three esbuild, then
 npx esbuild three-entry.js --bundle --minify --format=iife --global-name=THREE --target=es2020 --outfile=../three.min.js
 
+Every release: raise VERSION in index.html and in data.js to the same new number. If an iPad holds files from two versions,
+the page sees that the numbers differ and fetches everything again before the game starts.
+
 Offline copy: sw.js keeps sounds on the iPad for good, so never change an mp3 under its old name. Put new or changed lines
 in a new sprite (gen_audio_incremental.py, for example extra11) and let manifest.json point to it, or raise the number in CACHE in sw.js.
 When a question is reworded, add the old and new words to REWORDED in data.js, so missed ones still come back.

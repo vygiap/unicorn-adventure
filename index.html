@@ -272,8 +272,9 @@ button.w:active,button.w.hl{background:#ffe680}
 .trail .goal{font-size:22px;margin-left:6px;line-height:1}.trail .goal .frd{height:34px;width:auto;display:block;margin-top:-8px}
 .trail .tme{position:absolute;top:-6px;font-size:20px;line-height:1;transition:left .6s;transform:translateX(-50%)}.trail .tme .uni{height:36px;width:auto;display:block;margin-top:-4px}.trail .bl,.trail .tail,.trail .frd{animation:none}
 .stage2{position:relative;border-radius:28px;overflow:hidden;height:min(30vh,250px);box-shadow:0 8px 24px rgba(60,30,100,.18)}
-.stage2.low{height:min(20vh,170px)}
-.stage2.big{height:min(46vh,380px)}
+.stage2.low{height:min(18.5vh,160px)}
+.stage2.big{height:min(46vh,380px)}.stage2.big:has(~ .plates){height:min(38vh,380px)}
+@media(max-height:790px) and (min-width:900px){.stage2.low{height:92px}.stage2.low .prop{font-size:46px;padding:4px 12px;top:8px}.slotrow.line{margin-top:6px;margin-bottom:6px}.tiles{gap:8px}}
 .stage2.big .me{height:58%;left:2%}
 .stage2>svg.bg{position:absolute;inset:0;width:100%;height:100%}
 .stage2 .me{position:absolute;left:6%;bottom:2%;height:88%;transition:transform 1.4s ease-in}
@@ -416,6 +417,11 @@ button.w:active,button.w.hl{background:#ffe680}
 <script src="camp.js"></script>
 <script>
 {
+// The same number is in data.js. Just after an update an iPad can hold the new page and an old data.js, so then all the
+// scripts are fetched again before the game starts. Raise both numbers with every release (see tools/README.md).
+const VERSION=8,SAME=D.VERSION===VERSION;
+if(!SAME){let again=false;try{again=sessionStorage.getItem('fresh')!==String(VERSION);sessionStorage.setItem('fresh',VERSION)}catch(e){}
+if(again){Promise.all(['./','data.js','characters.js','camp.js','scouts.js'].map(f=>fetch(f,{cache:'reload'}))).catch(()=>{}).then(()=>location.reload());throw new Error('Fetching the new version')}}
 // ---------- helpers ----------
 const $=s=>document.querySelector(s);
 const app=$('#app');
@@ -602,6 +608,8 @@ campfeed:()=>all(D.CAMP.feed),campbrush:()=>all(D.CAMP.brush),campbed:()=>all(D.
 ['creek','rocky'].forEach(k=>{BANK['sfacts'+k]=()=>all(XT0.facts[k]);BANK['sstory'+k]=()=>all(XT0.story[k]);XT0.turns[k].forEach((F,i)=>{BANK['sclue'+k+i]=()=>[1,2,3].flatMap(t=>F[t])})});
 const itemId=(act,x)=>typeof x==='string'?x:act==='build'?x[1]:act==='strack'?x[2]:x[0];
 const findItem=(act,id)=>BANK[act]&&BANK[act]().find(x=>itemId(act,x)===id);
+// a question that was taken out of the game can't come back, so forget it
+if(A.rev&&SAME)Object.keys(A.rev).forEach(k=>{const i=k.indexOf('|');if(!findItem(k.slice(0,i),k.slice(i+1)))delete A.rev[k]});
 if(!A.rev){A.rev={};Object.keys(A.missed||{}).forEach(w=>{const act=['fly','spell','path','riddle','build'].find(a=>findItem(a,w));if(act)A.rev[act+'|'+w]={s:0,due:0}});save()}
 // s counts the first-try answers since the last miss; until the first one it waits for "due" questions, then for the day
 const GAPS=[0,1,3,7],inDays=n=>{const d=new Date();d.setDate(d.getDate()+n);return today(d)};
@@ -862,7 +870,7 @@ else{tries++;one.classList.remove('on');one=null;mathMiss('mbridge',tries,b);fee
 const need=rnd(Math.max(5,top-6),top),has=rnd(Math.max(1,need-9),need-2);let put=0,tries=0,done=false;const say=()=>play([Tx(MS.more),Tx(MS.needs),Nu(need),Tx(MS.has),Nu(has)]);
 // the empty places can be counted at the first two levels; after that she works it out
 const draw=()=>{view(`${bubble(guide(),`<p class="say-t">${esc(MS.more)}</p>`,hearBtn())}<div class="mbox"><b style="font-size:26px">It needs ${need} planks. It has ${has}.</b><div class="mriver">${planks(has)}${planks(put,'new')}${L<=2?planks(Math.max(0,need-has-put),'space'):''}</div></div>
-<div class="row"><button class="btn" data-a="less" ${put?'':'disabled'}>Take one back</button><button class="btn" data-a="plus">Add a plank</button><button class="btn go big" data-a="chk" ${put?'':'disabled'}>Done</button></div>`,{hear:say,plus:()=>{if(done||has+put>=24)return;put++;sfx('tap');draw()},less:()=>{if(done)return;put--;sfx('tap');draw()},
+<div class="row"><button class="btn" data-a="less" ${put?'':'disabled'}>Take one back</button><button class="btn" data-a="plus">Add a plank</button><button class="btn go big" data-a="chk" ${put?'':'disabled'}>Done</button></div>`,{hear:say,plus:()=>{if(done||has+put>=24)return;put++;sfx('tap');draw()},less:()=>{if(done||!put)return;put--;sfx('tap');draw()},
 chk:b=>{if(done)return;if(has+put===need){done=true;mathWin('mbridge',tries,$('.mriver'),[Nu(put),Tx(pick(D.PRAISE))],`${has} + ${put} = ${need}`,next,null,2400)}
 else{tries++;mathMiss('mbridge',tries,b);if(tries>=2){done=true;$('.mriver').innerHTML=planks(has)+planks(need-has,'new');play([Tx(MS.was),Nu(need-has)]);feedback(false,`${has} + ${need-has} = ${need}`,next,3200)}else{const over=has+put>need;play([Tx(D.P.tryAgain)]);put=0;feedback(false,over?'Too many! Try again.':'Not enough! Try again.',draw,1500)}}}},'[data-a=plus]',16000)};
 draw();say()}
@@ -879,7 +887,7 @@ const draw=()=>{view(`${bubble(guide(),`<p class="say-t">${esc(MS.share)}</p>`,h
 ${on.map((c,k)=>`<div class="mplate" data-a="give" data-k="${k}" role="button" aria-label="plate ${k+1}, ${c} berries"><b>${GUESTS[k]}</b><span>${count(c,`<i style="font-style:normal">${B}</i>`)}</span>${c?`<button class="mback" data-a="take" data-k="${k}">Take one back</button>`:''}</div>`).join('')}</div>
 <div class="row"><button class="btn go big" data-a="chk" ${left()?'disabled':''}>Done</button></div>`,{hear:()=>play([Tx(MS.share)]),one:()=>{if(!done)give(on.indexOf(Math.min(...on)))},give:b=>give(+b.dataset.k),take:b=>{if(done)return;on[+b.dataset.k]--;sfx('tap');draw()},
 chk:b=>{if(done||left())return;if(on.every(c=>c===e)){done=true;sfx('ok');sparkle(b);const say=pick(D.PRAISE);play([Tx(say)]);feedback(true,say,each,1300)}
-else{tries++;mathMiss('mfeast',tries,b);play([Tx(MS.notFair)]);feedback(false,'Not fair yet!',null,1300)}}},()=>left()?'.mplate':'[data-a=chk]',16000);
+else{tries++;mathMiss('mfeast',tries,b);play([Tx(MS.notFair)]);feedback(false,'Not fair yet!',null,1300);if(tries>=2)on.forEach((c,k)=>{const q=document.querySelector(`.mplate[data-k="${k}"]`);if(q&&c>e)q.classList.add('glow')})}}},()=>left()?'.mplate':'[data-a=chk]',16000);
 dragKit({sel:'.mpile .mput',drop:'.mplate',onDrop:(s,t)=>give(+t.dataset.k)})};
 // then she says how many each friend has. A miss in the sharing already counted, so the question only counts after a clean share
 const each=()=>{const plates=on.map((c,k)=>`<div class="mplate"><b>${GUESTS[k]}</b><span>${count(c,`<i style="font-style:normal">${B}</i>`)}</span></div>`).join('');mathPad(tries?'':'mfeast',{ask:MS.each,pic:plates,ans:e,sum:`${n} shared by ${f} is ${e} each`},next)};
