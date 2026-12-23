@@ -683,7 +683,7 @@ const CHAPTERS = [
   'In the middle of the field stood a grumpy scarecrow. "Nobody can pass," he said, "unless you answer my riddles!"',
   '{U} read each riddle carefully. Slowly, the scarecrow began to smile. "You are clever," he said.',
   'The scarecrow was not really grumpy. He was just lonely. Clover and {U} made him a flower crown, and now they visit him every day.'],
-  q:['Why did the scarecrow seem grumpy?',['he was lonely','he was hungry','he was sleepy']],trials:['riddle','mjar','torch','fly'],treasure:'crown'},
+  q:['Why did the scarecrow seem grumpy?',['he was lonely','he was hungry','he was sleepy']],trials:['riddle','mshop','torch','fly'],treasure:'crown'},
  {id:'c5',scene:2,title:'The Crystal River',pages:[
   'Next, they came to the Crystal River. The water was so clear that {U} could see the fish below. But there was no bridge!',
   'An otter popped up out of the water. "I am Splash," she said. "Hop on the stepping stones to get across!"',
@@ -698,7 +698,7 @@ const CHAPTERS = [
   'The path went up and up into the Cloud Mountains. It was cold and windy. Thick clouds hid the path, and {U} could not see the way.',
   'An owl flew down. "I am Hoot," said the owl. "I know these mountains well. Read the signs and you will not get lost."',
   'With Hoot\'s help, {U} climbed above the clouds. The sky was bright blue, and the clouds looked like soft white pillows.'],
-  q:['Why was it hard to see the way?',['thick clouds hid the path','it was night','the sun was too bright']],trials:['path','stones','torch','mstep'],friend:'hoot'},
+  q:['Why was it hard to see the way?',['thick clouds hid the path','it was night','the sun was too bright']],trials:['path','stones','torch','mclock'],friend:'hoot'},
  {id:'c8',scene:3,title:'The Troll Bridge',pages:[
   'At the top of the mountain was a wobbly bridge. Under it lived a troll called Grumble.',
   '"Answer my riddles or you cannot cross!" said Grumble. Hoot whispered, "Take your time and read every word."',
@@ -1046,8 +1046,17 @@ const MATH = {
   more:'The bridge is not long enough. Add the planks that it still needs.',needs:'It needs this many planks.',has:'It has this many now.',fall:'Some planks fall in the river. How many are left?',pair:'Tap two planks that make this number.',add:'Here are some planks. Then we get more. How many is that?',lose:'Here are some planks. Then we lose some. How many are left?',
   share:'Share the berries so that everyone gets the same. Tap a plate to give it a berry.',each:'How many berries does each friend get?',all:'How many berries are there in all?',half:'Give away half of these berries. How many is half?',notFair:'That is not fair yet. Everyone must get the same.',
   torch:'It is a number story in the dark! Read every word with your torch.',count1:'Count the jars in tens. Then count on the gems.',tryPic:'Try again. Use the picture to help you.',well:'Great counting!',was:'The answer is'},
- numbers: []
+ numbers: [],
+ // Camp Shop and Camp Clock: what the voice says, the things to buy, and the times of a day at camp [words, likely hours, picture]
+ shop: {
+  dollar:'dollar',dollars:'dollars',cents:'cents',count:'How much money is this?',big:'Try again. Start with the biggest coins.',pay:'Pay for it. Put the right money on the counter.',costs:'It costs',pays:'You pay with',more:'Which purse has more money in it?',both:'You buy both of them. How much do you pay?',change:'How much money do you get back?',thanks:'Thank you for shopping!',oneWay:'Here is one way to make',tooMuch:'That is too much money. Try again.',tooLittle:'That is not enough money. Try again.',
+  time:'What time is it?',set:'Turn the hands to show',shows:'This clock shows',which:'Which clock shows that time?',ends:'What time does it end?',hour:'It takes one hour.',hours:'It takes two hours.',half:'It takes half an hour.',
+  starts:['The bush walk starts at','The swim starts at','The ball game starts at','The puppet show starts at']},
+ goods: {d:['🧢','🔦','⚽','📘','🪁','🎒','🧸','🕶️'],c:['🍎','🍌','✏️','🍬','🥕','🍪','🎈','🖍️']},
+ day: [['We wake up at',[6,7],'🌞'],['Breakfast is at',[7,8],'🥣'],['Snack time is at',[10,11],'🍎'],['Lunch is at',[12,1],'🥪'],['Craft time is at',[2,3],'🎨'],['The swim starts at',[3,4],'🏊'],['Dinner is at',[5,6],'🍲'],['The campfire starts at',[6,7],'🔥'],['Bed time is at',[7,8],'🌙']],
+ times: []
 };
+for (let h = 1; h <= 12; h++) MATH.times.push(h + " o'clock", 'quarter past ' + h, 'half past ' + h, 'quarter to ' + h);
 for (let n = 0; n <= 130; n++) MATH.numbers.push(n);
 MATH.big.forEach(n => { if (n > 130) MATH.numbers.push(n); });
 
@@ -1107,10 +1116,11 @@ function speechList(){
  OPPOSITES.flat().forEach(addWords); FEED2.forEach(f => { addT(f[0], 'texts'); addWords(f[0]); }); RHYME_WORDS.forEach(r => { addWords(r[0]); addWords(r[1]); r[2].forEach(addWords); });
  Object.values(TORCH).flat().forEach(x => { [x[0], x[1], x[2][0], x[3]].forEach(s => addT(s, 'more-torch')); [x[0], x[1], x[3], ...x[2]].forEach(addWords); });
  Object.values(MATH.say).forEach(s => { addT(s, 'more-maths'); addWords(s); }); Object.values(MATH.torch).flat().forEach(x => { addT(x[0], 'more-maths'); addT(x[1], 'more-maths'); addWords(x[0]); addWords(x[1]); });
+ [...Object.values(MATH.shop).flat(), ...MATH.day.map(d => d[0]), ...MATH.times].forEach(s => addT(s, 'more-shop'));
  MATH.numbers.forEach(n => add('m:' + n, String(n), 'more-maths'));
  return items;
 }
 
-return {VERSION: 8, TORCH, MATH, ORDERS, REWORDED, TALES, sents, nkey, SILLY2, SILLY3, OPPOSITES, FEED2, RHYME_WORDS, norm, wkey, tkey, SND, WORDS, TILE_POOL, SIGHT, RIDDLES, PATHS, BUILD, EXTRA_TILES, PLACE, READTEST, OWN, KNOWN, NAMES, SCENES, FRIENDS, TREASURES, CHAPTERS, P, PRAISE, FUNNY, HELPER, ISPY_CLUES, FOODS, FEED_CLUES, BRANCH, LOOK, RHYMES, SILLY, SCOUT, CAMP, speechList};
+return {VERSION: 9, TORCH, MATH, ORDERS, REWORDED, TALES, sents, nkey, SILLY2, SILLY3, OPPOSITES, FEED2, RHYME_WORDS, norm, wkey, tkey, SND, WORDS, TILE_POOL, SIGHT, RIDDLES, PATHS, BUILD, EXTRA_TILES, PLACE, READTEST, OWN, KNOWN, NAMES, SCENES, FRIENDS, TREASURES, CHAPTERS, P, PRAISE, FUNNY, HELPER, ISPY_CLUES, FOODS, FEED_CLUES, BRANCH, LOOK, RHYMES, SILLY, SCOUT, CAMP, speechList};
 })();
 if (typeof module !== 'undefined') module.exports = D;

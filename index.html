@@ -148,6 +148,10 @@ button.w:active,button.w.hl{background:#ffe680}
 .mboard{font-size:34px;font-weight:700;min-width:100px;min-height:74px;padding:8px 18px;border-radius:10px;color:#fff;background:linear-gradient(#c98b4e,#a86c34);border:4px solid #7d4d20}.mboard.on{outline:6px solid #ffd84d}.mboard.done{background:#4fae5b;border-color:#3b8747;opacity:1}
 .mplate{flex:1 1 150px;max-width:230px;min-height:158px;border-radius:26px;background:#f4ecff;border:4px solid #d6bdf7;display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px}.mplate[data-a]{cursor:pointer}.mplate>b{font-size:40px;line-height:1.1}.mplate>span{display:flex;flex-wrap:wrap;justify-content:center;font-size:32px;line-height:1.15}.mplate:disabled{opacity:1}
 .mpile{flex:1 1 100%;display:flex;flex-wrap:wrap;justify-content:center;gap:2px;font-size:38px;line-height:1.15;min-height:46px}.mpile .mput{font-size:38px;line-height:1.15;padding:0 2px}.mback{font-size:15px;min-height:36px;color:var(--acc2);text-decoration:underline}
+.mcoin,.mnote{display:block;height:auto;flex:none}.mgood{display:flex;flex-direction:column;align-items:center;gap:4px}.mgood b{font-size:64px;line-height:1.1}.mgood i{font:700 34px/1 Fredoka,sans-serif;color:#fff;background:#e0559a;border-radius:12px;padding:6px 16px}.mpays{font-size:22px;font-weight:700}
+.mtill{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center;flex:1 1 420px}.mpurse{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;min-height:190px;align-content:center}.opts.mpurses{grid-template-columns:1fr 1fr}.opts.mpurses .opt{border-radius:40px;background:#fff4fa;padding:12px}
+.opts.big.mtimes .opt{font-size:32px;min-height:84px}
+.mclock{width:min(34vh,290px);height:auto;display:block}.mclock.mid{width:min(24vh,200px)}.mclock.pickc{width:min(30vh,230px);max-width:100%;margin:0 auto}.mclock.turn{width:min(42vh,330px);touch-action:none;cursor:grab}.mclock .hh,.mclock .mh{transition:none}.mhands{display:flex;flex-direction:column;gap:12px;align-items:stretch;max-width:300px}.mhands .btn{display:flex;align-items:center;gap:12px}.mhands i{display:inline-block;border-radius:6px}.mhands .hs{width:26px;height:10px;background:#3b2160}.mhands .hl{width:46px;height:6px;background:#ff5fae}
 @media (max-width:640px){.mpad{grid-template-columns:1fr 1fr}.mkeys{grid-column:1/-1;grid-row:2}}
 
 /* My camp */
@@ -419,7 +423,7 @@ button.w:active,button.w.hl{background:#ffe680}
 {
 // The same number is in data.js. Just after an update an iPad can hold the new page and an old data.js, so then all the
 // scripts are fetched again before the game starts. Raise both numbers with every release (see tools/README.md).
-const VERSION=8,SAME=D.VERSION===VERSION;
+const VERSION=9,SAME=D.VERSION===VERSION;
 if(!SAME){let again=false;try{again=sessionStorage.getItem('fresh')!==String(VERSION);sessionStorage.setItem('fresh',VERSION)}catch(e){}
 if(again){Promise.all(['./','data.js','characters.js','camp.js','scouts.js'].map(f=>fetch(f,{cache:'reload'}))).catch(()=>{}).then(()=>location.reload());throw new Error('Fetching the new version')}}
 // ---------- helpers ----------
@@ -436,9 +440,9 @@ let H={},sess=null,SW=null;
 
 // ---------- state ----------
 const KEY='unicorn-adventure-v2';
-const ACTS={stones:'Stepping Stones',spell:'Magic Spells',fly:'Catch the Word',path:'Read the Signs',riddle:'Riddles',build:'Build a Sentence',question:'Story Questions',silly:'Silly or Sensible',torch:'Torch Stories',mjar:'Gem Jars',mstep:'Number Stones',mbridge:'Mend the Bridge',mfeast:'Fair Feast',mtorch:'Torch Maths'};
-const SKILL={stones:'blending',spell:'spelling',fly:'sight',path:'meaning',riddle:'meaning',build:'sentences',question:'meaning',silly:'meaning',torch:'meaning',mjar:'maths',mstep:'maths',mbridge:'maths',mfeast:'maths',mtorch:'maths'};
-const MATHS=['mjar','mstep','mbridge','mfeast','mtorch'];
+const ACTS={stones:'Stepping Stones',spell:'Magic Spells',fly:'Catch the Word',path:'Read the Signs',riddle:'Riddles',build:'Build a Sentence',question:'Story Questions',silly:'Silly or Sensible',torch:'Torch Stories',mjar:'Gem Jars',mstep:'Number Stones',mbridge:'Mend the Bridge',mfeast:'Fair Feast',mshop:'Camp Shop',mclock:'Camp Clock',mtorch:'Torch Maths'};
+const SKILL={stones:'blending',spell:'spelling',fly:'sight',path:'meaning',riddle:'meaning',build:'sentences',question:'meaning',silly:'meaning',torch:'meaning',mjar:'maths',mstep:'maths',mbridge:'maths',mfeast:'maths',mshop:'maths',mclock:'maths',mtorch:'maths'};
+const MATHS=['mjar','mshop','mstep','mclock','mbridge','mfeast','mtorch'];
 const SKN=[['blending','Blending sounds'],['spelling','Spelling'],['sight','Tricky words'],['meaning','Reading for meaning'],['sentences','Building sentences'],['maths','Maths']];
 const blank=()=>({coins:0,uni:{name:'',horn:'gold',mane:'pink',acc:[],owned:['gold','pink','meadow'],place:'meadow'},lv:{},recent:{},placed:false,done:[],friends:[],treasures:[],stats:{},missed:{},days:{},seen:{},rev:{},qn:{}});
 let A=null;
@@ -449,6 +453,8 @@ function fillIn(){A.qn=A.qn||{};A.mix=A.mix||[];A.prog=A.prog||{};A.own=A.own||{
 A.scout=Object.assign({gems:0,plays:0,course:'camp',level:2,seen:[],badges:[],bests:{},ways:[],music:true},A.scout);A.scout.routes=Object.assign({creek:[],rocky:[]},A.scout.routes);if(A.scout.best&&!A.scout.bests.camp)A.scout.bests.camp=A.scout.best;
 A.camp=Object.assign({open:false,home:'tent',paint:0,got:{},uni:[655,690],task:null,built:0,day:'',jobs:0},A.camp);
 // Silly or Sensible used to share the level of Read the Signs
+// Camp Shop and Camp Clock came later than the number test, and the test does not ask about money or time
+if(A.mplaced)['mshop','mclock'].forEach(a=>{if(!A.lv[a])A.lv[a]=Math.min(2,A.lv.mjar||1)});
 if(A.placed&&!A.lv.torch)A.lv.torch=A.lv.question||1;
 if(A.placed&&!A.lv.silly)A.lv.silly=Math.min(3,A.lv.path||1);
 // missed questions are remembered by their words, so follow the ones that were reworded
@@ -476,7 +482,7 @@ p.job=()=>AU.loading[i]!==p?(no(0),Promise.resolve()):fetch('audio/'+AU.man.spri
 AU.loading[i]=p;if(now)LQ.unshift(p.job);else LQ.push(p.job);pump();return p}
 function clip(sp,st,d){const a=Math.floor(st*sp.rate),n=Math.max(1,Math.min(sp.d.length-a,Math.ceil(d*sp.rate))),b=AU.ctx.createBuffer(1,n,sp.rate),o=b.getChannelData(0);for(let k=0;k<n;k++)o[k]=sp.d[a+k]/32767;return b}
 // files used by one activity only: they load for it and are dropped afterwards
-const LAZY=[['scout',/^(more-scout|extra[678]\.)/],['creek',/^more-trail-creek/],['rocky',/^more-trail-rocky/],['trail',/^more-trail/],['camp',/^(more-camp|extra9\.)/],['path',/^more-path/],['riddle',/^more-riddle/],['build',/^more-build/],['torch',/^more-torch/],['maths',/^more-maths/]];
+const LAZY=[['scout',/^(more-scout|extra[678]\.)/],['creek',/^more-trail-creek/],['rocky',/^more-trail-rocky/],['trail',/^more-trail/],['camp',/^(more-camp|extra9\.)/],['path',/^more-path/],['riddle',/^more-riddle/],['build',/^more-build/],['torch',/^more-torch/],['maths',/^more-(maths|shop)/]];
 // story voices: tale-c1 = chapter 1 at the easy and stretch levels, tale1-Luna = easy sentences with that name in them
 const lazyFor=n=>/^tale/.test(n)?n.slice(0,-4):(LAZY.find(l=>l[1].test(n))||[])[0];
 function preload(){if(!AU.man||!actx())return;AU.man.sprites.forEach((n,i)=>{if(!lazyFor(n)&&(!/^(story|branch)-/.test(n)||n.endsWith('-'+A.uni.name+'.mp3')&&lvl('question')>1))loadSprite(i).catch(()=>{})})}
@@ -812,13 +818,14 @@ function mathStar(act){STAR=draw10();if(STAR)STARS[act]=true;else delete STARS[a
 // right and wrong are the same in every number game; no act means it does not count. "Read to me" is never held against her here.
 function mathWin(act,tries,b,say,msg,next,id,ms){if(act&&!tries)record(act,true,id,true);earn(1);react(true,b);armHint(null);play(say);feedback(true,msg||pick(D.PRAISE),next,ms||2000)}
 function mathMiss(act,tries,b,id){if(act&&tries===1)record(act,false,id);react(false,b);armHint(null)}
-// a number to type in. o: ask (what to say and show), say (extra sound after it), pic, ans, sum (shown at the end), hint (said after a miss), top (own html instead of the bubble)
+// a number to type in. o: u ('d' dollars or 'c' cents, if it is money), ask (what to say and show), say (extra sound after it), pic, ans, sum (shown at the end), hint (said after a miss), top (own html instead of the bubble)
 function mathPad(act,o,next){let val='',tries=0,done=false;const hear=()=>play([Tx(o.ask),...(o.say||[])]);
-const pad=()=>`<div class="mpad"><div class="mval" aria-label="Your answer">${val||'?'}</div><div class="mkeys">${[1,2,3,4,5,6,7,8,9,0].map(k=>`<button data-a="key" data-k="${k}">${k}</button>`).join('')}</div><div class="row" style="margin:0"><button class="btn" data-a="del">Undo</button><button class="btn go" data-a="chk">Done</button></div></div>`;
+const face=()=>o.u?cash(o.u,val||'?'):val||'?',tell=[Nu(o.ans),...(o.u?[unit(o.u,o.ans)]:[])];
+const pad=()=>`<div class="mpad"><div class="mval" aria-label="Your answer">${face()}</div><div class="mkeys">${[1,2,3,4,5,6,7,8,9,0].map(k=>`<button data-a="key" data-k="${k}">${k}</button>`).join('')}</div><div class="row" style="margin:0"><button class="btn" data-a="del">Undo</button><button class="btn go" data-a="chk">Done</button></div></div>`;
 const H1={hear,key:b=>{if(done||val.length>=3)return;val=val==='0'?b.dataset.k:val+b.dataset.k;sfx('tap');show()},del:()=>{if(done)return;val=val.slice(0,-1);show()},
-chk:b=>{if(done||!val)return;if(+val===o.ans){done=true;if(o.right)o.right();mathWin(act,tries,$('.mval'),[Nu(o.ans),Tx(pick(D.PRAISE))],o.sum||String(o.ans),next,o.id,2400)}
-else{tries++;mathMiss(act,tries,b,o.id);if(tries>=2){done=true;play([Tx(MS.was),Nu(o.ans)]);feedback(false,'It is '+(o.sum||o.ans),next,3200)}else{val='';show();play([Tx(o.hint||MS.tryPic)]);feedback(false,'Try again!',()=>armHint(null),900)}}}};
-const show=()=>{const v=$('.mval');if(v)v.textContent=val||'?'};
+chk:b=>{if(done||!val)return;if(+val===o.ans){done=true;if(o.right)o.right();mathWin(act,tries,$('.mval'),[...tell,Tx(pick(D.PRAISE))],o.sum||String(o.ans),next,o.id,2400)}
+else{tries++;mathMiss(act,tries,b,o.id);if(tries>=2){done=true;play([Tx(MS.was),...tell]);feedback(false,'It is '+(o.sum||o.ans),next,3200)}else{val='';show();play([Tx(o.hint||MS.tryPic)]);feedback(false,'Try again!',()=>armHint(null),900)}}}};
+const show=()=>{const v=$('.mval');if(v)v.textContent=face()};
 if(o.mount)o.mount(pad(),H1);else{view(`${bubble(guide(),`<p class="say-t">${esc(o.ask)}</p>`,hearBtn())}<div class="mbox">${o.pic}</div>${pad()}`,H1,'.mkeys button',20000);hear()}}
 
 // Gem Jars: tens and ones. The three questions of a turn are: count them, make the number, put numbers in order
@@ -893,6 +900,78 @@ dragKit({sel:'.mpile .mput',drop:'.mplate',onDrop:(s,t)=>give(+t.dataset.k)})};
 const each=()=>{const plates=on.map((c,k)=>`<div class="mplate"><b>${GUESTS[k]}</b><span>${count(c,`<i style="font-style:normal">${B}</i>`)}</span></div>`).join('');mathPad(tries?'':'mfeast',{ask:MS.each,pic:plates,ans:e,sum:`${n} shared by ${f} is ${e} each`},next)};
 draw();play([Tx(MS.share)])}
 
+// Camp Shop: Australian money. Money is counted in dollars ('d') or in cents ('c'), never mixed: that is Year 3 work.
+// For each level: [the usual kinds, the Challenge kinds], each kind as [unit, coins and notes, least, most]
+const SH=D.MATH.shop,SILVER=[5,10,20,50],KINDS=[
+[[['d',[1,2],3,10]],[['c',[10,20],20,60]]],
+[[['d',[1,2],5,12],['c',[10,20],20,70]],[['c',SILVER,25,95]]],
+[[['c',SILVER,25,95],['d',[1,2,5],8,20]],[['d',[1,2,5,10,20],21,50]]],
+[[['c',SILVER,35,95],['d',[1,2,5,10],12,35]],[['d',[1,2,5,10,20],31,80]]],
+[[['c',SILVER,55,95],['d',[1,2,5,10,20],20,60]],[['d',[1,2,5,10,20,50],51,120]]]];
+const MM={d1:25,d2:20.5,c5:19.4,c10:23.6,c20:28.7,c50:31.7},NOTE={5:'#d9a3c7',10:'#8fb8e8',20:'#f0a08a',50:'#f2d469'};
+const cash=(u,n)=>u==='d'?'$'+n:n+'c',unit=(u,n)=>Tx(u==='c'?SH.cents:n===1?SH.dollar:SH.dollars),sayCash=(u,n)=>[Nu(n),unit(u,n)];
+// the coins keep their real sizes next to each other (a 2 dollar coin is smaller than a 1 dollar coin) and the 50 cent coin has 12 sides
+function moneySVG(u,v){if(u==='d'&&v>=5)return `<svg class="mnote" style="width:118px" viewBox="0 0 118 58" role="img" aria-label="${v} dollar note"><rect x="2" y="2" width="114" height="54" rx="7" fill="${NOTE[v]}" stroke="#5b4a72" stroke-width="3"/><circle cx="92" cy="29" r="14" fill="#fff" opacity=".55"/><text x="42" y="40" font-size="31" font-weight="700" text-anchor="middle" fill="#33224d" font-family="Fredoka,sans-serif">$${v}</text></svg>`;
+const w=Math.round(MM[u+v]*3.1),gold=u==='d',f=gold?'#f3c74b':'#d5dbe3',l=gold?'#9a7415':'#77818f',pts=Array.from({length:12},(_,i)=>{const a=(i+.5)*Math.PI/6;return (50+47*Math.cos(a)).toFixed(1)+','+(50+47*Math.sin(a)).toFixed(1)}).join(' ');
+return `<svg class="mcoin" style="width:${w}px" viewBox="0 0 100 100" role="img" aria-label="${v} ${gold?'dollar':'cent'} coin">${u+v==='c50'?`<polygon points="${pts}" fill="${f}" stroke="${l}" stroke-width="5"/>`:`<circle cx="50" cy="50" r="46" fill="${f}" stroke="${l}" stroke-width="5"/><circle cx="50" cy="50" r="38" fill="none" stroke="#fff" stroke-width="2" opacity=".7"/>`}<text x="50" y="${v>9?63:65}" font-size="${v>9?38:44}" font-weight="700" text-anchor="middle" fill="#33224d" font-family="Fredoka,sans-serif">${cash(u,v)}</text></svg>`}
+const total=a=>a.reduce((x,y)=>x+y,0),moneyRow=(u,a)=>[...a].sort((x,y)=>y-x).map(v=>moneySVG(u,v)).join('');
+// some coins that add up to an amount this kind allows, at most max of them
+function someMoney([,dens,lo,hi],max){for(let g=0;g<400;g++){const a=[],n=rnd(2,max);while(a.length<n&&total(a)<lo||a.length<2)a.push(pick(dens));if(total(a)>=lo&&total(a)<=hi&&a.length<=max)return a}return [dens[0],dens[1]]}
+const fewest=(n,dens)=>{const out=[];[...dens].sort((a,b)=>b-a).forEach(d=>{while(n>=d){out.push(d);n-=d}});return out};
+const goods=u=>pick(D.MATH.goods[u]),priced=(e,t)=>`<span class="mgood"><b>${e}</b><i>${t}</i></span>`;
+function shopItem(i,next){const L=lvl('mshop'),star=mathStar('mshop'),K=pick(KINDS[L-1][star?1:0]),u=K[0];
+if(i%3===1)return shopPay(K,next);
+if(i%3===2&&star)return shopSum(L,next);
+if(i%3===2)return shopMore(K,next);
+const a=someMoney(K,u==='c'?6:7),n=total(a);mathPad('mshop',{ask:SH.count,pic:moneyRow(u,a),ans:n,u,sum:[...a].sort((x,y)=>y-x).map(v=>cash(u,v)).join(' + ')+' = '+cash(u,n),hint:SH.big},next)}
+// a Challenge: two prices together, or the change
+function shopSum(L,next){if(L===1){const a=rnd(1,6),b=rnd(1,9-a);return mathPad('mshop',{ask:SH.both,pic:priced(goods('d'),'$'+a)+'<span class="mbig">+</span>'+priced(goods('d'),'$'+b),ans:a+b,u:'d',sum:`$${a} + $${b} = $${a+b}`},next)}
+const pay=L===2?10:L===3?20:pick([20,50]),price=pay===50?5*rnd(2,9):rnd(pay===10?2:6,pay-1);
+mathPad('mshop',{ask:SH.change,say:[Tx(SH.costs),...sayCash('d',price),Tx(SH.pays),...sayCash('d',pay)],pic:`${priced(goods('d'),'$'+price)}<span class="small mpays">You pay</span>${moneySVG('d',pay)}`,ans:pay-price,u:'d',sum:`$${pay} − $${price} = $${pay-price}`},next)}
+// two purses. More coins do not always mean more money
+function shopMore(K,next){const u=K[0];let a,b,g=0;do{a=someMoney(K,6);b=someMoney(K,6)}while(g++<300&&(total(a)===total(b)||g<200&&(total(a)>total(b))!==(a.length<b.length)&&Math.random()<.97));
+mathChoose('mshop',{ask:SH.more,opts:[a,b].map(x=>({k:total(x),html:`<span class="mpurse">${moneyRow(u,x)}</span>`})),ans:Math.max(total(a),total(b)),sum:`${cash(u,Math.max(total(a),total(b)))} is more than ${cash(u,Math.min(total(a),total(b)))}`,yes:k=>sayCash(u,k),cls:'mpurses'},next)}
+// put the right money on the counter; any coins that make the price are fine
+function shopPay(K,next){const [u,dens]=K,n=total(someMoney(K,6)),on=[],e=goods(u);let tries=0,done=false;const say=()=>play([Tx(SH.costs),...sayCash(u,n),Tx(SH.pay)]);
+const put=v=>{if(done||on.length>=20)return;on.push(v);on.sort((a,b)=>b-a);sfx('tap');draw()};
+const draw=()=>{view(`${bubble(guide(),`<p class="say-t">${esc(SH.pay)}</p>`,hearBtn())}<div class="mbox">${priced(e,cash(u,n))}<span class="mtill">${dens.map(v=>`<button class="mput" data-a="put" data-v="${v}">${moneySVG(u,v)}</button>`).join('')}</span><div class="mchest" aria-label="counter">${on.length?on.map((v,j)=>`<button class="mput" data-a="out" data-j="${j}">${moneySVG(u,v)}</button>`).join(''):'<span class="small">Tap or drag your money here. Tap it again to take it back.</span>'}</div></div><div class="row"><button class="btn" data-a="clear" ${on.length?'':'disabled'}>Start again</button><button class="btn go big" data-a="chk" ${on.length?'':'disabled'}>Pay</button></div>`,{
+hear:say,put:b=>put(+b.dataset.v),out:b=>{if(done)return;on.splice(+b.dataset.j,1);sfx('tap');draw()},clear:()=>{if(done)return;on.length=0;draw()},
+chk:b=>{if(done||!on.length)return;const got=total(on);if(got===n){done=true;mathWin('mshop',tries,$('.mchest'),[...sayCash(u,n),Tx(SH.thanks)],on.length>1&&on.length<7?on.map(v=>cash(u,v)).join(' + ')+' = '+cash(u,n):'Sold!',next,null,2800)}
+else{tries++;mathMiss('mshop',tries,b);if(tries>=2){done=true;$('.mchest').innerHTML=moneyRow(u,fewest(n,dens));play([Tx(SH.oneWay),...sayCash(u,n)]);feedback(false,'This is '+cash(u,n),next,3400)}else{play([Tx(got>n?SH.tooMuch:SH.tooLittle)]);feedback(false,`That is ${cash(u,got)}. It costs ${cash(u,n)}.`,null,2300)}}}},'.mtill .mput',18000);
+dragKit({sel:'.mtill .mput',drop:'.mchest',onDrop:s=>put(+s.dataset.v)})};draw();say()}
+// one question with pictures or words to tap. o: ask, say, pic, opts [{k,html}], ans, sum, yes(k) = what to say when it is right
+function mathChoose(act,o,next){let tries=0,done=false;const hear=()=>play([...(o.say||[]),Tx(o.ask)]);
+view(`${bubble(guide(),`${o.top||''}<p class="say-t">${esc(o.ask)}</p>`,hearBtn())}${o.pic?`<div class="mbox">${o.pic}</div>`:''}<div class="opts big ${o.cls||''}">${shuffle(o.opts).map(x=>`<button class="opt" data-a="mc" data-k="${x.k}">${x.html}</button>`).join('')}</div>`,{hear,
+mc:b=>{if(done||b.disabled)return;if(b.dataset.k===String(o.ans)){done=true;b.classList.add('right');mathWin(act,tries,b,[...o.yes(o.ans),Tx(pick(D.PRAISE))],o.sum,next,null,2600)}
+else{tries++;mathMiss(act,tries,b);b.disabled=true;if(tries>=2||o.opts.length<3){done=true;const r=[...document.querySelectorAll('.opt')].find(x=>x.dataset.k===String(o.ans));if(r)r.classList.add('glow');play([Tx(MS.was),...o.yes(o.ans)]);feedback(false,o.sum,next,3200)}else play([Tx(D.P.tryAgain)])}}},'.opt:not([disabled])',18000);hear()}
+
+// Camp Clock: a time is [hour, minutes]. Year 1 and 2 read the hour, the half hour and the quarter hour
+const timeText=([h,m])=>m===0?`${h} o'clock`:m===45?`quarter to ${h%12+1}`:`${m===30?'half':'quarter'} past ${h}`,digital=([h,m])=>h+':'+String(m).padStart(2,'0'),after=([h,m],add)=>{const t=(h%12*60+m+add)%720;return [Math.floor(t/60)||12,t%60]};
+const MINS=[[[0],[30]],[[0,30],[15]],[[30,15],[45]],[[0,15,30,45],[15,45]],[[15,30,45],[15,45]]];
+function clockSVG([h,m],cls){const at=(d,r)=>[100+r*Math.sin(d*Math.PI/180),100-r*Math.cos(d*Math.PI/180)].map(x=>x.toFixed(1));
+return `<svg class="mclock ${cls||''}" viewBox="0 0 200 200" role="img" aria-label="clock"><circle cx="100" cy="100" r="95" fill="#fff" stroke="#b066ff" stroke-width="7"/>${Array.from({length:60},(_,i)=>{const a=at(i*6,89),b=at(i*6,i%5?85:81);return `<path d="M${a} L${b}" stroke="#8a7aa5" stroke-width="${i%5?1:3}"/>`}).join('')}${Array.from({length:12},(_,i)=>{const p=at((i+1)*30,71);return `<text x="${p[0]}" y="${+p[1]+7.500}" font-size="21" font-weight="700" text-anchor="middle" fill="#3b2160" font-family="Fredoka,sans-serif">${i+1}</text>`}).join('')}
+<line class="hh" x1="100" y1="100" x2="100" y2="66" stroke="#3b2160" stroke-width="10" stroke-linecap="round" transform="rotate(${h%12*30+m/2} 100 100)"/><line class="mh" x1="100" y1="100" x2="100" y2="42" stroke="#ff5fae" stroke-width="6" stroke-linecap="round" transform="rotate(${m*6} 100 100)"/><circle cx="100" cy="100" r="7" fill="#3b2160"/></svg>`}
+// two wrong times: the hour next door (the usual slip when the short hand is between two numbers) and the same hour with other minutes
+function wrongTimes(t,mins){const [h,m]=t,out=[],add=x=>{if(out.length<2&&![t,...out].some(y=>y+''===x+''))out.push(x)};add(after(t,m>=30?60:pick([60,660])));shuffle(mins).forEach(x=>{if(x!==m)add([h,x])});add(after(t,m>=30?660:120));add(after(t,180));return out}
+function clockItem(i,next){const L=lvl('mclock'),star=mathStar('mclock'),mins=MINS[L-1][star?1:0],known=[...new Set([...MINS[L-1][0],...mins])],t=[rnd(1,12),pick(mins)],yes=k=>[Tx(k)],end=x=>`${timeText(x)} is ${digital(x)}`;
+if(i%3===1)return clockSet(t,known.some(m=>m%30)?15:30,next);
+if(i%3===2){if(star||L===5&&Math.random()<.5){const go=L===1?[rnd(1,11),0]:[rnd(1,11),pick(L===2?[0,30]:[0,15,30,45])],add=L<=2?pick([60,120]):pick([30,60,30]),e=after(go,add),w=[after(go,0),after(e,60),after(e,add===30?30:660)].filter((x,k,a)=>x+''!==e+''&&a.findIndex(y=>y+''===x+'')===k).slice(0,2),lead=pick(SH.starts),long=SH[add===30?'half':add===60?'hour':'hours'];
+return mathChoose('mclock',{ask:SH.ends,say:[Tx(lead),Tx(timeText(go)),Tx(long)],top:`<p class="say-t">${esc(lead)} ${esc(timeText(go))}. ${esc(long)}</p>`,pic:clockSVG(go,'mid'),opts:[e,...w].map(x=>({k:timeText(x),html:esc(timeText(x))})),ans:timeText(e),sum:`It ends at ${timeText(e)}`,yes,cls:'mtimes'},next)}
+const ev=pick(D.MATH.day),h=[pick(ev[1]),pick(mins)];
+return mathChoose('mclock',{ask:SH.which,say:[Tx(ev[0]),Tx(timeText(h))],top:`<p class="say-t">${ev[2]} ${esc(ev[0])} ${esc(timeText(h))}.</p>`,opts:[h,...wrongTimes(h,known)].map(x=>({k:timeText(x),html:clockSVG(x,'pickc')})),ans:timeText(h),sum:end(h),yes,cls:'mclocks'},next)}
+mathChoose('mclock',{ask:SH.time,pic:clockSVG(t),opts:[t,...wrongTimes(t,known)].map(x=>({k:timeText(x),html:esc(timeText(x))})),ans:timeText(t),sum:end(t),yes,cls:'mtimes'},next)}
+// she turns the hands herself: by dragging one round, or with the two buttons. The short hand creeps on with the minutes, like on a real clock
+function clockSet(t,snap,next){let h=12,m=0,tries=0,done=false,hand=null;if(t[0]===12&&t[1]===0)h=6;const say=()=>play([Tx(SH.set),Tx(timeText(t))]);
+view(`${bubble(guide(),`<p class="say-t">${esc(SH.set)} <b class="bigl">${esc(timeText(t))}</b></p>`,hearBtn())}<div class="mbox mset">${clockSVG([h,m],'turn')}<div class="mhands"><button class="btn" data-a="hr"><i class="hs"></i>Move the short hand</button><button class="btn" data-a="mn"><i class="hl"></i>Move the long hand</button><p class="small">You can also drag the hands. The short hand shows the hour.</p></div></div><div class="row"><button class="btn go big" data-a="chk">Done</button></div>`,{hear:say,
+hr:()=>{if(done)return;h=h%12+1;sfx('tap');show()},mn:()=>{if(done)return;m=(m+snap)%60;sfx('tap');show()},
+chk:b=>{if(done)return;if(h===t[0]&&m===t[1]){done=true;mathWin('mclock',tries,$('.mclock'),[Tx(timeText(t)),Tx(pick(D.PRAISE))],`${timeText(t)} is ${digital(t)}`,next,null,2600)}
+else{tries++;mathMiss('mclock',tries,b);if(tries>=2){done=true;[h,m]=t;show();play([Tx(SH.shows),Tx(timeText(t))]);feedback(false,'This is '+timeText(t),next,3400)}else{play([Tx(SH.shows),Tx(timeText([h,m])),Tx(D.P.tryAgain)]);feedback(false,`That is ${timeText([h,m])}.`,null,2300)}}}},'.mhands .btn',18000);
+const c=$('.mclock'),show=()=>{c.querySelector('.hh').setAttribute('transform',`rotate(${h%12*30+m/2} 100 100)`);c.querySelector('.mh').setAttribute('transform',`rotate(${m*6} 100 100)`)};
+const where=e=>{const r=c.getBoundingClientRect(),x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2;return {a:(Math.atan2(x,-y)*180/Math.PI+360)%360,r:Math.hypot(x,y)/r.width*200}},gap=(a,b)=>Math.min(Math.abs(a-b),360-Math.abs(a-b));
+let pid=null;c.addEventListener('pointerdown',e=>{if(done||pid!==null)return;const p=where(e),dh=gap(p.a,h%12*30+m/2),dm=gap(p.a,m*6);hand=Math.abs(dh-dm)<12?(p.r>44?'m':'h'):dh<dm?'h':'m';if(Math.min(dh,dm)>40){hand=null;return}pid=e.pointerId;try{c.setPointerCapture(pid)}catch(x){}});
+c.addEventListener('pointermove',e=>{if(e.pointerId!==pid||done||!hand)return;const a=where(e).a,o=h+':'+m;if(hand==='m')m=Math.round(a/6/snap)*snap%60;else h=(Math.round((a-m/2)/30)+12)%12||12;if(o!==h+':'+m){sfx('tap');show()}});
+['pointerup','pointercancel'].forEach(k=>c.addEventListener(k,e=>{if(e.pointerId===pid){pid=null;hand=null}}));say()}
+
 // Torch Maths: a number story in the dark
 function torchMaths(i,next){const {it}=pickMix('mtorch','mtorch',D.MATH.torch),[text,q,ans,sum]=it;let asked=false;
 mathPad('mtorch',{ask:q,ans,sum,id:text,hint:D.P.tryAgain,right:()=>light.open(),mount:(pad,h)=>{const h2=Object.assign({},h,{hear:()=>{play(asked?[Tx(text),Tx(q)]:[Tx(text)]);light.full()},ready:()=>{asked=true;$('.tq').innerHTML=`<p class="q sc-q">${words(q)}</p>${pad}`;armHint(null);play([Tx(q)])}});view(bubble(guide(),`${darkBox(text)}<div class="tq">${torchWait}</div>`,hearBtn()),h2)}},next);
@@ -901,7 +980,7 @@ const light=torchLight(()=>{sfx('gem');$('.tq').innerHTML='<div class="row"><but
 // the number test, once, before the first number game: two right at a step (a third try after one slip) moves to the next
 function mathCheck(cb){let t=1,k=0,right=0,passed=0,n=0;STAR=false;
 const ask=()=>{if(k>=2&&(right>=2||k>=3||right===0)){if(right>=2){passed=t;t++}else t=9;k=0;right=0}
-if(t>4){MATHS.forEach(a=>{A.lv[a]=passed+1;A.recent[a]=[]});A.mplaced=true;save();view(`<div class="card big-card" style="margin:20px auto">${uniSVG(A.uni,'jump')}<h1>${esc(MS.ready)}</h1><div class="row"><button class="btn go big" data-a="go">Let's go!</button></div></div>`,{go:cb});play([Tx(MS.ready)]);return}
+if(t>4){MATHS.forEach(a=>{A.lv[a]=/^m(shop|clock)$/.test(a)?Math.min(2,passed+1):passed+1;A.recent[a]=[]});A.mplaced=true;save();view(`<div class="card big-card" style="margin:20px auto">${uniSVG(A.uni,'jump')}<h1>${esc(MS.ready)}</h1><div class="row"><button class="btn go big" data-a="go">Let's go!</button></div></div>`,{go:cb});play([Tx(MS.ready)]);return}
 const [say,show,ans,bad]=D.MATH.check[t][k];let picked=false;sess.label='Number test';
 view(`${bubble(guide(),`<p class="say-t">${esc(say)}</p>`,hearBtn())}<div class="mbox"><span class="mbig">${esc(show)}</span></div><div class="opts big">${shuffle([ans,...bad]).map(x=>`<button class="opt" data-a="pk" data-n="${x}">${x}</button>`).join('')}</div>`,{hear:()=>play([Tx(say)]),
 pk:b=>{if(picked)return;picked=true;if(+b.dataset.n===ans)right++;k++;n++;feedback(true,'Thank you!',ask,500)}});play(n?[Tx(say)]:[Tx(MS.check),Tx(say)])};ask()}
@@ -1120,7 +1199,7 @@ const GAMES={memory:[memoryGame,'Memory Cards','🃏'],ispy:[ispyGame,'I Spy','�
 const GAME_ORDER=['memory','ispy','feed','rhyme','missing','silly'];
 function gamesMenu(){sess=null;render(`<div class="world done-screen"><div class="card big-card games"><h1>Fun games</h1><p>${esc(D.P.gamesPick)}</p>
 <div class="gamepick">${GAME_ORDER.map(g=>`<button class="gp" data-a="g" data-g="${g}"><span>${GAMES[g][2]}</span>${GAMES[g][1]}</button>`).join('')}<button class="gp" data-a="g" data-g="torch"><span>🔦</span>Torch Story</button></div>
-<h2>Number games</h2><div class="gamepick">${[['mjar','🫙'],['mstep','🔢'],['mbridge','🌉'],['mfeast','🍓'],['mtorch','🔦']].map(([g,e])=>`<button class="gp" data-a="g" data-g="${g}"><span>${e}</span>${ACTS[g]}</button>`).join('')}</div>
+<h2>Number games</h2><div class="gamepick">${[['mjar','🫙'],['mstep','🔢'],['mbridge','🌉'],['mfeast','🍓'],['mshop','🪙'],['mclock','🕒'],['mtorch','🔦']].map(([g,e])=>`<button class="gp" data-a="g" data-g="${g}"><span>${e}</span>${ACTS[g]}</button>`).join('')}</div>
 <div class="row"><button class="btn" data-a="home">Home</button></div></div></div>`,{g:b=>{unlock();preload();startGame(b.dataset.g)}});play([Tx(D.P.gamesPick)])}
 function startGame(g){const ni=nextIdx();const ci=ni===null?D.CHAPTERS.length-1:ni;sess={ci,c:D.CHAPTERS[ci],step:0,earned:0,mult:1,part:0,first:false,steps:[TRIALS[g]?{t:g}:{g}],solo:true};clockOn();runStep()}
 // the first time she plays each day: up to five missed words from the days before
@@ -1130,7 +1209,7 @@ render(`<div class="world done-screen"><div class="card big-card">${uniSVG(A.uni
 function soloEnd(){endTime();const e=sess.earned;sess=null;sfx('fanfare');
 render(`<div class="world done-screen"><div class="card big-card">${uniSVG(A.uni,'jump')}<h1>Well done!</h1><div class="earned"><span class="star"></span>${e} stars</div>
 <div class="row"><button class="btn go big" data-a="more">Play another game</button><button class="btn" data-a="home">Home</button></div></div></div>`,{more:()=>gamesMenu()})}
-const TRIALS={stones:[stonesItem,'Stepping Stones'],spell:[spellItem,'Magic Spells'],fly:[flyItem,'Catch the Word'],path:[pathItem,'Read the Signs'],riddle:[riddleItem,'Riddle Time'],build:[buildItem,'Build a Sentence'],torch:[torchItem,'Torch Story'],mjar:[jarItem,'Gem Jars'],mstep:[stepItem,'Number Stones'],mbridge:[bridgeItem,'Mend the Bridge'],mfeast:[feastItem,'Fair Feast'],mtorch:[torchMaths,'Torch Maths']};
+const TRIALS={stones:[stonesItem,'Stepping Stones'],spell:[spellItem,'Magic Spells'],fly:[flyItem,'Catch the Word'],path:[pathItem,'Read the Signs'],riddle:[riddleItem,'Riddle Time'],build:[buildItem,'Build a Sentence'],torch:[torchItem,'Torch Story'],mjar:[jarItem,'Gem Jars'],mstep:[stepItem,'Number Stones'],mbridge:[bridgeItem,'Mend the Bridge'],mfeast:[feastItem,'Fair Feast'],mshop:[shopItem,'Camp Shop'],mclock:[clockItem,'Camp Clock'],mtorch:[torchMaths,'Torch Maths']};
 
 // ---------- chapters ----------
 // a chapter she left part way through waits in A.prog, with the step she was on

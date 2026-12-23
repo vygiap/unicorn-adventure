@@ -41,3 +41,7 @@ the number game changes. The maths levels come from the number test, which can b
 
 more-maths, more-torch, more-build3, more-path3, more-riddle3, more-scout5 and more-trail-rocky2 are loaded only when needed;
 extra13 is always loaded.
+
+Camp Shop and Camp Clock (shopItem, clockItem) also make their own questions. KINDS lists the coins, notes and amounts for each
+level; dollars and cents are never mixed in one question. MINS lists the minutes she reads at each level: Year 1 is the hour, Year 2 adds
+the half hour and the quarter hour. Their voice lines are in MATH.shop, MATH.day and MATH.times, sound file more-shop.mp3.
