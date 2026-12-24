@@ -136,6 +136,25 @@ button.w:active,button.w.hl{background:#ffe680}
 .sc-dark.tall{--y:40px}.tq{margin-top:10px}.tbar{height:14px;border-radius:7px;background:#e6d6fa;overflow:hidden;margin:6px 0 10px}.tbar i{display:block;height:100%;width:0;background:#ffc93c;transition:width .2s}
 .sc-dark .w.aim{background:#ffb3dc;box-shadow:0 0 0 3px #ff8fc8}.sc-dark .w.proof{background:#b9f0b4;box-shadow:0 0 0 4px #b9f0b4}.tq .say-t{margin:2px 0 8px}
 
+/* Torch Detective */
+.dt-btn{background:#27306b;border-color:#ffd84d;color:#fff;font-size:22px;padding:12px 30px}
+.dt-stage{max-width:1080px}.world:has(.dt-stage){padding-bottom:8px}.dt-stage{padding-top:0}.sc-castle .dt-note{color:var(--ink)}
+.dt-cases{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.dt-case{display:flex;flex-direction:column;align-items:center;gap:4px;background:#fff6d8;border:4px solid #e0a92e;border-radius:18px;box-shadow:0 7px 0 #9a6f12;padding:14px 8px;line-height:1.2}.dt-case b{font:600 22px/1.15 Fredoka,sans-serif;flex:1;display:grid;place-items:center}
+.dt-e{font-size:56px;line-height:1.1}.dt-found{display:flex;gap:6px;margin-top:2px}.dt-found .off{background:#dccfa6}
+.dt-cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.dt-cards.n5{grid-template-columns:repeat(5,minmax(0,1fr))}
+.dt-card{position:relative}.dt-who{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;gap:3px;background:#fff;border:4px solid #d6bdf7;border-radius:20px;padding:8px 6px 10px;line-height:1.2;font-size:clamp(16px,2vw,20px)}.dt-who b{font:600 22px Fredoka,sans-serif;color:var(--acc2)}
+.dt-pic{height:min(13vh,104px);display:block}.dt-pic svg{height:100%;width:auto;display:block}
+.dt-fact{width:100%;border-top:2px solid #eee3fb;padding:4px 2px 2px;text-align:center}.dt-fact.look{background:#ffe680;border-radius:8px}
+.dt-hear{position:absolute;top:2px;right:2px;width:44px;height:44px;font-size:20px}
+.dt-cards.pick .dt-card:not(.gone) .dt-who{border-color:var(--acc);box-shadow:0 5px 0 #c9a7f5}
+.dt-card.sel .dt-who{border-color:#e8505b!important;background:#ffecee}.dt-card.sel::after{content:"✕";position:absolute;left:8px;top:4px;font:700 38px/1 Fredoka,sans-serif;color:#e8505b;pointer-events:none}
+.dt-card.gone .dt-who{opacity:.38;filter:grayscale(1)}.dt-card.gone::after{content:"Not me!";position:absolute;left:50%;top:26%;transform:translateX(-50%) rotate(-10deg);white-space:nowrap;background:#4fae5b;color:#fff;border-radius:10px;padding:4px 14px;font:600 20px Fredoka,sans-serif;pointer-events:none}
+.dt-card.found .dt-who{border-color:#ffd84d;box-shadow:0 0 0 5px #ffd84d}
+.dt-note::before{display:none}.dt-note .row{margin:8px 0 2px}.dt-note .say-t{text-align:center}.dt-sum{font:700 30px Fredoka,sans-serif;text-align:center;color:#2f8a3c;margin:4px 0}.dt-why{justify-content:center}
+.dt-end{max-width:760px}.dt-end .passage{justify-content:center}.dt-duo{display:flex;justify-content:center;align-items:flex-end;gap:14px}.dt-duo .uni,.dt-duo .fr svg{height:150px;width:auto}
+@media (max-width:640px){.dt-cases{grid-template-columns:1fr 1fr}.dt-cards,.dt-cards.n5{grid-template-columns:1fr 1fr}}
+
 /* maths */
 .mbox{background:#fff;border-radius:28px;padding:16px;margin:0 0 12px;box-shadow:0 8px 24px rgba(90,50,140,.12);display:flex;flex-wrap:wrap;gap:12px 16px;justify-content:center;align-items:center;min-height:150px}
 .mjar{width:78px;height:auto;display:block}.mcrate{width:128px;height:auto;display:block}.mgem{width:34px;height:auto;display:block}.mloose{display:grid;grid-template-columns:repeat(5,34px);gap:6px}
@@ -422,7 +441,7 @@ button.w:active,button.w.hl{background:#ffe680}
 {
 // The same number is in data.js. Just after an update an iPad can hold the new page and an old data.js, so then all the
 // scripts are fetched again before the game starts. Raise both numbers with every release (see tools/README.md).
-const VERSION=10,SAME=D.VERSION===VERSION;
+const VERSION=11,SAME=D.VERSION===VERSION;
 if(!SAME){let again=false;try{again=sessionStorage.getItem('fresh')!==String(VERSION);sessionStorage.setItem('fresh',VERSION)}catch(e){}
 if(again){Promise.all(['./','data.js','characters.js','camp.js','scouts.js'].map(f=>fetch(f,{cache:'reload'}))).catch(()=>{}).then(()=>location.reload());throw new Error('Fetching the new version')}}
 // ---------- helpers ----------
@@ -450,6 +469,7 @@ if(!A||!A.uni){A=blank();try{const o=JSON.parse(localStorage.getItem('reading-ga
 // everything newer than the first version gets its starting values here, for old saves and after a reset
 function fillIn(){A.qn=A.qn||{};A.mix=A.mix||[];A.prog=A.prog||{};A.own=A.own||{};
 A.scout=Object.assign({gems:0,plays:0,course:'camp',level:2,seen:[],badges:[],bests:{},ways:[],music:true},A.scout);A.scout.routes=Object.assign({creek:[],rocky:[]},A.scout.routes);if(A.scout.best&&!A.scout.bests.camp)A.scout.bests.camp=A.scout.best;
+A.detect=Object.assign({solved:{},last:{},now:null},A.detect);
 A.camp=Object.assign({open:false,home:'tent',paint:0,got:{},uni:[655,690],task:null,built:0,day:'',jobs:0},A.camp);
 // Silly or Sensible used to share the level of Read the Signs
 // Camp Shop and Camp Clock came later than the number test, and the test does not ask about money or time
@@ -481,7 +501,7 @@ p.job=()=>AU.loading[i]!==p?(no(0),Promise.resolve()):fetch('audio/'+AU.man.spri
 AU.loading[i]=p;if(now)LQ.unshift(p.job);else LQ.push(p.job);pump();return p}
 function clip(sp,st,d){const a=Math.floor(st*sp.rate),n=Math.max(1,Math.min(sp.d.length-a,Math.ceil(d*sp.rate))),b=AU.ctx.createBuffer(1,n,sp.rate),o=b.getChannelData(0);for(let k=0;k<n;k++)o[k]=sp.d[a+k]/32767;return b}
 // files used by one activity only: they load for it and are dropped afterwards
-const LAZY=[['scout',/^(more-scout|extra[678]\.)/],['creek',/^more-trail-creek/],['rocky',/^more-trail-rocky/],['trail',/^more-trail/],['camp',/^(more-camp|extra9\.)/],['path',/^more-path/],['riddle',/^more-riddle/],['build',/^more-build/],['torch',/^more-torch/],['maths',/^more-(maths|shop)/]];
+const LAZY=[['scout',/^(more-scout|extra[678]\.)/],['creek',/^more-trail-creek/],['rocky',/^more-trail-rocky/],['trail',/^more-trail/],['camp',/^(more-camp|extra9\.)/],['path',/^more-path/],['riddle',/^more-riddle/],['build',/^more-build/],['torch',/^more-torch/],['detecta',/^more-detect-a/],['detectb',/^more-detect-b/],['detect',/^more-detect/],['maths',/^more-(maths|shop)/]];
 // story voices: tale-c1 = chapter 1 at the easy and stretch levels, tale1-Luna = easy sentences with that name in them
 const lazyFor=n=>/^tale/.test(n)?n.slice(0,-4):(LAZY.find(l=>l[1].test(n))||[])[0];
 function preload(){if(!AU.man||!actx())return;AU.man.sprites.forEach((n,i)=>{if(!lazyFor(n)&&(!/^(story|branch)-/.test(n)||n.endsWith('-'+A.uni.name+'.mp3')&&lvl('question')>1))loadSprite(i).catch(()=>{})})}
@@ -805,6 +825,67 @@ let miss=0;const prove=()=>{part='proof';$('.tq').innerHTML=`<p class="say-t">${
 const light=torchLight(()=>{sfx('gem');$('.tq').innerHTML='<div class="row"><button class="btn go big" data-a="ready">I have read it!</button></div>';armHint('[data-a=ready]',9000)});
 play([Tx(o.say)])}
 function torchItem(i,next){const {it}=pickMix('torch','torch',D.TORCH);torchRun({it,from:'torch',say:D.P.torch,think:()=>react(false),mount:(html,h)=>view(bubble(guide(),html,hearBtn()),h),done:()=>next()})}
+
+// ---------- Torch Detective ----------
+// A case: meet the friends, then three clues in the dark. Each clue rules friends out by the facts on their cards. The last friend tells a story, and she shines the torch on the words that give the secret away.
+// A.detect: solved = the endings she has found for each case, now = the case she is in the middle of. The answers count on the Parents page, but do not move a level.
+const DT=D.DETECT,DTL=['','Easy','Middle','Tricky'];
+const foundOf=c=>A.detect.solved[c.id]||[],foundAll=()=>DT.cases.reduce((n,c)=>n+foundOf(c).length,0),endsAll=()=>DT.cases.reduce((n,c)=>n+c.ends.length,0);
+function detectNote(sk,ok){const bump=o=>{const x=o[sk]||(o[sk]={a:0,c:0});x.a++;if(ok)x.c++};bump(A.stats);const d=dayRec();bump(d.k=d.k||{});save()}
+function detectMenu(){hush();endTime();sess=null;STAR=false;lazyAudio('detect');const now=A.detect.now;
+render(`<div class="world sc-castle"><header class="bar"><button class="btn" data-a="home">Home</button><div class="prog"><b>🔦 Torch Detective</b><span>${foundAll()} of ${endsAll()} mysteries solved</span></div><div class="purse">${purse()}</div></header><main class="stage dt-stage"><p class="lead">${esc(DT.say.pick)}</p>
+<div class="dt-cases">${DT.cases.map((c,i)=>{const n=foundOf(c).length;return `<button class="dt-case" data-a="case" data-i="${i}"><span class="dt-e">${c.e}</span><b>${esc(c.n)}</b><span class="small">${DTL[c.lv]}${now&&now.id===c.id?' · Carry on':''}</span><span class="dt-found" role="img" aria-label="${n} of ${c.ends.length} endings found">${c.ends.map((_,k)=>`<i class="star${k<n?'':' off'}"></i>`).join('')}</span></button>`}).join('')}</div></main></div>`,{case:b=>detectCase(DT.cases[+b.dataset.i])});play([Tx(DT.say.pick)])}
+// the first ending she has not found yet; when she has them all, the one she did not play last
+function detectCase(c){const now=A.detect.now,on=now&&now.id===c.id&&c.ends[now.e]?now:null,got=foundOf(c),fresh=c.ends.findIndex((_,k)=>!got.includes(k)),e=on?on.e:fresh>=0?fresh:((A.detect.last[c.id]||0)+1)%c.ends.length;
+const ni=nextIdx(),ci=ni===null?D.CHAPTERS.length-1:ni;sess={ci,c:D.CHAPTERS[ci],step:0,earned:0,mult:1,part:0,first:false,steps:[],solo:true};clockOn();lazyAudio('detect','maths',DT.cases.indexOf(c)<4?'detecta':'detectb');
+const S={c,E:c.ends[e],e,k:0,out:new Set(),order:shuffle(Object.keys(c.who))};
+if(on)while(S.k<Math.min(on.k,S.E.clues.length)){misfits(S).forEach(w=>S.out.add(w));S.k++}
+A.detect.now={id:c.id,e,k:S.k};save();if(!S.k)detectIntro(S);else detectNext(S)}
+// the friends still in the running who do not fit the clue
+const misfits=S=>{const f=S.E.clues[S.k][1],me=S.c.who[S.E.who][f];return S.order.filter(w=>!S.out.has(w)&&S.c.who[w][f]!==me)};
+const dtName=w=>DT.names[w],dtSay=(S,w)=>[Tx(dtName(w)),...S.c.who[w].map(Tx)];
+const dtCards=S=>`<div class="dt-cards n${S.order.length}">${S.order.map(w=>`<div class="dt-card${S.out.has(w)?' gone':''}" data-w="${w}"><button class="dt-who" data-a="who" data-w="${w}"${S.out.has(w)?' disabled':''}><span class="dt-pic">${ART.friend(w,'happy')}</span><b>${dtName(w)}</b>${S.c.who[w].map((f,i)=>`<span class="dt-fact" data-f="${i}">${esc(f).replace(/ o&#39;/,'&nbsp;o&#39;')}</span>`).join('')}</button><button class="dt-hear" data-a="facts" data-w="${w}" aria-label="Read ${dtName(w)}'s card to me">🔊</button></div>`).join('')}</div>`;
+function detectView(S,label,main,h){render(`<div class="world sc-castle"><header class="bar"><button class="btn" data-a="cases">Cases</button><div class="prog"><b>${S.c.e} ${esc(S.c.n)}</b><div class="dots" role="img" aria-label="${S.k} of ${S.E.clues.length} clues used">${S.E.clues.map((_,i)=>`<i class="${i<S.k?'on':''}"></i>`).join('')}</div></div><div class="purse">${purse()}</div></header><main class="stage dt-stage">${dtCards(S)}<div class="say2 dt-note"><div class="who"><span>${label} ${starTag()}</span>${hearBtn()}</div>${main}</div></main></div>`,
+Object.assign({cases:()=>detectMenu(),who:b=>play(dtSay(S,b.dataset.w)),facts:b=>play(dtSay(S,b.dataset.w))},h))}
+function detectIntro(S){STAR=false;detectView(S,'The mystery',`<div class="passage">${words(S.c.intro)}</div><p class="say-t">${esc(DT.say.meet)}</p><div class="row"><button class="btn go big" data-a="go">Find a clue</button></div>`,{hear:()=>play([Tx(S.c.intro),Tx(DT.say.meet)]),go:()=>detectNext(S)});play([Tx(S.c.n),Tx(DT.say.meet)]);armHint('[data-a=go]',30000)}
+const detectNext=S=>S.k<S.E.clues.length?detectClue(S):detectLast(S);
+const dtStamp=(S,list)=>list.forEach(w=>{S.out.add(w);const e=$(`.dt-card[data-w="${w}"]`);if(!e)return;e.classList.remove('sel');e.classList.add('gone');e.querySelector('.dt-who').disabled=true});
+const dtRead='<div class="row"><button class="btn go big" data-a="ready">I have read it!</button></div>';
+function detectClue(S){STAR=false;const [text,f,why,sum]=S.E.clues[S.k],must=misfits(S);let part='read',helped=false,tries=0;
+const help=b=>{if(part!=='done')helped=true;play(dtSay(S,b.dataset.w))};
+detectView(S,`Clue ${S.k+1} of ${S.E.clues.length}`,`${darkBox(text)}<div class="tq">${torchWait}</div>`,{
+hear:()=>{if(part==='done')return play([Tx(why)]);helped=true;play(part==='sum'?[Tx(text),Tx(sum[0])]:part==='out'?[Tx(text),Tx(DT.say.out)]:[Tx(text)]);light.full()},facts:help,
+ready:()=>{light.open();if(sum)work();else rule()},
+who:b=>{if(part!=='out')return help(b);const e=b.parentNode,on=!e.classList.contains('sel');e.classList.toggle('sel',on);b.setAttribute('aria-pressed',on);sfx('tap');$('[data-a=check]').disabled=!$('.dt-card.sel')},
+check:b=>{if(part!=='out')return;const got=[...document.querySelectorAll('.dt-card.sel')].map(e=>e.dataset.w),ok=got.length===must.length&&must.every(w=>got.includes(w));
+if(!tries)detectNote('meaning',ok&&!helped);
+if(ok){earn(1);sfx('ok');sparkle(b);flyStar(b);return shut(true)}
+tries++;sfx('no');document.querySelectorAll(`.dt-card:not(.gone) .dt-fact[data-f="${f}"]`).forEach(x=>x.classList.add('look'));
+if(tries>=2)return shut(false);
+got.filter(w=>!must.includes(w)).forEach(w=>{const e=$(`.dt-card[data-w="${w}"]`);e.classList.remove('sel');e.querySelector('.dt-who').setAttribute('aria-pressed',false)});b.disabled=!$('.dt-card.sel');
+$('.tq .say-t').textContent=DT.say.look;play([Tx(DT.say.look)])},
+nx:()=>{hush();detectNext(S)}});
+// a clue with a number in it: work out the number first, then use it
+const work=()=>{part='sum';let noted=false;mathPad(null,{ask:sum[0],ans:sum[1],sum:sum[2],hint:D.P.tryAgain,mount:(pad,h)=>{const chk=h.chk;Object.assign(H,h,{hear:H.hear,chk:b=>{const v=$('.mval').textContent;if(!noted&&/\d/.test(v)){noted=true;detectNote('maths',+v===sum[1])}chk(b)}});$('.tq').innerHTML=`<p class="q sc-q">${words(sum[0])}</p>${pad}`;armHint(null);play([Tx(DT.say.sum),Tx(sum[0])])}},()=>rule(`<p class="dt-sum">${esc(sum[2])}</p>`))};
+const rule=top=>{part='out';$('.dt-cards').classList.add('pick');$('.tq').innerHTML=`${top||''}<p class="say-t">${esc(DT.say.out)}</p><div class="row"><button class="btn go big" data-a="check" disabled>Check</button></div>`;armHint(null);play([Tx(DT.say.out)])};
+const shut=ok=>{part='done';$('.dt-cards').classList.remove('pick');document.querySelectorAll('.dt-card.sel').forEach(e=>e.classList.remove('sel'));dtStamp(S,must);S.k++;A.detect.now.k=S.k;save();const dot=document.querySelectorAll('.dots i')[S.k-1];if(dot)dot.classList.add('on');
+$('.tq').innerHTML=`<div class="passage dt-why">${words(why)}</div><div class="row"><button class="btn go big" data-a="nx">${S.k<S.E.clues.length?'Next clue':'Who is left?'}</button></div>`;play(ok?[Tx(pick(D.PRAISE)),Tx(why)]:[Tx(DT.say.was),Tx(why)]);armHint('[data-a=nx]',12000)};
+const light=torchLight(()=>{sfx('gem');$('.tq').innerHTML=dtRead;armHint('[data-a=ready]',9000)});play([Tx(DT.say.torch)])}
+// one friend is left. She taps the card, reads what the friend says and finds the words that prove it. This part is always a Challenge.
+function detectLast(S){STAR=false;const w=S.E.who;detectView(S,'The last friend',`<p class="say-t">${esc(DT.say.last)}</p>`,{hear:()=>play([Tx(DT.say.last)]),who:()=>{sfx('magic');detectProof(S)}});$('.dt-cards').classList.add('pick');play([Tx(DT.say.last)]);armHint(`.dt-who[data-w="${w}"]`,6000)}
+function detectProof(S){STAR=true;const w=S.E.who,[text,find,proof]=S.E.say,set=proofAt(text,proof);let part='read',helped=false,miss=0,busy=false;
+detectView(S,`${dtName(w)} says:`,`${darkBox(text)}<div class="tq">${torchWait}</div>`,{
+hear:()=>{if(busy)return;if(part==='proof')return play([Tx(find)]);helped=true;play([Tx(text)]);light.full()},
+ready:()=>{part='proof';$('.tq').innerHTML=`<p class="say-t">${esc(find)}</p><div class="row"><button class="btn go big" data-a="here">These words!</button></div>`;light.aiming(true);armHint(null);play([Tx(find)])},
+here:b=>{if(busy)return;const ok=set.has(light.aim());if(!miss)detectNote('meaning',ok&&!helped);
+if(!ok&&++miss<2){sfx('no');anim($('.sc-dark'),'shake');return play([Tx(D.P.tryAgain),Tx(find)])}
+busy=true;light.prove(set);sfx(ok?'magic':'no');if(ok){earn(2);flyStar(b)}const say=ok?DT.say.proof:D.P.proofWas;$('.tq').innerHTML=`<p class="say-t">${esc(say)}</p><div class="row"><button class="btn go big" data-a="end">What happened?</button></div>`;play([Tx(say)]);armHint('[data-a=end]',9000)},
+end:()=>detectEnd(S)});
+document.querySelectorAll('.dt-card:not(.gone)').forEach(e=>e.classList.add('found'));
+const light=torchLight(()=>{sfx('gem');$('.tq').innerHTML=dtRead;armHint('[data-a=ready]',9000)});play([Tx(DT.say.talk)])}
+function detectEnd(S){hush();STAR=false;const c=S.c,got=foundOf(c),was=got.length;if(!got.includes(S.e))A.detect.solved[c.id]=[...got,S.e];A.detect.last[c.id]=S.e;A.detect.now=null;earn(3);endTime();save();const e=sess.earned,more=foundOf(c).length<c.ends.length;sess=null;sfx('fanfare');
+render(`<div class="world done-screen sc-castle"><div class="card big-card dt-end"><div class="dt-duo">${uniSVG(A.uni,'jump')}<span class="fr">${ART.friend(S.E.who,'happy')}</span></div><h1>${esc(DT.say.solved)}</h1><div class="passage">${words(S.E.end)}</div><div class="row"><button class="btn say" data-a="hear">Read to me</button></div>
+<div class="earned"><span class="star"></span>${e} stars</div>${more&&!was?`<p>${esc(DT.say.again)}</p>`:''}<div class="row"><button class="btn go big" data-a="cases">More cases</button><button class="btn" data-a="home">Home</button></div></div></div>`,{hear:()=>play([Tx(S.E.end)]),cases:()=>detectMenu()});play([Tx(DT.say.solved)])}
 
 // ---------- maths ----------
 const MS=D.MATH.say,rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
@@ -1276,7 +1357,7 @@ go:b=>startChapter(+b.dataset.ci),again:b=>startChapter(+b.dataset.ci,true)})}
 function home(){hush();endTime();sess=null;const on=carryOn(),ni=on===null?nextIdx():on;const c=ni===null?null:D.CHAPTERS[ni];const sc=c?D.SCENES[c.scene].id:'castle';
 render(`<div class="home"><div class="hero">${sceneSVG(sc)}<div class="actors">${uniSVG(A.uni)}${A.friends.slice(-2).map(f=>actor(D.FRIENDS[f][1])).join('')}</div></div>
 <div class="panel"><h1>Anna's Unicorn Adventure</h1><p class="next">${c?`${on===null?'Next':'Carry on with'}${on===null?':':''} Chapter ${ni+1}, ${esc(c.title)}`:'You finished the adventure! Play any chapter again.'}</p>
-<div class="row"><button class="btn go big" data-a="cont">${on!==null?'Carry on':A.done.length?'Continue':'Start the adventure'}</button><button class="btn" data-a="map">Map</button><button class="btn" data-a="book">📖 My book</button><button class="btn" data-a="games">Fun games</button><button class="btn" data-a="king">My unicorn</button>${(document.fullscreenEnabled||document.webkitFullscreenEnabled)?`<button class="btn" data-a="full">Full screen</button>`:""}</div><div class="row"><button class="btn scoutbtn" data-a="scouts">🏕️ Unicorn Scouts</button><button class="btn campbtn" data-a="camp">${campOpen()?"🏡":"🔒"} My camp</button></div></div><button class="grown" data-a="gate">Parents</button></div>`,{scouts:()=>{goFull();unlock();preload();scoutHome()},camp:()=>{goFull();unlock();preload();myCamp()},cont:()=>begin(),king:()=>kingdom(),gate:()=>gate(),full:()=>goFull(),games:()=>{goFull();unlock();preload();gamesMenu()},book:()=>{unlock();preload();myBook()}})}
+<div class="row"><button class="btn go big" data-a="cont">${on!==null?'Carry on':A.done.length?'Continue':'Start the adventure'}</button><button class="btn" data-a="map">Map</button><button class="btn" data-a="book">📖 My book</button><button class="btn" data-a="games">Fun games</button><button class="btn" data-a="king">My unicorn</button>${(document.fullscreenEnabled||document.webkitFullscreenEnabled)?`<button class="btn" data-a="full">Full screen</button>`:""}</div><div class="row"><button class="btn scoutbtn" data-a="scouts">🏕️ Unicorn Scouts</button><button class="btn dt-btn" data-a="detect">🔦 Torch Detective</button><button class="btn campbtn" data-a="camp">${campOpen()?"🏡":"🔒"} My camp</button></div></div><button class="grown" data-a="gate">Parents</button></div>`,{detect:()=>{goFull();unlock();preload();detectMenu()},scouts:()=>{goFull();unlock();preload();scoutHome()},camp:()=>{goFull();unlock();preload();myCamp()},cont:()=>begin(),king:()=>kingdom(),gate:()=>gate(),full:()=>goFull(),games:()=>{goFull();unlock();preload();gamesMenu()},book:()=>{unlock();preload();myBook()}})}
 function goFull(){try{const d=document,e=d.documentElement;if(d.fullscreenElement||d.webkitFullscreenElement)return;const f=e.requestFullscreen||e.webkitRequestFullscreen;if(f){const r=f.call(e);if(r&&r.catch)r.catch(()=>{})}}catch(x){}}
 function begin(){goFull();unlock();preload();if(!A.uni.name)return nameUni(begin);if(!A.placed)return placement(begin);if(A.warm!==today()&&warmList().length>1)return warmUp(begin);const on=carryOn();if(on!==null)return startChapter(on);const ni=nextIdx();if(ni===null)return map();startChapter(ni)}
 function nameUni(cb){let sel=null;const draw=()=>render(`<div class="world done-screen"><div class="card big-card">${uniSVG(A.uni)}<h1>What is your unicorn called?</h1><p>Tap a name to hear it.</p>
@@ -1570,6 +1651,7 @@ render(`<div class="parent"><header class="pbar"><h1>Grown-ups</h1><button class
 <div class="card"><h2>Time played</h2><p class="bigno">${mins(td)} min</p><p>today, ${td.n} chapter${td.n===1?'':'s'}. ${wk} min and ${ws} chapters in the last 7 days.</p></div>
 <div class="card"><h2>This week</h2>${week}<p class="small">First-try answers in the last 7 days. About 80% is a good place to learn.</p></div>
 <div class="card"><h2>Adventure</h2><p class="bigno">${A.done.length} of ${D.CHAPTERS.length}</p><p>chapters finished. Friends: ${A.friends.length?A.friends.map(f=>esc(D.FRIENDS[f][0])).join(', '):'none yet'}.</p></div>
+<div class="card"><h2>Torch Detective</h2><p class="bigno">${foundAll()} of ${endsAll()}</p><p>mysteries solved. Each case has two endings. The answers count in This week, under Reading for meaning and Maths, but they do not change a level.</p></div>
 <div class="card"><h2>Sentences in the book</h2>${Object.keys(A.book||{}).length?'<ul>'+D.CHAPTERS.filter(c=>(A.book||{})[c.id]).map(c=>`<li>${esc(A.book[c.id].s)}</li>`).join('')+'</ul>':'<p>None yet. A page is written at the end of each chapter.</p>'}${Object.keys(A.own).length?'<h3>In Anna\'s own words</h3><ul>'+D.CHAPTERS.filter(c=>A.own[c.id]).map(c=>`<li>${esc(A.own[c.id].s)}</li>`).join('')+'</ul>':''}</div>
 <div class="card"><h2>First-try accuracy, all time</h2>${bars}<p class="small">"Read to me" or "Say the word" before answering counts as help, not a first-try success. So does tapping most of the words. In maths, hearing the question does not count as help.</p></div>
 <div class="card"><h2>Levels (1 to 5)</h2>${lv}<p class="small">Levels move so that Anna gets about 8 in 10 right on the first try. They go up after 5 right in a row (7 in the first Silly or Sensible levels) and down after two misses close together. The Story Questions level also sets how long and hard the story pages are. At every level about 8 in 10 questions are Year 1 and 2 in 10 are a Challenge with a star, the next step up. A miss on a Challenge never lowers the level.</p><button class="btn" data-a="replace">Redo the magic test</button> <button class="btn" data-a="mreplace" style="margin-top:10px">Redo the number test</button></div>

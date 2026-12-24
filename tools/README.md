@@ -45,3 +45,8 @@ extra13 is always loaded.
 Camp Shop and Camp Clock (shopItem, clockItem) also make their own questions. KINDS lists the coins, notes and amounts for each
 level; dollars and cents are never mixed in one question. MINS lists the minutes she reads at each level: Year 1 is the hour, Year 2 adds
 the half hour and the quarter hour. Their voice lines are in MATH.shop, MATH.day and MATH.times, sound file more-shop.mp3.
+
+Torch Detective: DETECT in data.js holds the cases. Every friend has three facts, and a clue rules out the friends whose fact differs
+from the one behind the mystery. Run node tools/check_cases.js after any change: it checks that each ending leaves one friend, that the
+sums are right and that the proof words are in the text. The answers count in the statistics (detectNote in index.html) but move no level.
+Voice: more-detect.mp3 (shared lines and words), more-detect-a.mp3 (the first four cases) and more-detect-b.mp3 (the others), loaded only when needed.

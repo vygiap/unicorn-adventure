@@ -1060,6 +1060,91 @@ for (let h = 1; h <= 12; h++) MATH.times.push(h + " o'clock", 'quarter past ' + 
 for (let n = 0; n <= 130; n++) MATH.numbers.push(n);
 MATH.big.forEach(n => { if (n > 130) MATH.numbers.push(n); });
 
+// ---------- Torch Detective ----------
+// Each case has friends with three facts each, and two endings with a different friend behind the mystery, so a solved case can be played again.
+// ending: who, clues [text, number of the fact it is about, why (said after the answer), [question, answer, number sentence] if it is a maths clue],
+// say [what the friend says, what to find in it, [the words that give it away]], end (the last page).
+// A clue rules out every friend whose fact differs from the one of "who". tools/check_cases.js checks that each case works out.
+const DETECT = {
+ names: {pip:'Pip',clover:'Clover',splash:'Splash',hoot:'Hoot',ember:'Ember',blue:'Blue',grumble:'Grumble',scarecrow:'Scarecrow',frog:'Frog'},
+ say: {pick:'Pick a case, detective!',meet:'Read about the friends. One of them is behind this mystery.',torch:'Here is a clue! Read it with your torch.',sum:'This clue has a number in it. Work it out.',
+  out:'Who does not fit the clue? Tap them, then tap Check.',look:'Not quite. Read the yellow line on each card again.',was:'Here is the answer.',last:'Only one friend is left! Tap the friend who did it.',
+  talk:'Read what your friend says. One part gives the secret away!',proof:'Great detective work! Those words prove it.',solved:'Case solved!',again:'You can solve this case again. Next time it is a different friend!'},
+ cases: [
+ {id:'cake',n:'The Missing Cake',e:'🎂',lv:1,intro:'Grumble made a big cake. He put it on the table. Now the plate is empty! Who has the cake?',
+  who:{hoot:['has a red hat','was at the pond','sleeps in tent 7'],splash:['has a blue hat','was at the pond','sleeps in tent 7'],clover:['has a red hat','was at the gate','sleeps in tent 7'],pip:['has a red hat','was at the pond','sleeps in tent 4']},
+  ends:[
+  {who:'hoot',clues:[['I see some red wool on the plate. It is from a hat.',0,'Splash has a blue hat, so it was not Splash.'],['The mat is wet. It has pond weed on it. Drip, drip, drip!',1,'Clover was at the gate, so it was not Clover.'],['The crumbs go to a tent. To get the tent number, add 5 and 2.',2,'Pip sleeps in tent 4, so it was not Pip.',['What is the tent number?',7,'5 + 2 = 7']]],
+   say:['I did not see the cake. I was in bed. I had a good sleep. The pink bits on top were yum!','Hoot did see the cake! Shine on the words that tell you.',['The pink bits on top were yum!']],
+   end:'Hoot hid the cake from the ants. He only ate the pink bits. Now we can all have some!'},
+  {who:'pip',clues:[['There are wet footprints by the table. They smell like the pond.',1,'Clover was at the gate, so it was not Clover.'],['I can see a hat under the table. It is red.',0,'Splash has a blue hat, so it was not Splash.'],['The crumbs stop at a tent. The tent number is 9 take away 5.',2,'Hoot sleeps in tent 7, so it was not Hoot.',['What is the tent number?',4,'9 − 5 = 4']]],
+   say:['Cake? What cake? I was in my tent all day. I did not get jam on my nose!','Nobody said there was jam! Shine on the words that tell you.',['I did not get jam on my nose!']],
+   end:'Pip hid the cake for a party. It is Blue\'s birthday today! Happy birthday, Blue!'}]},
+ {id:'bang',n:'The Noisy Night',e:'🥁',lv:1,intro:'Bang, bang, bang! A loud noise woke up the camp. It was still dark. Who made the noise?',
+  who:{frog:['wears big boots','likes to sing','has 10 pans'],grumble:['has bare feet','likes to sing','has 10 pans'],clover:['wears big boots','likes to dance','has 10 pans'],ember:['wears big boots','likes to sing','has 6 pans']},
+  ends:[
+  {who:'frog',clues:[['Look at the mud! I can see big boot prints.',0,'Grumble has bare feet, so it was not Grumble.'],['Blue was awake in bed. She heard a song after each bang.',1,'Clover likes to dance, not sing, so it was not Clover.'],['The pans are in two rows. There are 5 pans in each row.',2,'Ember has 6 pans, so it was not Ember.',['How many pans are there?',10,'5 + 5 = 10']]],
+   say:['It was not me. I was in bed. I did not hear a thing. And I only hit the pans three times!','Frog gave it away! Shine on the words that tell you.',['I only hit the pans three times!']],
+   end:'Frog wants to start a band. Now we can all play. Bang, bang, bang!'},
+  {who:'clover',clues:[['I found a lace in the grass. It came from a boot.',0,'Grumble has bare feet, so it was not Grumble.'],['There are pans in the grass. I can see 7 big pans and 3 little pans.',2,'Ember has 6 pans, so it was not Ember.',['How many pans are there?',10,'7 + 3 = 10']],['Look at the marks in the sand. Hop, skip, spin! It was a dance.',1,'Frog likes to sing, not dance, so it was not Frog.']],
+   say:['I was asleep all night. I had a good dream. Then I fell over the pans. Oops!','Clover was not asleep! Shine on the words that tell you.',['Then I fell over the pans.']],
+   end:'Clover was doing a dance for the camp show. It was so dark that she fell over the pans.'}]},
+ {id:'ball',n:'The Lost Ball',e:'⚽',lv:1,intro:'We want to play a game. But the ball is not in the box! Who took the ball?',
+  who:{pip:['has a green bag','went up the hill','is in team 8'],ember:['has a red bag','went up the hill','is in team 8'],blue:['has a green bag','went to the creek','is in team 8'],grumble:['has a green bag','went up the hill','is in team 6']},
+  ends:[
+  {who:'pip',clues:[['Someone left a bag by the ball box. It is as green as the grass.',0,'Ember has a red bag, so it was not Ember.'],['The ball left marks in the mud. They go up, up, up to the top.',1,'Blue went to the creek, so it was not Blue.'],['A team flag fell in the mud. It has 4 big dots and 4 small dots. The dots show the team number.',2,'Grumble is in team 6, so it was not Grumble.',['How many dots are on the flag?',8,'4 + 4 = 8']]],
+   say:['I do not have the ball. I had a nap in the sun. I did not see it roll into a log!','How does Pip know where it went? Shine on the words that tell you.',['I did not see it roll into a log!']],
+   end:'The ball was stuck in a log. Pip was too sad to tell us. We got it out with a long stick.'},
+  {who:'ember',clues:[['I can see the ball! It is on top of the hill. But who put it up there?',1,'Blue went to the creek, so it was not Blue.'],['Someone put a team number on the ball. It is 2 less than 10.',2,'Grumble is in team 6, so it was not Grumble.',['What is the team number?',8,'10 − 2 = 8']],['There is a bag next to the ball. It is as red as a ripe plum.',0,'Pip has a green bag, so it was not Pip.']],
+   say:['I did not play with the ball. I sat in the sun. I drew a cat. I only gave it one little kick!','Ember did play with the ball! Shine on the words that tell you.',['I only gave it one little kick!']],
+   end:'Ember gave the ball one kick. It went all the way up the hill! Next time we will all play with her.'}]},
+ {id:'gift',n:'The Secret Present',e:'🎁',lv:2,intro:'There is a box outside your tent. It has a big bow on it, but it does not have a name. Who left it for you?',
+  who:{blue:['paints with purple paint','gets up early','has 12 ribbons'],pip:['paints with green paint','gets up early','has 12 ribbons'],ember:['paints with purple paint','gets up late','has 12 ribbons'],scarecrow:['paints with purple paint','gets up early','has 8 ribbons']},
+  ends:[
+  {who:'blue',clues:[['There is a picture on the box. The paint is still wet, and it left a purple spot on my hand.',0,'Pip paints with green paint, so it was not Pip.'],['The box was here before the sun came up. Somebody did not sleep in today!',1,'Ember gets up late, so it was not Ember.'],['There is a note under the bow. It says, "I had 10 ribbons. Then I got 2 more."',2,'Scarecrow has 8 ribbons, so it was not Scarecrow.',['How many ribbons is that?',12,'10 + 2 = 12']]],
+   say:['What a nice box! I have never seen it before. I wonder who it is from. Do you like the whistle inside it?','The box is still shut! Shine on the words that only the giver could say.',['Do you like the whistle inside it?']],
+   end:'Blue wanted to thank you for being a good friend. Now you can whistle just like a bird!'},
+  {who:'scarecrow',clues:[['The cook got up first today. It was still dark, but she saw somebody walk away from your tent.',1,'Ember gets up late, so it was not Ember.'],['I found a brush behind the box. The end of it is purple and sticky.',0,'Pip paints with green paint, so it was not Pip.'],['Somebody used every ribbon they had to make the bow. I can count 4 on the top and 4 on the side.',2,'Blue has 12 ribbons, so it was not Blue.',['How many ribbons are in the bow?',8,'4 + 4 = 8']]],
+   say:['I did not leave that box. I stood in my field all morning. I hope the hat keeps the sun off your face.','The box is still shut! Shine on the words that only the giver could say.',['I hope the hat keeps the sun off your face.']],
+   end:'Scarecrow made you a straw hat, just like his own. He was too shy to tell you.'}]},
+ {id:'jokes',n:'The Joke Tree',e:'🌳',lv:2,intro:'Somebody is leaving notes in the old tree. Each note has a joke on it, but it does not have a name. Who is writing them?',
+  who:{hoot:['writes with a pen','goes out at night','has 15 cards'],clover:['writes with a crayon','goes out at night','has 15 cards'],splash:['writes with a pen','goes out in the morning','has 15 cards'],scarecrow:['writes with a pen','goes out at night','has 25 cards']},
+  ends:[
+  {who:'hoot',clues:[['The words on the note are thin and neat. There is a drop of ink in the corner.',0,'Clover writes with a crayon, and a crayon has no ink.'],['The tree was empty when we went to bed. When we woke up, there was a new note!',1,'Splash goes out in the morning, so it was not Splash.'],['The jokes are on little cards. There were 5 on Monday, 5 on Tuesday and 5 today. That was the last card!',2,'Scarecrow has 25 cards, so it was not Scarecrow.',['How many cards is that?',15,'5 + 5 + 5 = 15']]],
+   say:['Jokes in a tree? I have not seen any jokes. I was looking at the stars. But the one about the cow on the moon is very funny.','Hoot says he has not seen the jokes! Shine on the words that show he has.',['the one about the cow on the moon is very funny.']],
+   end:'Hoot knew that Blue was feeling sad, so he wrote a joke for her every day. It worked! Blue could not stop laughing.'},
+  {who:'scarecrow',clues:[['The moon was up when Pip walked past the tree. He heard a rustle, and a hand popped a note inside.',1,'Splash goes out in the morning, so it was not Splash.'],['The writer spelled a word wrong and crossed it out. You cannot rub out ink!',0,'Clover writes with a crayon, and a crayon has no ink.'],['There is a box of cards behind the tree. It had 30 cards in it, but 5 are gone.',2,'Hoot has 15 cards, so it was not Hoot.',['How many cards are left?',25,'30 − 5 = 25']]],
+   say:['I do not know any jokes. I just stand in my field. I have never been to that tree. I think you will love the one for tomorrow!','How does he know about the next joke? Shine on the words that tell you.',['I think you will love the one for tomorrow!']],
+   end:'The crows told Scarecrow so many jokes that he wanted to share them. Now the Scouts write jokes for him too.'}]},
+ {id:'map',n:'The Missing Map',e:'🗺️',lv:2,intro:'The Scouts are ready for a long walk, but the map is gone! It was on the hook last night. Who took it?',
+  who:{splash:['eats apples','has a blue bag','sleeps in cabin 20'],hoot:['eats nuts','has a blue bag','sleeps in cabin 20'],frog:['eats apples','has a yellow bag','sleeps in cabin 20'],grumble:['eats apples','has a blue bag','sleeps in cabin 15']},
+  ends:[
+  {who:'splash',clues:[['Somebody left a snack under the hook. It is not a nut. It is round and red, with one big bite out of it.',0,'Hoot eats nuts, so it was not Hoot.'],['Clover saw somebody run past in the rain. She could not see a face, but she did see a blue bag.',1,'Frog has a yellow bag, so it was not Frog.'],['Muddy prints go past cabin 5, then cabin 10, then cabin 15. They stop at the next cabin.',2,'Grumble sleeps in cabin 15, so it was not Grumble.',['What number is the next cabin?',20,'5, 10, 15, 20']]],
+   say:['I have not looked at the map. I was drying my fur by the fire. You should ask Hoot. Anyway, that map shows the creek in the wrong place.','Splash did look at the map! Shine on the words that tell you.',['that map shows the creek in the wrong place.']],
+   end:'Splash knows the creek better than anyone. She took the map so that she could fix it. Now nobody will get lost!'},
+  {who:'grumble',clues:[['The hook is sticky and it smells sweet. Somebody had apple juice on their fingers.',0,'Hoot eats nuts, so it was not Hoot.'],['A bit of cloth is stuck on the door. It came from a bag, and it is the same colour as the sky.',1,'Frog has a yellow bag, so it was not Frog.'],['The prints start at cabin 20. They go back past 5 cabins, and then they stop.',2,'Splash sleeps in cabin 20, so it was not Splash.',['What number is the cabin where they stop?',15,'20 − 5 = 15']]],
+   say:['Maps are boring. I went to bed early and slept all night. I did not draw a big red cross by the bridge!','Nobody said there was a cross! Shine on the words that give Grumble away.',['I did not draw a big red cross by the bridge!']],
+   end:'Grumble drew a cross on the map to show where the best berries grow. He wanted to surprise us with a pie.'}]},
+ {id:'light',n:'The Light in the Woods',e:'🕯️',lv:3,intro:'Every night at bedtime, a small light moves between the trees. Nobody knows who is out there. Tonight the Scouts want to find out.',
+  who:{ember:['wears a long coat','carries a basket','has 16 candles'],pip:['wears a short coat','carries a basket','has 16 candles'],clover:['wears a short coat','carries a stick','has 16 candles'],blue:['wears a long coat','carries a stick','has 16 candles'],hoot:['wears a long coat','carries a basket','has 12 candles']},
+  ends:[
+  {who:'ember',clues:[['There is a wide mark in the dust, all along the path. Something was dragging behind the person with the light, right down on the ground.',0,'Pip and Clover wear short coats. A short coat does not touch the ground.'],['Something is caught on a thorn bush. It is not a splinter of wood. It is a piece of straw, woven like the side of a basket.',1,'Blue carries a stick, so it was not Blue.'],['Somebody dropped a box of candles. Half of them rolled out, and I counted 8. The other half are still in the box.',2,'Hoot has 12 candles, so it was not Hoot.',['How many candles are there altogether?',16,'8 + 8 = 16']]],
+   say:['I never go out after dark. It is far too cold for a dragon. I stay in my tent and read. Baby possums cannot feed themselves, you know.','Nobody had said a word about babies! Shine on the words that give Ember away.',['Baby possums cannot feed themselves, you know.']],
+   end:'Three baby possums had lost their mother. Ember kept them warm and brought them fruit every night. Now all the Scouts take turns to help.'},
+  {who:'pip',clues:[['This box held 20 candles when it was new. Somebody has already used 4 of them.',2,'Hoot has 12 candles, so it was not Hoot.',['How many candles are left?',16,'20 − 4 = 16']],['Berries are lying along the path, one here and two there. They must have bounced out of something that was too full.',1,'Clover and Blue carry sticks. You cannot fill a stick with berries.'],['Two coats are hanging by the fire. The one that reaches the floor is dry. The other one is soaking wet, so it was out in the rain.',0,'Ember wears a long coat, and the long coat was dry.']],
+   say:['A light? I did not see a light. I was fast asleep with a blanket over my head. Besides, glow worms hide if you talk too loudly.','Nobody had said a word about glow worms! Shine on the words that give Pip away.',['glow worms hide if you talk too loudly.']],
+   end:'Pip had found a cave full of glow worms. He was leaving a trail of berries, so that everyone could find the way.'}]},
+ {id:'boat',n:'The Boat That Moved',e:'🛶',lv:3,intro:'Last night the little boat was tied up at the jetty. This morning it is tied to a tree instead, and there is sand inside it. Who took it out?',
+  who:{grumble:['has a green rope','went out after dinner','came back at 9 o\'clock'],frog:['has a white rope','went out after dinner','came back at 9 o\'clock'],splash:['has a white rope','went out before dinner','came back at 9 o\'clock'],scarecrow:['has a green rope','went out before dinner','came back at 9 o\'clock'],clover:['has a green rope','went out after dinner','came back at 8 o\'clock']},
+  ends:[
+  {who:'grumble',clues:[['The boat is tied up with a clever knot. The rope is the same colour as the leaves, so I nearly missed it.',0,'Frog and Splash have white ropes, so it was not Frog or Splash.'],['The cook looked out of the window while she was washing the dinner plates. The boat was still at the jetty.',1,'Scarecrow went out before dinner, but the boat was still there after dinner.'],['There is a broken watch in the boat. It stopped at 7 o\'clock, when the trip began. The trip took two hours.',2,'Clover came back at 8 o\'clock, so it was not Clover.',['What hour did the boat come back?',9,'7 + 2 = 9']]],
+   say:['Me, in a boat? I do not even like water. I spent the evening knitting a scarf. That island was full of mosquitoes!','Nobody had said a word about an island! Shine on the words that give Grumble away.',['That island was full of mosquitoes!']],
+   end:'Grumble had rowed to the island to pick up rubbish. He filled three big bags, but he did not want to boast about it.'},
+  {who:'splash',clues:[['Hoot looked at the clock when it was 10 o\'clock. The boat had come back one hour before that.',2,'Clover came back at 8 o\'clock, so it was not Clover.',['What hour did the boat come back?',9,'10 − 1 = 9']],['The knot has been pulled very tight. Against the dark tree, the rope looks like a line of snow.',0,'Grumble and Scarecrow have green ropes, so it was not Grumble or Scarecrow.'],['When everyone sat down for dinner, one chair was empty. The boat had already gone.',1,'Frog went out after dinner, but the boat had already gone.']],
+   say:['I would tell you if I had taken it. I was teaching the ducks to dive. It was a lovely evening. The turtle is safely back in the lake now.','Nobody had said a word about a turtle! Shine on the words that give Splash away.',['The turtle is safely back in the lake now.']],
+   end:'A turtle was caught in an old net on the far side of the lake. Splash rowed over, cut the net and set it free.'}]}]
+};
+
 // Everything the voice should say, for the audio builder.
 function speechList(){
  const items = []; const seen = new Set(); const isMore = (k, r) => Object.values(MORE[k]).some(a => a.includes(r));
@@ -1118,9 +1203,13 @@ function speechList(){
  Object.values(MATH.say).forEach(s => { addT(s, 'more-maths'); addWords(s); }); Object.values(MATH.torch).flat().forEach(x => { addT(x[0], 'more-maths'); addT(x[1], 'more-maths'); addWords(x[0]); addWords(x[1]); });
  [...Object.values(MATH.shop).flat(), ...MATH.day.map(d => d[0]), ...MATH.times].forEach(s => addT(s, 'more-shop'));
  MATH.numbers.forEach(n => add('m:' + n, String(n), 'more-maths'));
+ // Torch Detective: more-detect holds the shared lines and the words, -a the first four cases, -b the others
+ const dw = s => String(s).split(/\s+/).forEach(w => { const k = wkey(w); if (k.length > 2) add(k, k.slice(2), 'more-detect'); });
+ [...Object.values(DETECT.names), ...Object.values(DETECT.say)].forEach(s => { addT(s, 'more-detect'); dw(s); });
+ DETECT.cases.forEach((c, i) => [c.n, c.intro, ...Object.values(c.who).flat(), ...c.ends.flatMap(e => [...e.clues.flatMap(x => [x[0], x[2], ...(x[3] || []).slice(0, 1)]), e.say[0], e.say[1], e.end])].forEach(s => { addT(s, 'more-detect-' + (i < 4 ? 'a' : 'b')); dw(s); }));
  return items;
 }
 
-return {VERSION: 10, TORCH, MATH, ORDERS, REWORDED, TALES, sents, nkey, SILLY2, SILLY3, OPPOSITES, FEED2, RHYME_WORDS, norm, wkey, tkey, SND, WORDS, TILE_POOL, SIGHT, RIDDLES, PATHS, BUILD, EXTRA_TILES, PLACE, READTEST, OWN, KNOWN, NAMES, SCENES, FRIENDS, TREASURES, CHAPTERS, P, PRAISE, FUNNY, HELPER, ISPY_CLUES, FOODS, FEED_CLUES, BRANCH, LOOK, RHYMES, SILLY, SCOUT, CAMP, speechList};
+return {VERSION: 11, TORCH, DETECT, MATH, ORDERS, REWORDED, TALES, sents, nkey, SILLY2, SILLY3, OPPOSITES, FEED2, RHYME_WORDS, norm, wkey, tkey, SND, WORDS, TILE_POOL, SIGHT, RIDDLES, PATHS, BUILD, EXTRA_TILES, PLACE, READTEST, OWN, KNOWN, NAMES, SCENES, FRIENDS, TREASURES, CHAPTERS, P, PRAISE, FUNNY, HELPER, ISPY_CLUES, FOODS, FEED_CLUES, BRANCH, LOOK, RHYMES, SILLY, SCOUT, CAMP, speechList};
 })();
 if (typeof module !== 'undefined') module.exports = D;
