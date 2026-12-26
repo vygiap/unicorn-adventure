@@ -300,6 +300,7 @@ button.w:active,button.w.hl{background:#ffe680}
 .stage2.big .me{height:58%;left:2%}
 .stage2>svg.bg{position:absolute;inset:0;width:100%;height:100%}
 .stage2 .me{position:absolute;left:6%;bottom:2%;height:88%;transition:transform 1.4s ease-in}
+.story3d{position:absolute;inset:0;width:100%;height:100%;display:block}.is3d .me,.is3d .pal:not(.stays),.is3d .actors>.uni,.is3d .actors>.fr:not(.stays){opacity:0}
 .stage2 .me .uni{height:100%;width:auto;display:block}
 .stage2 .pal{position:absolute;right:7%;bottom:5%;font-size:clamp(56px,10vw,92px);line-height:1}
 .stage2 .pal.drawn{height:74%;bottom:3%}.stage2.big .pal.drawn{height:46%}.pal .frd{height:100%;width:auto;display:block}
@@ -441,9 +442,9 @@ button.w:active,button.w.hl{background:#ffe680}
 {
 // The same number is in data.js. Just after an update an iPad can hold the new page and an old data.js, so then all the
 // scripts are fetched again before the game starts. Raise both numbers with every release (see tools/README.md).
-const VERSION=11,SAME=D.VERSION===VERSION;
+const VERSION=12,SAME=D.VERSION===VERSION;
 if(!SAME){let again=false;try{again=sessionStorage.getItem('fresh')!==String(VERSION);sessionStorage.setItem('fresh',VERSION)}catch(e){}
-if(again){Promise.all(['./','data.js','characters.js','camp.js','scouts.js'].map(f=>fetch(f,{cache:'reload'}))).catch(()=>{}).then(()=>location.reload());throw new Error('Fetching the new version')}}
+if(again){Promise.all(['./','data.js','characters.js','camp.js','scouts.js','kit3d.js','story3d.js','three-2.min.js'].map(f=>fetch(f,{cache:'reload'}))).catch(()=>{}).then(()=>location.reload());throw new Error('Fetching the new version')}}
 // ---------- helpers ----------
 const $=s=>document.querySelector(s);
 const app=$('#app');
@@ -532,7 +533,7 @@ function musicToggle(b){A.scout.music=!A.scout.music;save();b.classList.toggle('
 document.addEventListener('visibilitychange',()=>{const c=AU.ctx;if(!c)return;musicLevel();if(document.hidden)c.suspend();else c.resume()});
 
 // ---------- rendering ----------
-function render(html,h){musicStop();if(SW){SW.dispose();SW=null}T.forEach(clearTimeout);T=[];DRAGS.forEach(f=>f());DRAGS=[];if(typeof armHint==='function')armHint(null);H=h||{};app.innerHTML=html;window.scrollTo(0,0)}
+function render(html,h){musicStop();if(SW){SW.dispose();SW=null}T.forEach(clearTimeout);T=[];DRAGS.forEach(f=>f());DRAGS=[];if(typeof armHint==='function')armHint(null);H=h||{};app.innerHTML=html;window.scrollTo(0,0);storyShow()}
 const DEF={home:()=>home(),map:()=>{endTime();map()},w:b=>{b.dataset.t=1;play([W(b.textContent)]);b.classList.add('hl');setTimeout(()=>b.classList.remove('hl'),500)}};
 app.addEventListener('click',e=>{if(dragged)return;const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const f=H[b.dataset.a]||DEF[b.dataset.a];if(f)f(b,e)});
 function toast(m){const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),2400)}
@@ -595,8 +596,23 @@ const DRAWN={'🦊':'pip','🐰':'clover','🦦':'splash','🦉':'hoot','🐉':'
 const fig=(emo,mood)=>DRAWN[emo]?ART.friend(DRAWN[emo],mood):emo;
 const actor=(emo,mood)=>`<span class="fr${DRAWN[emo]?' drawn':''}">${fig(emo,mood)}</span>`;
 // change how the unicorn looks for a moment, then go back to happy
-let poseT=null;function setPose(p,ms){const u=$('.stage2 .me .uni');if(!u)return;clearTimeout(poseT);u.outerHTML=uniSVG(A.uni,p);if(ms)poseT=setTimeout(()=>setPose('happy'),ms)}
-const svgbg=s=>`<svg class="bg" viewBox="0 0 400 220" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${s}</svg>`;
+// ---------- the story in 3D ----------
+// story3d.js draws the place, the unicorn and the friends over the flat drawing, which stays underneath as the fallback.
+// Only the first big picture of a screen gets it; the drawings keep their places, so words and props sit where they always did.
+let S3=null;
+const uniLook=()=>{const h=SHOP.find(x=>x.id===A.uni.horn);return {mane:MANES[A.uni.mane]||MANES.pink,horn:!h?['#ffcf4d']:h.c==='rb'?RBC:[h.c],acc:A.uni.acc||[]}};
+function storyShow(later3d){if(S3){S3.on=false;if(S3.w)S3.w.hide()}const bg=app.querySelector('.stage2>svg.bg,.illus>svg.bg,.hero>svg.bg,.bp-pic>svg.bg');if(!bg||S3===false)return;
+if(!S3){S3={w:null,on:false};needScript('three-2.min.js').then(()=>needScript('kit3d.js')).then(()=>needScript('story3d.js')).then(()=>{S3.w=createStoryWorld({art:(id,m)=>ART.friend(id,m),lost:()=>{const w=S3&&S3.w;S3=null;document.querySelectorAll('.is3d').forEach(e=>e.classList.remove('is3d'));if(w)w.dispose()}});if(!SW)storyShow()}).catch(()=>{S3=false});return}
+if(!S3.w||!STORY_PLACES.includes(bg.dataset.place))return;const box=bg.parentElement,side=box.classList.contains('stage2');
+const list=[...box.querySelectorAll('.pal .frd,.actors .frd')].map(e=>({id:e.dataset.id,mood:e.dataset.mood})),odd=box.querySelectorAll('.actors .fr:not(.drawn),.pal:not(.drawn)');
+// the first visit to a place takes a moment to build: the drawing is shown first, so a tap never seems to do nothing
+if(!later3d&&!S3.w.knows(bg.dataset.place,list)){setTimeout(()=>{if(bg.isConnected&&S3&&!S3.on)storyShow(true)},80);return}
+try{S3.w.show(box,{under:bg,scene:bg.dataset.place,side,look:uniLook(),friends:list})}catch(e){box.classList.remove('is3d');S3.w.hide();S3=false;return}
+S3.on=true;box.classList.add('is3d');odd.forEach(e=>e.classList.add('stays'));
+const watch=(e,f)=>{if(e)new MutationObserver(()=>{const c=[...e.classList].find(x=>f[x]);if(c&&S3&&S3.on)f[c](c)}).observe(e,{attributes:true,attributeFilter:['class']})},go=c=>S3.w.move(c);
+watch(box.querySelector('.me'),{jump:go,hop:go,goR:go,goL:go,peekR:go,peekL:go});watch(box.querySelector('.pal'),{cheer:()=>S3.w.cheer(true),giggle:()=>S3.w.cheer(false)})}
+let poseT=null;function setPose(p,ms){const u=$('.stage2 .me .uni');if(!u)return;if(S3&&S3.on)S3.w.pose(p,ms);clearTimeout(poseT);u.outerHTML=uniSVG(A.uni,p);if(ms)poseT=setTimeout(()=>setPose('happy'),ms)}
+const svgbg=(s,id)=>`<svg class="bg" data-place="${id}" viewBox="0 0 400 220" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${s}</svg>`;
 function sceneSVG(id){let s='';
 if(id==='forest'){s='<defs><linearGradient id="fs" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bfe9d0"/><stop offset="1" stop-color="#eafff2"/></linearGradient></defs><rect width="400" height="220" fill="url(#fs)"/>'
 +[20,70,130,190,250,310,365].map((x,i)=>`<polygon points="${x-34},170 ${x},${40+(i%3)*14} ${x+34},170" fill="#4f9d69"/>`).join('')
@@ -614,7 +630,7 @@ else if(id==='mountains'){s='<rect width="400" height="220" fill="#dfe6ff"/><pol
 else{s='<rect width="400" height="220" fill="#2d2266"/>'+Array.from({length:34},(_,i)=>`<circle cx="${(i*53)%400}" cy="${(i*37)%190}" r="${1+i%3}" fill="#fff"/>`).join('')+'<circle cx="60" cy="138" r="15" fill="#fff6c8"/><circle cx="67" cy="134" r="14" fill="#2d2266"/>'
 +'<g transform="translate(200 108) scale(.46)"><g fill="#b9a4ff"><rect x="130" y="90" width="140" height="110"/><rect x="110" y="60" width="40" height="140"/><rect x="250" y="60" width="40" height="140"/><rect x="180" y="40" width="40" height="70"/><polygon points="106,62 130,20 154,62"/><polygon points="246,62 270,20 294,62"/><polygon points="176,42 200,6 224,42"/></g>'
 +'<g fill="#ffe27a"><rect x="124" y="90" width="12" height="18" rx="6"/><rect x="264" y="90" width="12" height="18" rx="6"/><rect x="194" y="60" width="12" height="18" rx="6"/><path d="M185 200 v-30 a15 15 0 0 1 30 0 v30 z"/></g></g><rect y="196" width="400" height="24" fill="#4b3a8f"/>'}
-return svgbg(s)}
+return svgbg(s,id)}
 function placeSVG(p){const g='<rect width="400" height="240" fill="#9fd8ff"/>';const hill='<ellipse cx="80" cy="250" rx="200" ry="70" fill="#8fdc7a"/><ellipse cx="330" cy="255" rx="200" ry="75" fill="#7acb67"/>';
 const fl=[30,70,120,290,340,370].map((x,i)=>`<circle cx="${x}" cy="${222+(i%2)*8}" r="5" fill="${['#ff8fc8','#ffe95c','#fff'][i%3]}"/>`).join('');let s;
 if(p==='bridge')s=g+['#ff6b8b','#ffb84d','#ffe95c','#6be0a0','#7aa8ff','#b07aff'].map((c,i)=>`<path d="M${30+i*12} 240 A${170-i*12} ${170-i*12} 0 0 1 ${370-i*12} 240" fill="none" stroke="${c}" stroke-width="12"/>`).join('')+hill+fl;
@@ -1416,13 +1432,13 @@ render(`<div class="world done-screen sc-forest"><div class="card big-card sc-ho
 <div class="row"><button class="btn go big" data-a="play">Start</button><button class="btn" data-a="home">Home</button></div></div></div>`,{play:()=>scoutPlay(),course:b=>{S.course=b.dataset.k;save();sfx('tap');scoutHome(true)},level:b=>{S.level=+b.dataset.k;save();sfx('tap');scoutHome(true)}});if(!quiet)play([Tx(SAY.pickCourse),Tx(SAY.pickLevel)])}
 async function scoutPlay(){const ni=nextIdx(),ci=ni===null?D.CHAPTERS.length-1:ni,S=A.scout;
 render('<div class="scout"><div class="sc-view"></div><p class="sc-load">Setting up camp...</p></div>');
-try{await needScript('three.min.js');await needScript('scouts.js')}catch(e){scoutHome();return toast('The 3D camp could not load. Please check the internet and try again.')}
+try{await needScript('three-2.min.js');await needScript('kit3d.js');await needScript('scouts.js')}catch(e){scoutHome();return toast('The 3D camp could not load. Please check the internet and try again.')}
 const box=$('.scout');if(!box||!$('.sc-load'))return;
 sess={ci,c:D.CHAPTERS[ci],step:0,earned:0,mult:1,part:0,solo:true,steps:[],first:false,stops:0};clockOn();
 box.innerHTML=`<div class="sc-view"></div><header class="sc-bar"><button class="btn" data-a="leave">Leave</button><div class="sc-dots">${[0,1,2,3].map(()=>'<i></i>').join('')}</div><div class="sc-right">${musicBtn()}<div class="sc-hearts" role="img" aria-label="Hearts"></div><div class="sc-gems">💎 <b>0</b></div></div></header><div class="sc-hint" hidden></div><div class="sc-fade"></div><div class="sc-panel"></div>`;
-const holder=$('.sc-view'),fr={};['pip','clover','splash','hoot','ember','blue'].forEach(id=>fr[id]=ART.friend(id));
+const holder=$('.sc-view');
 const h=SHOP.find(x=>x.id===A.uni.horn),HINT={steer:['👈 👉',SAY.steer],jump:['👆',SAY.jump],duck:['👇',SAY.duck],beam:['👈 👉',SAY.beam]};
-try{SW=createScoutWorld(holder,{mane:MANES[A.uni.mane]||MANES.pink,horn:!h?['#ffcf4d']:h.c==='rb'?RBC:[h.c],acc:A.uni.acc||[],course:S.course,run:S.level,friends:fr,seen:S.seen,on:{
+try{SW=createScoutWorld(holder,{mane:MANES[A.uni.mane]||MANES.pink,horn:!h?['#ffcf4d']:h.c==='rb'?RBC:[h.c],acc:A.uni.acc||[],course:S.course,run:S.level,seen:S.seen,on:{
 gem:n=>{sfx('gem');const g=$('.sc-gems b');if(g)g.textContent=n},
 bump:(k,h)=>{sfx('no');scoutHearts(h,true)},hop:k=>{if(k==='thud')sfx('tap');else if(k!=='steer')sfx('pop')},
 tip:k=>{const el=$('.sc-hint');if(!el||!SAY[k])return;el.innerHTML=`<span>${TIPS[k]}</span>${esc(SAY[k])}`;el.hidden=false;clearTimeout(tipT);tipT=setTimeout(()=>{if(!SW||!SW.S.hint)el.hidden=true},2300);play([Tx(SAY[k])]);if(!S.seen.includes('tip-'+k)){S.seen.push('tip-'+k);save()}},
@@ -1669,7 +1685,7 @@ home();
 // sw.js keeps a copy of the game on the iPad; the sound files it will need are fetched quietly in the background
 if('serviceWorker' in navigator&&/(^|\.)github\.io$|^localhost$/.test(location.hostname))navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(()=>setTimeout(async()=>{
 if(!AU.man)return;const mine=n=>!/^(story|branch|tale\d)-/.test(n)||n.endsWith('-'+uname()+'.mp3');
-for(const f of ['scouts.js','three.min.js','audio/music-camp.mp3',...AU.man.sprites.filter(mine).map(n=>'audio/'+n)]){try{await(await fetch(f)).arrayBuffer()}catch(e){return}}},6000)).catch(()=>{});
+for(const f of ['scouts.js','kit3d.js','story3d.js','three-2.min.js','audio/music-camp.mp3',...AU.man.sprites.filter(mine).map(n=>'audio/'+n)]){try{await(await fetch(f)).arrayBuffer()}catch(e){return}}},6000)).catch(()=>{});
 }
 </script>
 </body>
