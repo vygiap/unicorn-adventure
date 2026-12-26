@@ -1,5 +1,5 @@
 // The 3D world for "Unicorn Scouts". It only draws and moves things; the reading, voice and
-// buttons live in index.html. Needs three.min.js.
+// buttons live in index.html. The unicorn, trees, grass, sky and materials come from kit3d.js, like in the story. Needs three-2.min.js.
 //
 // createScoutWorld(holder, opts) -> world
 //   opts.mane, opts.horn  lists of colours; opts.acc ['crown','saddle','wings']
@@ -51,17 +51,22 @@ const taken = (d, l) => { if (FORKS.some(q => d > q.d - 6 && d < q.from) && Math
 // ---------- setting up ----------
 const renderer = new T.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
 let ratio = Math.min(window.devicePixelRatio || 1, 2);
-renderer.setPixelRatio(ratio); renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFShadowMap;
+renderer.setPixelRatio(ratio); renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFShadowMap; renderer.toneMapping = T.NeutralToneMapping;
+let kitSeed = 5; const K = createKit3D({ rnd: () => { kitSeed = (kitSeed * 16807 + 11) % 2147483647; return kitSeed / 2147483647; } }); // its own chance, so the trail stays the same for the same seed
 holder.appendChild(renderer.domElement);
 const scene = new T.Scene(), cam = new T.PerspectiveCamera(52, 1, .1, 260);
-const DAY = { sky: new T.Color(DRY ? '#ffd9b8' : WET ? '#9fe6ee' : '#aee3fb'), hemi: 1.75, sun: 2.1, sunC: new T.Color('#fff3d6') }, DUSK = NIGHT ? { sky: new T.Color('#1b2354'), hemi: 1.05, sun: .75, sunC: new T.Color('#a9bcff') } : { sky: new T.Color(DRY ? '#6b3566' : WET ? '#1f4f7d' : '#40357f'), hemi: 1.55, sun: .6, sunC: new T.Color('#ff9f7a') };
-scene.background = DAY.sky.clone(); scene.fog = NIGHT ? new T.Fog(DUSK.sky.clone(), 16, 74) : new T.Fog(DAY.sky.clone(), 45, 135);
-const hemi = new T.HemisphereLight('#ffffff', DRY ? '#e0a878' : '#9fcf8a', DAY.hemi); scene.add(hemi);
-const sun = new T.DirectionalLight('#fff3d6', DAY.sun); sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024);
+const tone = (sky, low, sunGlow, hemi, sun, sunC, air) => ({ sky: new T.Color(sky), low: new T.Color(low), sunGlow: new T.Color(sunGlow), hemi, sun, sunC: new T.Color(sunC), air });
+const DAY = DRY ? tone('#58b4e8', '#ffe2b8', '#ffd08a', 1.2, 3, '#ffe6bd', .4) : WET ? tone('#35b3dd', '#d3fbe6', '#fff0b0', 1.25, 2.9, '#fff0cc', .4) : tone('#3aa6f2', '#d8f6ff', '#fff0b0', 1.25, 3, '#fff0cc', .4);
+const DUSK = NIGHT ? tone('#141a52', '#3a3f92', '#8fa4ff', .95, .9, '#a9bcff', .22) : tone('#3b2f86', DRY ? '#ff9a5c' : '#ff9f8a', '#ffb457', 1.15, 1.1, '#ffa070', .32);
+const mist = new T.Color(); scene.fog = NIGHT ? new T.Fog('#2b3080', 14, 86) : new T.Fog('#d8f6ff', 40, 150);
+const dome = K.sky('#ffffff', '#ffffff', '#ffffff', NIGHT ? [.2, .3, -1] : [.45, .42, -1]); scene.add(dome); scene.environment = NIGHT ? K.surroundings(renderer, '#2b3a9c', '#6a6fd0', '#2f5a52') : K.surroundings(renderer, '#7fcaff', '#fff6e0', DRY ? '#d98a55' : '#6fbf5a');
+const hemi = new T.HemisphereLight('#ffffff', DRY ? '#e0a878' : '#7fc46a', DAY.hemi); scene.add(hemi);
+const sun = new T.DirectionalLight('#fff3d6', DAY.sun); sun.castShadow = true; sun.shadow.mapSize.set(1536, 1536);
 Object.assign(sun.shadow.camera, { left: -17, right: 17, top: 24, bottom: -14, near: 1, far: 70 }); sun.shadow.bias = -.0012; sun.shadow.normalBias = .04; scene.add(sun, sun.target);
 
-const steps = new T.DataTexture(new Uint8Array([150, 205, 255]), 3, 1, T.RedFormat); steps.minFilter = steps.magFilter = T.NearestFilter; steps.needsUpdate = true;
-const mats = {}, toon = (c, extra) => { const k = c + JSON.stringify(extra || 0); return mats[k] || (mats[k] = new T.MeshToonMaterial(Object.assign({ color: c, gradientMap: steps }, extra))); };
+const std = o => { return new T.MeshStandardMaterial(Object.assign({ roughness: .7 }, o)); };
+// one matt material for each colour, with a light edge
+const toon = (c, extra) => K.soft(Object.assign({ color: c, rim: NIGHT ? .15 : .3 }, extra));
 const mesh = (g, m, x, y, z, shadow) => { const o = new T.Mesh(g, typeof m === 'string' ? toon(m) : m); o.position.set(x || 0, y || 0, z || 0); o.castShadow = shadow !== false; return o; };
 const ball = (rx, ry, rz, n) => { const g = new T.SphereGeometry(1, n || 20, (n || 20) * .7 | 0); g.scale(rx, ry, rz); return g; };
 const canvasTex = (w, h, draw) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; return t; };
@@ -72,30 +77,34 @@ let root = scene; // new things go in here; each route has its own group, so it 
 function at(o, d, lat, y, turn) { place(d, lat, y === undefined ? groundY(d, lat) : y, o.position); o.rotation.y = -heading(d) + (turn || 0); root.add(o); return o; }
 
 // ---------- ground, trail, creek ----------
+const MOTTLE = K.groundTex(900, true);
 function ribbon(lats, d0, d1, stepD, yOf, colourOf) {
-  const pos = [], col = [], idx = [], n = lats.length, v = new T.Vector3(), c = new T.Color(); let r = 0;
+  const pos = [], col = [], uv = [], idx = [], n = lats.length, v = new T.Vector3(), c = new T.Color(); let r = 0;
   const rows = Math.ceil((d1 - d0) / stepD);
-  for (let q = 0, d = d0; q <= rows; q++, d = d0 + (d1 - d0) * q / rows, r++) lats.forEach((l, i) => { place(d, l, yOf(d, l), v); pos.push(v.x, v.y, v.z); colourOf(c, d, l); col.push(c.r, c.g, c.b);
+  for (let q = 0, d = d0; q <= rows; q++, d = d0 + (d1 - d0) * q / rows, r++) lats.forEach((l, i) => { place(d, l, yOf(d, l), v); pos.push(v.x, v.y, v.z); uv.push(v.x / 5, v.z / 5); colourOf(c, d, l); col.push(c.r, c.g, c.b);
     if (r && i) { const a = (r - 1) * n + i - 1, b = r * n + i - 1; idx.push(a, a + 1, b, a + 1, b + 1, b); } });
-  const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new T.Float32BufferAttribute(col, 3)); g.setIndex(idx); g.computeVertexNormals();
-  const m = new T.Mesh(g, new T.MeshLambertMaterial({ vertexColors: true })); m.receiveShadow = true; root.add(m); return m;
+  const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new T.Float32BufferAttribute(col, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals();
+  const m = new T.Mesh(g, new T.MeshLambertMaterial({ vertexColors: true, map: MOTTLE })); m.receiveShadow = true; root.add(m); return m;
 }
-const [G1, G2, G3, D1, D2] = (DRY ? ['#e08a55', '#eda66a', '#b9683f', '#f6d9a8', '#eec78f'] : WET ? ['#4fb58a', '#79cf8f', '#b9a878', '#e9d3a0', '#dcc288'] : ['#86cf6b', '#a5dc7c', '#c9b27c', '#e6c48d', '#d9b47a']).map(c => new T.Color(c));
+const [G1, G2, G3, D1, D2] = (DRY ? ['#e2743c', '#f29a52', '#b9582f', '#f7d59a', '#ecbc78'] : WET ? ['#35ad72', '#66cf7c', '#b9a06a', '#ecd094', '#dcb874'] : ['#5cbd44', '#8ad655', '#c9a866', '#ecc583', '#dbab66']).map(c => new T.Color(c));
 ribbon([-95, -60, -42, -30, -22, -16, -12, -9, -6, -4, 0, 4, 6, 9, 12, 16, 22, 30, 42, 60, 95], -40, END + 110, 1.6, groundY, (c, d, l) => { c.copy(G1).lerp(G2, .5 + .5 * Math.sin(d * .31 + l * .7) * Math.cos(l * .37 - d * .13)); c.lerp(G3, Math.max(creek(d), gully(d, l)) * .9); });
 // where two routes still overlap, the grassy edge of one is painted as trail so it doesn't cross the other
 const trail = (a, b, up) => ribbon([-4.1, -3.6, -1.2, 1.2, 3.6, 4.1], a, b, 1.6, (d, l) => groundY(d, 0) + (Math.abs(l) > 3.8 ? .005 : .035) + (up || 0), (c, d, l) => { c.copy(D1).lerp(D2, .5 + .5 * Math.sin(d * 1.7 + l * 2.3)); if (Math.abs(l) > 3.8 && !(side && Math.abs(l + 2 * side * bulge(d)) < 3.9)) c.copy(G1).lerp(G2, .4); });
 { let a = -14; FORKS.forEach(f => { trail(a, f.d); [-1, 1].forEach(k => onSide(k, () => { const up = k > 0 ? .008 : 0; if (f.way[k] === 'bridge' || WATERY.includes(f.way[k])) { trail(f.d, f.from - 1, up); trail(f.to + 1, f.end, up); } else trail(f.d, f.end, up); })); a = f.end; }); trail(a, END - 6); }
-const water = new T.Mesh(new T.PlaneGeometry(190, 11.4), new T.MeshLambertMaterial({ color: '#58bdec', transparent: true, opacity: .88 })); water.rotation.order = 'YXZ'; water.rotation.x = -Math.PI / 2; at(water, CREEK, 0, -.75);
+const water = new T.Mesh(new T.PlaneGeometry(190, 11.4), new T.MeshStandardMaterial({ color: '#2fa8e6', transparent: true, opacity: .86, roughness: .12 })); water.rotation.order = 'YXZ'; water.rotation.x = -Math.PI / 2; at(water, CREEK, 0, -.75);
 
 // ---------- trees, tufts and flowers (one draw call for each kind) ----------
 const dummy = new T.Object3D();
-function scatter(geo, mat, list, shadow) { const m = new T.InstancedMesh(geo, mat, list.length), c = new T.Color(); list.forEach((s, i) => { place(s.d, s.lat, 0, dummy.position); dummy.position.y = groundY(s.d, s.lat) + (s.y || 0); dummy.position.x += s.dx || 0; dummy.position.z += s.dz || 0; dummy.rotation.set(s.rx || 0, s.r || 0, s.rz || 0); dummy.scale.set(s.s, s.sy || s.s, s.s); dummy.updateMatrix(); m.setMatrixAt(i, dummy.matrix); if (s.c) m.setColorAt(i, c.set(s.c)); }); m.castShadow = !!shadow; m.frustumCulled = false; root.add(m); return m; }
+// long lists are cut into pieces of the trail, so what is behind her or far away is not drawn
+function scatter(geo, mat, list, shadow) {
+  const parts = {}, c = new T.Color(); let m = null; list.forEach(s => { const k = list.length > 150 ? Math.floor(s.d / 40) : 0; (parts[k] = parts[k] || []).push(s); });
+  Object.values(parts).forEach(p => { m = new T.InstancedMesh(geo, mat, p.length); p.forEach((s, i) => { place(s.d, s.lat, 0, dummy.position); dummy.position.y = groundY(s.d, s.lat) + (s.y || 0); dummy.position.x += s.dx || 0; dummy.position.z += s.dz || 0; dummy.rotation.set(s.rx || 0, s.r || 0, s.rz || 0); dummy.scale.set(s.s, s.sy || s.s, s.s); dummy.updateMatrix(); m.setMatrixAt(i, dummy.matrix); if (s.c) m.setColorAt(i, c.set(s.c)); }); m.castShadow = !!shadow; m.receiveShadow = true; m.computeBoundingSphere(); root.add(m); }); return m; }
 {
   const trunks = [], leaves = [], tufts = [], flowers = [], stones = [];
   const plant = (d, lat, s, h, lean, r) => {
     trunks.push({ d, lat, y: h / 2, s, r, rz: lean, c: pick(DRY ? ['#fff3e4', '#f1dcc8', '#e6cdb8'] : ['#efe3d0', '#e2d0b8', '#d9c4aa']) });
-    const g = pick(DRY ? ['#8fa65a', '#a3b56a', '#7d9a5e', '#b7b45f'] : WET ? ['#3f9a7c', '#54b089', '#2f8a72', '#6cc49a'] : ['#5fa467', '#74b56c', '#4f9668', '#8cc276']);
-    [[0, 1.02, 0, 1.75], [1.2, .86, .5, 1.25], [-1.1, .82, -.5, 1.3]].forEach(b => leaves.push({ d, lat, y: h * b[1], dx: b[0] * s - lean * h * .5, dz: b[2] * s, s: b[3] * s, sy: b[3] * s * .78, r, c: g }));
+    const g = pick(DRY ? ['#8fb64a', '#a9c455', '#76a550', '#c4bf4c'] : WET ? ['#33b087', '#4fc58c', '#25997a', '#7bd68f'] : ['#5fc24c', '#7fd253', '#45ab55', '#a0dc58']);
+leaves.push({ d, lat, y: h * 1.0, dx: -lean * h * .5, s, r, c: g });
   };
   for (let d = -30; d < END + 60; d += 3.1) for (const sd of [-1, 1]) {
     if (creek(d) > .02) continue;
@@ -105,15 +114,21 @@ function scatter(geo, mat, list, shadow) { const m = new T.InstancedMesh(geo, ma
     // the wood between two routes
     if (bulge(d) > 20 && rnd() < .75) { const s = .8 + rnd() * .5, lat = sd * rnd() * (bulge(d) - 10); if (!taken(d, lat)) plant(d, lat, s, 5.2 * s, (rnd() - .5) * .16, rnd() * 6); }
   }
-  for (let i = 0; i < (NIGHT ? 620 : 860); i++) { const d = rnd() * (END + 30) - 14, w = bulge(d), lat = (rnd() < .5 ? -1 : 1) * (w + (w > 6 && rnd() < .5 ? -1 : 1) * (4.6 + rnd() * 15)); if (creek(d) > .05 || Math.abs(Math.abs(lat) - w) < 4.6 || taken(d, lat)) continue; const s = .6 + rnd() * .7; if (i % 4) tufts.push({ d, lat, y: .16 * s, s, r: rnd() * 6, c: pick(DRY ? ['#d9b65a', '#c9a24c', '#b9b060'] : ['#6dbb58', '#7cc864', '#5cab52']) }); else flowers.push({ d, lat, y: .22, s: .8 + rnd() * .6, r: rnd() * 6, c: pick(['#ff8fc8', '#ffd84d', '#ffffff', '#b98cff']) }); }
+  // thick grass close to the trail, thinner further out, with flowers in small groups
+  for (let i = 0; i < (DRY ? 7000 : 15000); i++) { const d = K.rnd() * (END + 40) - 18, w = bulge(d), lat = (K.rnd() < .5 ? -1 : 1) * (w + (w > 6 && K.rnd() < .5 ? -1 : 1) * (4 + K.rnd() * K.rnd() * 17)); if (creek(d) > .05 || Math.abs(Math.abs(lat) - w) < 4 || w < 5 && w > .2 && Math.abs(lat) < w + 4 || taken(d, lat)) continue; const s = .42 + K.rnd() * .34; tufts.push({ d, lat, y: -.03, s: s * 1.25, sy: s, r: K.rnd() * 6, c: K.pick(DRY ? ['#e6bd4e', '#d3a545', '#c2b856'] : WET ? ['#4cc07a', '#68d182', '#38ab70'] : ['#6cc74a', '#86d956', '#57b548', '#9be05c']) }); }
+  for (let i = 0; i < (NIGHT ? 260 : DRY ? 260 : 900); i++) { const d0 = K.rnd() * (END + 30) - 14, sd = K.rnd() < .5 ? -1 : 1, l0 = 4.7 + K.rnd() * 8, c = K.pick(['#ff7fbf', '#ffd84d', '#ffffff', '#b58bff', '#7fb6ff']); for (let k = 0; k < 3; k++) { const d = d0 + (K.rnd() - .5) * 1.5, lat = sd * (bulge(d) + l0 + (K.rnd() - .3) * 1.2); if (creek(d) > .05 || taken(d, lat)) continue; flowers.push({ d, lat, y: -.02, s: 1.15 + K.rnd() * .7, r: K.rnd() * 6, c }); } }
   for (let i = 0; i < 46; i++) { const l = (rnd() - .5) * 60; stones.push({ d: CREEK + (rnd() < .5 ? -1 : 1) * (4.6 + rnd() * 1.1), lat: Math.abs(l) < 5 ? l + 9 : l, y: .15, s: .4 + rnd() * .6, sy: .35, r: rnd() * 6, c: pick(DRY ? ['#b85a38', '#cf7347', '#a64e34'] : ['#b8b2c4', '#a39db3', '#cbc6d4']) }); }
   // red rocks all along Rocky Trail, reeds along Creek Trail
   if (DRY) for (let i = 0; i < 150; i++) { const d = rnd() * (END + 40) - 14, sd = rnd() < .5 ? -1 : 1, far = rnd(), lat = sd * (bulge(d) + 8.5 + far * 26), s = .5 + rnd() * 1.1 + far * 2.4; if (camp(d) && far < .3 || creek(d) > .02 || d > END - 34 && Math.abs(lat) < 17 || taken(d, lat)) continue; stones.push({ d, lat, y: s * .3, s, sy: s * (.7 + rnd() * .9), r: rnd() * 6, c: pick(['#c9603a', '#d97a4a', '#b5512f', '#e08f5c']) }); }
-  if (WET) for (let i = 0; i < 420; i++) { const d = rnd() * (END + 20) - 8, w = bulge(d), lat = (rnd() < .5 ? -1 : 1) * (w + 5 + rnd() * 9), s = .9 + rnd() * .8; if (creek(d) > .3 || camp(d) || taken(d, lat)) continue; tufts.push({ d, lat, y: .5 * s, s, sy: s * 3.2, r: rnd() * 6, c: pick(['#3f9f6b', '#5bb377', '#8cc067']) }); }
-  scatter(new T.CylinderGeometry(.16, .3, 5.2, 7), toon('#ffffff'), trunks, true); scatter(new T.IcosahedronGeometry(1, 1), toon('#ffffff'), leaves, true);
-  scatter(new T.ConeGeometry(.16, .45, 4), toon('#ffffff'), tufts); scatter(new T.IcosahedronGeometry(.13, 0), toon('#ffffff'), flowers); scatter(new T.IcosahedronGeometry(1, 0), toon('#ffffff'), stones, true);
+  if (WET) for (let i = 0; i < 420; i++) { const d = rnd() * (END + 20) - 8, w = bulge(d), lat = (rnd() < .5 ? -1 : 1) * (w + 5 + rnd() * 9), s = .9 + rnd() * .8; if (creek(d) > .3 || camp(d) || taken(d, lat)) continue; tufts.push({ d, lat, y: -.05, s: s * .8, sy: s * 1.7, r: rnd() * 6, c: pick(['#3f9f6b', '#5bb377', '#8cc067']) }); }
+  // round bushes at the foot of the trees
+  const bushes = []; for (let i = 0; i < (DRY ? 90 : 240); i++) { const d = K.rnd() * (END + 40) - 14, lat = (K.rnd() < .5 ? -1 : 1) * (bulge(d) + 8.6 + K.rnd() * 9), s = .42 + K.rnd() * .4; if (creek(d) > .02 || camp(d) || d > END - 34 || taken(d, lat)) continue; bushes.push({ d, lat, y: .45 * s, s, r: K.rnd() * 6, c: K.pick(DRY ? ['#b9bd55', '#93ad55'] : WET ? ['#2fae84', '#58cc8c'] : ['#4fb84a', '#7fd052', '#ff9ccb', '#a6e05c']) }); }
+  const wood = K.tint(new T.CylinderGeometry(.15, .32, 5.2, 9), '#ffffff'), CROWN = [[0, .1, 0, 1.6], [1.25, -.45, .45, 1.15], [-1.2, -.5, -.4, 1.2], [.1, 1, -.2, 1.05]];
+  scatter(wood, K.soft({ vertexColors: true, roughness: .85, rim: .25 }), trunks, true); scatter(K.crown(130, CROWN, .56), K.leafMat, leaves, true);
+  scatter(K.crown(70, [[0, 0, 0, 1.1], [.8, -.2, .3, .8], [-.8, -.2, -.1, .8]], .5), K.leafMat, bushes, true);
+  scatter(K.tuft(8, .3, .035), K.bladeMat, tufts); scatter(K.bloom(), K.bloomMat, flowers); scatter(K.rock('#ffffff'), toon('#ffffff'), stones, true);
 }
-const clouds = new T.Group(); for (let i = 0; i < 9; i++) { const c = new T.Group(); [[0, 0, 5], [4.5, -.6, 3.6], [-4.4, -.8, 3.4]].forEach(b => { const m = new T.Mesh(ball(b[2] * 1.3, b[2] * .55, b[2] * .8, 12), new T.MeshBasicMaterial({ color: '#ffffff', fog: false, transparent: true, opacity: .9 })); m.position.set(b[0], b[1], 0); c.add(m); }); c.position.set((i - 4) * 27 + rnd() * 12, 34 + rnd() * 16, -120 - rnd() * 40); clouds.add(c); } scene.add(clouds);
+const clouds = new T.Group(), PUFF = K.puffTex(); for (let i = 0; i < 13; i++) { const c = new T.Sprite(new T.SpriteMaterial({ map: PUFF, fog: false, transparent: true, depthWrite: false, toneMapped: false })), w = 34 + rnd() * 30; c.scale.set(w, w * .5, 1); c.position.set((i - 6) * 21 + rnd() * 12, 22 + rnd() * 34, -135 - rnd() * 30); clouds.add(c); } scene.add(clouds);
 const starGeo = new T.BufferGeometry(); starGeo.setAttribute('position', new T.Float32BufferAttribute(Array.from({ length: 220 }, () => [(rnd() - .5) * 260, 26 + rnd() * 75, -130 - rnd() * 20]).flat(), 3));
 const starMat = new T.PointsMaterial({ color: '#fff6c8', size: 2.4, sizeAttenuation: false, transparent: true, opacity: 0, fog: false }); const stars = new T.Points(starGeo, starMat); stars.frustumCulled = false; scene.add(stars);
 let flies = null, horn = null, moon = null; const flySeed = [];
@@ -131,7 +146,7 @@ const WOOD = '#b07a4a', WOOD2 = '#8d5d36';
 function tent(c1, c2) {
   const g = new T.Group(), s = new T.Shape(); s.moveTo(-1.9, 0); s.lineTo(0, 2.6); s.lineTo(1.9, 0); s.lineTo(-1.9, 0);
   const b = mesh(new T.ExtrudeGeometry(s, { depth: 3.2, bevelEnabled: false }), c1, 0, 0, -1.6); g.add(b);
-  const door = new T.Shape(); door.moveTo(-.85, 0); door.lineTo(0, 1.85); door.lineTo(.85, 0); door.lineTo(-.85, 0); const m = mesh(new T.ShapeGeometry(door), new T.MeshToonMaterial({ color: '#5b3f86', gradientMap: steps }), 0, .01, 1.62, false); g.add(m);
+  const door = new T.Shape(); door.moveTo(-.85, 0); door.lineTo(0, 1.85); door.lineTo(.85, 0); door.lineTo(-.85, 0); const m = mesh(new T.ShapeGeometry(door), std({ color: '#5b3f86' }), 0, .01, 1.62, false); g.add(m);
   [-1, 1].forEach(k => { const f = mesh(new T.BoxGeometry(.5, 1.75, .06), c2, k * .82, .72, 1.68); f.rotation.z = k * .43; g.add(f); });
   g.add(mesh(new T.CylinderGeometry(.05, .05, 3.7, 6), WOOD2, 0, 2.62, 0)); g.children[g.children.length - 1].rotation.x = Math.PI / 2; return g;
 }
@@ -142,7 +157,7 @@ function lantern() { const g = new T.Group(); g.add(mesh(new T.CylinderGeometry(
 const flags = [];
 { // the gate at the start
   const gate = new T.Group(); [-1, 1].forEach(k => gate.add(mesh(new T.CylinderGeometry(.22, .28, 6.4, 8), WOOD, k * 4.9, 3.2, 0)));
-  const board = mesh(new T.BoxGeometry(8, 1.35, .22), new T.MeshToonMaterial({ map: canvasTex(1024, 172, (g, w, h) => { g.fillStyle = '#7a3fc4'; g.fillRect(0, 0, w, h); g.fillStyle = '#ffffff'; g.font = '700 104px Fredoka, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('Unicorn Scouts', w / 2, h / 2 + 6); }), gradientMap: steps }), 0, 6, 0); gate.add(board); at(gate, 9, 0);
+  const board = mesh(new T.BoxGeometry(8, 1.35, .22), std({ map: canvasTex(1024, 172, (g, w, h) => { g.fillStyle = '#7a3fc4'; g.fillRect(0, 0, w, h); g.fillStyle = '#ffffff'; g.font = '700 104px Fredoka, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('Unicorn Scouts', w / 2, h / 2 + 6); }) }), 0, 6, 0); gate.add(board); at(gate, 9, 0);
   const b = bunting(9.6, 5.2); at(b, 9, 0); flags.push(b);
 }
 const S3 = STOPS[2], S4 = STOPS[3];
@@ -158,7 +173,7 @@ let dead = false;
 // ---------- the four stops ----------
 // 1: sign post and a gate that lifts
 const post = new T.Group(); post.add(mesh(new T.CylinderGeometry(.13, .17, 4.6, 8), WOOD2, 0, 2.3, 0)); const boards = [];
-[0, 1, 2].forEach(i => { const g = new T.BoxGeometry(2.9, .72, .14), m = mesh(g, new T.MeshToonMaterial({ color: '#ffffff', map: label('', '#d79a5b', '#ffffff'), gradientMap: steps }), i % 2 ? .35 : -.35, 4 - i * .9, .12); m.rotation.y = i % 2 ? -.12 : .12; boards.push(m); post.add(m); }); if (CAMP) at(post, STOPS[0] + 5, 3.9, undefined, -.2);
+[0, 1, 2].forEach(i => { const g = new T.BoxGeometry(2.9, .72, .14), m = mesh(g, std({ color: '#ffffff', map: label('', '#d79a5b', '#ffffff') }), i % 2 ? .35 : -.35, 4 - i * .9, .12); m.rotation.y = i % 2 ? -.12 : .12; boards.push(m); post.add(m); }); if (CAMP) at(post, STOPS[0] + 5, 3.9, undefined, -.2);
 const bar = new T.Group(), arm = log(8.4, .2); arm.position.x = 4.2; bar.add(arm); at(bar, STOPS[0] + 7, -4.4, 1.25); const barPost = mesh(new T.CylinderGeometry(.2, .24, 1.7, 8), WOOD2, 0, .8, 0); at(barPost, STOPS[0] + 7, -4.5);
 // 2: rope bridge
 const bridge = new T.Group(); at(bridge, CREEK, 0, 0); [-1, 1].forEach(k => { [-1, 1].forEach(e => bridge.add(mesh(new T.CylinderGeometry(.16, .18, 2.6, 8), WOOD2, k * 2.3, .5, e * 6.1))); [1.5, .8].forEach(y => { const c = new T.CatmullRomCurve3([new T.Vector3(k * 2.3, y, -6.1), new T.Vector3(k * 2.3, y - .45, 0), new T.Vector3(k * 2.3, y, 6.1)]); bridge.add(mesh(new T.TubeGeometry(c, 14, .05, 5), '#f4e2bd')); }); });
@@ -292,7 +307,7 @@ function addOb(kind, d, lane) {
   else if (kind === 'long') { m = log(8, .38); at(m, d, 0, .38); }
   else if (kind === 'rope') { m = bunting(8.6, 2.25); [-1, 1].forEach(k => m.add(mesh(new T.CylinderGeometry(.13, .16, 2.7, 7), WOOD2, k * 4.3, 1.35, 0))); at(m, d, 0, 0); flags.push(m); }
   else if (kind === 'barrel') { m = new T.Group(); m.add(mesh(new T.CylinderGeometry(.72, .72, 1.5, 14), '#62b6e8', 0, .75, 0), mesh(new T.CylinderGeometry(.76, .76, .16, 14), '#ffffff', 0, .4, 0), mesh(new T.CylinderGeometry(.76, .76, .16, 14), '#ffffff', 0, 1.1, 0)); at(m, d, lat, 0); }
-  else if (kind === 'shroom') { m = new T.Group(); m.add(mesh(new T.CylinderGeometry(.35, .45, 1.1, 10), '#e9f6ff', 0, .55, 0), mesh(new T.SphereGeometry(.95, 18, 9, 0, Math.PI * 2, 0, Math.PI / 2), new T.MeshToonMaterial({ color: '#ff7fd0', gradientMap: steps, emissive: '#c02f9a', emissiveIntensity: .75 }), 0, .95, 0)); [[.5, .4, .55], [-.4, .55, .5], [.1, .8, .45]].forEach(q => m.add(mesh(ball(.13, .13, .13, 8), new T.MeshBasicMaterial({ color: '#ffffff' }), q[0], .95 + q[1], q[2], false))); at(m, d, lat, 0); }
+  else if (kind === 'shroom') { m = new T.Group(); m.add(mesh(new T.CylinderGeometry(.35, .45, 1.1, 10), '#e9f6ff', 0, .55, 0), mesh(new T.SphereGeometry(.95, 18, 9, 0, Math.PI * 2, 0, Math.PI / 2), std({ color: '#ff7fd0', emissive: '#c02f9a', emissiveIntensity: .75 }), 0, .95, 0)); [[.5, .4, .55], [-.4, .55, .5], [.1, .8, .45]].forEach(q => m.add(mesh(ball(.13, .13, .13, 8), new T.MeshBasicMaterial({ color: '#ffffff' }), q[0], .95 + q[1], q[2], false))); at(m, d, lat, 0); }
   else if (kind === 'puddle') { m = mesh(new T.CircleGeometry(1.05, 20), new T.MeshLambertMaterial({ color: '#7cc6ea' }), 0, 0, 0, false); m.rotation.order = 'YXZ'; m.rotation.x = -Math.PI / 2; at(m, d, lat, .06); }
   else if (kind === 'beam') { m = new T.Group(); const mud = mesh(new T.PlaneGeometry(7.6, 8), new T.MeshLambertMaterial({ color: '#8a5f3c' }), 0, .055, 0, false); mud.rotation.x = -Math.PI / 2; mud.receiveShadow = true; const b = mesh(new T.BoxGeometry(1.5, .28, 9.4), '#ffd27a', lat, .16, 0); b.receiveShadow = true; m.add(mud, b); [-1, 1].forEach(e => m.add(mesh(new T.BoxGeometry(1.52, .3, .3), '#ff8fc8', lat, .16, e * 4.4))); at(m, d, 0, 0); }
   else if (kind === 'gap') { m = new T.Group(); const mud = mesh(new T.PlaneGeometry(7.6, 11), new T.MeshLambertMaterial({ color: '#8a5f3c' }), 0, .055, 0, false); mud.rotation.x = -Math.PI / 2; m.add(mud); [-1, 1].forEach(e => { m.add(mesh(new T.BoxGeometry(1.5, .28, 4.1), '#ffd27a', lat, .16, e * 3.6), mesh(new T.BoxGeometry(1.52, .3, .3), '#ff8fc8', lat, .16, e * 1.7)); }); at(m, d, 0, 0); }
@@ -303,7 +318,7 @@ function addOb(kind, d, lane) {
   else if (kind === 'owl') { m = owl(); at(m, d, lat, 2.1); }
   else if (kind === 'nut') { m = new T.Group(); const nut = new T.Group(); nut.add(mesh(ball(.8, .85, .8, 14), '#9c7b4d', 0, 0, 0), mesh(new T.CylinderGeometry(.5, .62, .4, 12), '#7c5f3a', 0, .72, 0), mesh(new T.CylinderGeometry(.09, .12, .5, 6), '#5f8f4f', 0, 1.1, 0)); nut.position.y = 11; const ring = mesh(new T.CircleGeometry(1.05, 22), new T.MeshBasicMaterial({ color: NIGHT ? '#ff8f6b' : '#8f3b52', transparent: true, opacity: .5 }), 0, .07, 0, false); ring.rotation.x = -Math.PI / 2; m.add(nut, ring); m.userData.nut = nut; at(m, d, lat, 0); }
   else if (kind === 'root' || kind === 'vine') { m = hanging(kind === 'vine'); at(m, d, 0, 0); }
-  else if (kind === 'crystal') { m = new T.Group(); [[0, 0, 1.9, .5, 0], [.5, .2, 1.3, .36, -.35], [-.5, .1, 1.45, .38, .35], [.1, .5, 1, .32, .1]].forEach((q, i) => { const s = mesh(new T.ConeGeometry(q[3], q[2], 5), new T.MeshToonMaterial({ color: ['#7fe9ff', '#c79bff', '#ff9ad8', '#9affd8'][i], gradientMap: steps, emissive: ['#1f8fb0', '#6a36c0', '#b0307f', '#1f9f74'][i], emissiveIntensity: .7 }), q[0], q[2] / 2, q[1]); s.rotation.z = q[4]; m.add(s); }); at(m, d, lat, 0); }
+  else if (kind === 'crystal') { m = new T.Group(); [[0, 0, 1.9, .5, 0], [.5, .2, 1.3, .36, -.35], [-.5, .1, 1.45, .38, .35], [.1, .5, 1, .32, .1]].forEach((q, i) => { const s = mesh(new T.ConeGeometry(q[3], q[2], 5), std({ color: ['#7fe9ff', '#c79bff', '#ff9ad8', '#9affd8'][i], emissive: ['#1f8fb0', '#6a36c0', '#b0307f', '#1f9f74'][i], emissiveIntensity: .7 }), q[0], q[2] / 2, q[1]); s.rotation.z = q[4]; m.add(s); }); at(m, d, lat, 0); }
   else if (kind === 'rock') { m = new T.Group(); m.add(mesh(new T.IcosahedronGeometry(.95, 1), '#8d93b8', 0, .6, 0), mesh(new T.IcosahedronGeometry(.5, 1), '#a4aacb', .7, .3, .4), mesh(ball(.7, .2, .6), '#74b56c', 0, 1.42, 0)); at(m, d, lat, 0); }
   else if (kind === 'wombat') { m = wombat(); at(m, d, lat, 0, lane > 0 ? .5 : -.5); }
   else if (kind === 'frog') { m = frog(); at(m, d, 0, 0); }
@@ -314,7 +329,7 @@ function addOb(kind, d, lane) {
   else if (kind === 'croc') { m = pool(8.8, 2.9); const c = crocodile(); c.position.set(.4, 0, 0); if (rnd() < .5) { c.rotation.y = Math.PI; c.position.x = -.4; } m.add(c); m.userData.jaw = c.userData.jaw; at(m, d, 0, WATERY.includes(wayAt(d)) ? .1 : 0); }
   else if (kind === 'raft') { m = pool(8.8, 9.4); const r = new T.Group(); for (let i = 0; i < 5; i++) { const l = mesh(new T.CylinderGeometry(.24, .24, 8.8, 8), i % 2 ? '#d9a566' : '#c98f52', -.88 + i * .44, .12, 0); l.rotation.x = Math.PI / 2; r.add(l); } [-3.2, 3.2].forEach(z => r.add(mesh(new T.BoxGeometry(2.3, .1, .26), '#f4e2bd', 0, .36, z))); [-1, 1].forEach(e => r.add(mesh(new T.BoxGeometry(2.3, .16, .22), '#ff8fc8', 0, .3, e * 4.3))); r.position.x = lat; m.add(r); m.userData.raft = r; at(m, d, 0, WATERY.includes(wayAt(d)) ? .1 : 0); }
   else if (kind === 'pad' || kind === 'padj') { m = new T.Group(); at(m, d, 0, 0); } // missing pads, drawn by the pond itself
-  else if (kind === 'boulder') { m = new T.Group(); const b = mesh(new T.IcosahedronGeometry(.98, 1), new T.MeshToonMaterial({ color: '#b5512f', gradientMap: steps }), 0, 0, 0); m.add(b); [[.6, .5, .5], [-.5, .6, -.5], [.1, -.7, .6], [-.6, -.3, .6]].forEach(q => m.add(mesh(ball(.3, .3, .3, 8), '#8f3f28', q[0], q[1], q[2], false))); at(m, d, lat, .95); }
+  else if (kind === 'boulder') { m = new T.Group(); const b = mesh(new T.IcosahedronGeometry(.98, 1), std({ color: '#b5512f' }), 0, 0, 0); m.add(b); [[.6, .5, .5], [-.5, .6, -.5], [.1, -.7, .6], [-.6, -.3, .6]].forEach(q => m.add(mesh(ball(.3, .3, .3, 8), '#8f3f28', q[0], q[1], q[2], false))); at(m, d, lat, .95); }
   else if (kind === 'stone') { m = new T.Group(); const nut = new T.Group(); nut.add(mesh(new T.IcosahedronGeometry(.85, 0), '#c9603a', 0, 0, 0), mesh(new T.IcosahedronGeometry(.4, 0), '#e08a55', .55, .4, .2)); nut.position.y = 11; const ring = mesh(new T.CircleGeometry(1.05, 22), new T.MeshBasicMaterial({ color: '#7d1f3a', transparent: true, opacity: .5 }), 0, .07, 0, false); ring.rotation.x = -Math.PI / 2; m.add(nut, ring); m.userData.nut = nut; at(m, d, lat, 0); }
   else if (kind === 'emu') { m = emuBird(); at(m, d, 0, 0); }
   else if (kind === 'geyser') { m = new T.Group(); const jet = new T.Group(); [[.5, 4.4, .55], [.8, 3.2, .4], [.3, 5, .8]].forEach(q => { const c = new T.Mesh(new T.CylinderGeometry(q[0] * 1.5, q[0] * .7, q[1], 10, 1, true), new T.MeshBasicMaterial({ color: q[2] > .7 ? '#ffffff' : '#d3f6ff', transparent: true, opacity: q[2], side: T.DoubleSide, depthWrite: false })); c.position.y = q[1] / 2; jet.add(c); }); const cloud = new T.Mesh(ball(1.4, .7, 1.4, 12), new T.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: .75, depthWrite: false })); cloud.position.y = 4.6; jet.add(cloud); m.add(mesh(new T.CylinderGeometry(.75, 1.15, .22, 14), '#e8823f', 0, .1, 0), mesh(new T.CylinderGeometry(.6, .6, .06, 14), '#3cc9d8', 0, .23, 0, false), jet); m.userData.jet = jet; at(m, d, lat, 0); }
@@ -392,33 +407,15 @@ const addGem = (d, lat, y) => gems.push({ d, lat, y: y || .95, on: true, c: pick
       if (pads && f === pads.f && k === pads.k) f['obs' + k].forEach(o => { if (o.kind === 'pad' || o.kind === 'padj') pads.rows.forEach(p => { if (Math.abs(p.d - o.d) < 1.65 && (o.kind === 'padj' || p.l === o.lane)) p.hole = o; }); }); })); });
   for (let i = gems.length - 1; i >= 0; i--) if (STOPS.some(q => gems[i].d > q - 9 && gems[i].d < q + 2)) gems.splice(i, 1);
 }
-const gemMesh = new T.InstancedMesh((() => { const g = new T.OctahedronGeometry(.36, 0); g.scale(1, 1.25, 1); return g; })(), new T.MeshToonMaterial({ color: '#ffffff', gradientMap: steps, emissive: '#553366', emissiveIntensity: .35 }), gems.length); gemMesh.frustumCulled = false; { const c = new T.Color(); gems.forEach((g, i) => gemMesh.setColorAt(i, c.set(g.c))); } scene.add(gemMesh);
+const gemMesh = new T.InstancedMesh((() => { const g = new T.OctahedronGeometry(.36, 0); g.scale(1, 1.25, 1); return g; })(), K.soft({ color: '#ffffff', roughness: .12, metalness: .1, rim: 1.1, rimColor: '#ffffff', emissive: '#7a3fa0', emissiveIntensity: .35, flatShading: true }), gems.length); gemMesh.frustumCulled = false; { const c = new T.Color(); gems.forEach((g, i) => gemMesh.setColorAt(i, c.set(g.c))); } scene.add(gemMesh);
 const bits = Array.from({ length: 36 }, () => { const m = new T.Mesh(new T.OctahedronGeometry(.12, 0), new T.MeshBasicMaterial({ color: '#ffd84d' })); m.visible = false; m.userData = { t: 9, v: new T.Vector3() }; scene.add(m); return m; }); let bitN = 0;
 let bonus = 0;
 const count = () => gems.filter(g => !g.route || FORKS.some(f => g.route === f.i + ':' + f.took)).length;
 function burst(p, colours, n, up) { for (let i = 0; i < n; i++) { const m = bits[bitN++ % bits.length]; m.visible = true; m.position.copy(p); m.material.color.set(colours[i % colours.length]); m.userData.t = 0; const a = Math.random() * 6.3, s = 1.5 + Math.random() * 2.5; m.userData.v.set(Math.cos(a) * s, (up || 3) + Math.random() * 2.5, Math.sin(a) * s); } }
 
 // ---------- Anna's unicorn ----------
-const uni = new T.Group(), rig = new T.Group(), neck = new T.Group(), tail = new T.Group(); uni.add(rig); scene.add(uni);
-const INK = new T.MeshBasicMaterial({ color: '#6a4a9c', side: T.BackSide }); INK.onBeforeCompile = s => { s.vertexShader = s.vertexShader.replace('#include <begin_vertex>', 'vec3 transformed = position + normal * 0.032;'); };
-const part = (par, g, c, x, y, z, line) => { const m = mesh(g, c, x, y, z); if (line !== false) m.add(new T.Mesh(g, INK)); par.add(m); return m; };
-const grad = (list, t) => { const p = clamp(t, 0, 1) * (list.length - 1), i = Math.min(list.length - 2, Math.floor(p)); return list.length < 2 ? new T.Color(list[0]) : new T.Color(list[i]).lerp(new T.Color(list[i + 1]), p - i); };
-const hex = c => '#' + c.getHexString(), has = k => (opts.acc || []).includes(k), mane = t => hex(grad(opts.mane, t));
-part(rig, ball(.54, .53, .82, 26), '#ffffff', 0, 1.12, .1);
-const legs = [[-.27, -.42, 0], [.27, -.42, 1], [-.27, .58, 1], [.27, .58, 0]].map(l => { const g = new T.Group(); g.position.set(l[0], .85, l[1]); part(g, new T.CylinderGeometry(.17, .19, .62, 14), '#ffffff', 0, -.3, 0); part(g, new T.CylinderGeometry(.2, .22, .2, 14), '#c79bf0', 0, -.7, 0); g.userData.phase = l[2] * Math.PI; rig.add(g); return g; });
-neck.position.set(0, 1.35, -.5); rig.add(neck); { const n = part(neck, new T.CylinderGeometry(.27, .4, .7, 16), '#ffffff', 0, .15, -.08); n.rotation.x = -.35; }
-const head = new T.Group(); head.position.set(0, .82, -.32); neck.add(head);
-part(head, ball(.56, .53, .55, 28), '#ffffff', 0, 0, 0); part(head, ball(.34, .25, .26, 22), '#ffe6f1', 0, -.17, -.4);
-[-1, 1].forEach(k => { part(head, ball(.1, .145, .05, 14), '#33224d', k * .27, .06, -.49, false); part(head, ball(.04, .05, .03, 8), new T.MeshBasicMaterial({ color: '#ffffff' }), k * .25, .115, -.545, false); part(head, ball(.1, .06, .04, 10), '#ffb3d3', k * .42, -.13, -.38, false); part(head, ball(.022, .022, .02, 6), '#6a4a9c', k * .1, -.13, -.655, false);
-  const e = part(head, new T.ConeGeometry(.15, .38, 12), '#ffffff', k * .33, .56, .02); e.rotation.z = -k * .28; });
-{ const m = mesh(new T.TorusGeometry(.09, .02, 6, 12, Math.PI), '#b8436f', 0, -.24, -.645, false); m.rotation.z = Math.PI; m.rotation.x = .2; head.add(m); }
-{ const h = part(head, new T.ConeGeometry(.13, .72, 14), hex(grad(opts.horn, .5)), 0, .78, -.2); h.rotation.x = -.22; for (let i = 0; i < 3; i++) { const r = mesh(new T.TorusGeometry(.115 - i * .032, .017, 6, 14), opts.horn.length > 1 ? hex(grad(opts.horn, i / 2)) : '#ffffff', 0, -.2 + i * .2, 0, false); r.rotation.x = 1.4; h.add(r); } }
-[[0, .5, -.26, .24], [-.2, .47, -.2, .2], [.18, .5, -.12, .2], [0, .47, .12, .29], [-.1, .3, .38, .32], [.12, .12, .45, .31], [-.1, -.12, .46, .31], [.1, -.36, .42, .3], [-.06, -.6, .42, .27], [.05, -.82, .48, .22]].forEach((b, i) => part(head, ball(b[3], b[3] * .95, b[3], 14), mane(i / 9), b[0], b[1], b[2]));
-tail.position.set(0, 1.3, .86); rig.add(tail); const tailBits = [[0, .05, .1, .19], [0, .06, .32, .25], [.03, -.06, .54, .28], [-.02, -.27, .7, .27], [.03, -.5, .78, .23], [0, -.7, .88, .16], [0, -.82, 1.0, .1]].map((b, i) => part(tail, ball(b[3], b[3], b[3], 14), mane(i / 6), b[0], b[1], b[2]));
-{ const s = part(neck, new T.TorusGeometry(.36, .1, 10, 22), '#7a3fc4', 0, .02, -.04); s.rotation.x = Math.PI / 2 - .3; const k = part(neck, ball(.1, .1, .1, 10), '#ffd84d', 0, -.08, -.44); k.name = 'woggle'; [-1, 1].forEach(q => { const t = part(neck, new T.ConeGeometry(.13, .42, 4), '#7a3fc4', q * .11, -.32, -.45); t.rotation.set(-.15, 0, Math.PI + q * .3); }); const back = part(neck, new T.ConeGeometry(.33, .5, 3), '#9a5fe0', 0, -.1, .38); back.rotation.set(2.4, Math.PI, 0); back.scale.z = .35; }
-if (has('saddle')) { part(rig, ball(.565, .3, .4, 20), '#c86bff', 0, 1.42, .22); part(rig, ball(.3, .13, .3, 16), '#a64be0', 0, 1.72, .22); }
-if (has('crown')) ['#ffd84d', '#ff6fae', '#ffffff', '#7ab8ff', '#ffb84d', '#ff6fae', '#ffd84d'].forEach((c, i) => { const a = Math.PI * (i / 6) - Math.PI / 2; part(head, ball(.1, .09, .1, 10), c, Math.sin(a) * .5, .43 + Math.cos(a) * .13, -Math.cos(a) * .14 - .08); });
-const wings = has('wings') ? [-1, 1].map(k => { const g = new T.Group(); g.position.set(k * .42, 1.5, .1); [[.45, .28, 0, .5, .2], [.75, .42, .14, .46, .18], [.62, .14, .3, .42, .16], [.4, 0, .42, .34, .14]].forEach(f => { const m = part(g, ball(f[3], .07, f[4] + .05, 14), '#f4ecff', k * f[0], f[1], f[2]); m.rotation.z = k * .45; }); rig.add(g); g.userData.k = k; return g; }) : [];
+const U = K.unicorn({ mane: opts.mane, horn: opts.horn, acc: opts.acc, scarf: true }), { group: uni, rig, neck, head, tail, legs, wings } = U; scene.add(uni);
+const hornGlow = K.halo('#ffe9a0', 1.5, 0); hornGlow.position.set(0, 1, -.42); head.add(hornGlow);
 
 // ---------- playing ----------
 const S = { d: 0, lat: 0, lane: 0, y: 0, vy: 0, duck: 0, v: 0, slow: 0, mode: 'wait', next: 0, gems: 0, bumps: 0, t: 0, walk: 0, stopK: 0, atFork: false, tilt: 0, joy: 0, think: 0, hint: null, tumble: 0, face: 0, hearts: 3, lost: 0, safe: 0, mt: 0, wait: 0, fails: [0, 0, 0, 0] };
@@ -519,7 +516,7 @@ function draw(dt) {
   bits.forEach(m => { const u = m.userData; if (!m.visible) return; u.t += dt; u.v.y -= 9 * dt; m.position.addScaledVector(u.v, dt); m.scale.setScalar(Math.max(.01, 1 - u.t / .9)); if (u.t > .9) m.visible = false; });
   drawRoutes(t, dt);
   // evening comes as she nears the campfire
-  const e = NIGHT ? 1 : smooth(STOPS[2] + 10, STOPS[3] - 8, S.d); scene.background.lerpColors(DAY.sky, DUSK.sky, e); scene.fog.color.copy(scene.background); hemi.intensity = mix(DAY.hemi, DUSK.hemi, e); if (NIGHT) hemi.color.setRGB(.62, .7, 1); else hemi.color.setRGB(1 - .22 * e, 1 - .3 * e, 1); sun.intensity = mix(DAY.sun, DUSK.sun, e); sun.color.lerpColors(DAY.sunC, DUSK.sunC, e); starMat.opacity = e; clouds.children.forEach(c => c.children.forEach(m => { m.material.opacity = .9 * (1 - e * .85); })); { const f = wayAt(S.d) === 'tunnel' && FORKS[0], k = f ? smooth(f.from - 3, f.from + 9, S.d) * (1 - smooth(f.to - 12, f.to, S.d)) : 0; if (!NIGHT) { hemi.intensity *= 1 - .55 * k; sun.intensity *= 1 - .9 * k; horn.intensity = 30 * k; } } glow.intensity = (S.d > STOPS[2] ? e : 0) * (7 + 9 * fireSize) * (1 + Math.sin(t * 11) * .06);
+  const e = NIGHT ? 1 : smooth(STOPS[2] + 10, STOPS[3] - 8, S.d); { const u = dome.userData.u; u.top.value.lerpColors(DAY.sky, DUSK.sky, e); u.low.value.lerpColors(DAY.low, DUSK.low, e); u.glow.value.lerpColors(DAY.sunGlow, DUSK.sunGlow, e); scene.fog.color.copy(mist.copy(u.low.value).lerp(u.top.value, NIGHT ? .35 : .12)); dome.position.copy(cam.position); scene.environmentIntensity = mix(DAY.air, DUSK.air, e); K.time.value = t; U.blink(t); U.face(S.joy > 0 ? 'glad' : ''); hornGlow.material.opacity = (NIGHT ? .75 : .15 + .5 * e) + .1 * Math.sin(t * 3); } hemi.intensity = mix(DAY.hemi, DUSK.hemi, e); if (NIGHT) hemi.color.setRGB(.62, .7, 1); else hemi.color.setRGB(1 - .22 * e, 1 - .3 * e, 1); sun.intensity = mix(DAY.sun, DUSK.sun, e); sun.color.lerpColors(DAY.sunC, DUSK.sunC, e); starMat.opacity = e; clouds.children.forEach(c => { c.material.opacity = NIGHT ? .1 : .92 - e * .3; c.material.color.setRGB(1, 1 - .3 * e, 1 - .22 * e); }); { const f = wayAt(S.d) === 'tunnel' && FORKS[0], k = f ? smooth(f.from - 3, f.from + 9, S.d) * (1 - smooth(f.to - 12, f.to, S.d)) : 0; if (!NIGHT) { hemi.intensity *= 1 - .55 * k; sun.intensity *= 1 - .9 * k; scene.environmentIntensity *= 1 - .6 * k; horn.intensity = 30 * k; } } glow.intensity = (S.d > STOPS[2] ? e : 0) * (7 + 9 * fireSize) * (1 + Math.sin(t * 11) * .06);
   // camera: behind while running, to the front and side at a stop
   const s = STOPS[Math.min(3, S.next)], k = smooth(0, 1, S.stopK), end = S.next === 3;
   const roof = ['tunnel', 'falls'].includes(wayAt(S.d)) ? (f => smooth(f.from - 6, f.from + 5, S.d) * (1 - smooth(f.to + 2, f.to + 10, S.d)))(FORKS[0]) : 0;
@@ -555,10 +552,10 @@ const world = {
   heart() { S.hearts = Math.min(3, S.hearts + 1); return S.hearts; }, sway, openChest() { chest.userData.open = true; burst(v1.copy(chest.position).setY(1.4), ['#ff6fb8', '#a66bff', '#35c9d6', '#ffd84d'], 24, 5); world.extra(5); },
   // gems won by reading, not by running
   extra(n) { bonus += n; S.gems += n; on.gem && on.gem(S.gems, world.total); },
-  glowPlanks(n) { for (let i = 0; i < n; i++) { const w = 11.6 / n, m = mesh(new T.BoxGeometry(4.2, .18, w - .16), new T.MeshToonMaterial({ color: '#7ff0e4', gradientMap: steps, emissive: '#2aa79c', emissiveIntensity: .7 }), 0, 3.2, 5.8 - w * (i + .5)); bridge.add(m); planks.push({ m, t: -i * .14, fall: 0 }); } },
+  glowPlanks(n) { for (let i = 0; i < n; i++) { const w = 11.6 / n, m = mesh(new T.BoxGeometry(4.2, .18, w - .16), std({ color: '#7ff0e4', emissive: '#2aa79c', emissiveIntensity: .7 }), 0, 3.2, 5.8 - w * (i + .5)); bridge.add(m); planks.push({ m, t: -i * .14, fall: 0 }); } },
   lightFire() { fireWant = 1.25; burst(v1.copy(fire.position).setY(1.2), ['#ffb03a', '#ff7a3d', '#fff0a0'], 18, 5); },
   start() { if (!raf) raf = requestAnimationFrame(frame); }, stop() { cancelAnimationFrame(raf); raf = 0; last = 0; },
-  dispose() { dead = true; world.stop(); ro.disconnect(); scene.traverse(o => { if (o.geometry) o.geometry.dispose(); const m = o.material; if (m) { if (m.map) m.map.dispose(); m.dispose(); } if (o.isInstancedMesh) o.dispose(); }); steps.dispose(); sun.shadow.map && sun.shadow.map.dispose(); renderer.dispose(); renderer.forceContextLoss(); renderer.domElement.remove(); }
+  dispose() { dead = true; world.stop(); ro.disconnect(); scene.traverse(o => { if (o.geometry) o.geometry.dispose(); const m = o.material; if (m) { if (m.map) m.map.dispose(); m.dispose(); } if (o.isInstancedMesh) o.dispose(); }); sun.shadow.map && sun.shadow.map.dispose(); K.dispose(); renderer.dispose(); renderer.forceContextLoss(); renderer.domElement.remove(); }
 };
 return world;
 }

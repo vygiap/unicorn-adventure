@@ -128,5 +128,5 @@ return wrap('The river frog',m,'#3d7a35',`<path d="M50 236 C14 236 14 200 46 192
 <circle cx="70" cy="72" r="27" fill="${f}"/><circle cx="154" cy="72" r="27" fill="${f}"/><path d="M112 66 C164 66 194 90 194 120 C194 148 158 166 112 166 C66 166 30 148 30 120 C30 90 60 66 112 66 Z" fill="${f}"/><path d="M50 76 Q70 92 92 72 M132 72 Q154 92 174 76" fill="none" stroke="${f}" stroke-width="9"/>
 <circle cx="70" cy="70" r="19" fill="#fff"/><circle cx="154" cy="70" r="19" fill="#fff"/>${E2(72,71,'#7a9a2a')}${E2(152,71,'#7a9a2a')}${blush(54,170,124,'#ffb3a0')}<circle cx="105" cy="104" r="2.4" fill="#3d7a35" stroke="none"/><circle cx="119" cy="104" r="2.4" fill="#3d7a35" stroke="none"/>
 ${sad?'<path d="M82 140 Q112 122 142 140" fill="none"/>':'<path d="M74 122 Q112 134 150 122 Q142 152 112 152 Q82 152 74 122 Z" fill="#b8436f"/><path d="M94 145 Q112 132 130 145 Q112 156 94 145 Z" fill="#ff9dbb" stroke="none"/>'}`,86)}};
-root.ART={unicorn,friend:(id,mood)=>F[id](mood||'happy'),ids:Object.keys(F)};if(typeof module!=='undefined')module.exports=root.ART;
+root.ART={unicorn,friend:(id,mood)=>F[id](mood||'happy').replace('<svg class="frd"',`<svg class="frd" data-id="${id}" data-mood="${mood||'happy'}"`),ids:Object.keys(F)};if(typeof module!=='undefined')module.exports=root.ART;
 })(typeof window!=='undefined'?window:globalThis);

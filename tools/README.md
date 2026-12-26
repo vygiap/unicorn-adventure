@@ -4,9 +4,16 @@ github.com/thewh1teagle/kokoro-onnx releases (model-files-v1.0). Steps:
 2. python gen_audio.py  -> /tmp/abuild/out (sprites + manifest.json); copy into ../audio/
 Any new text in data.js needs a rebuild, or the game falls back to the iPad voice for it.
 
-Unicorn Scouts (3D): scouts.js draws the world with three.min.js, a small copy of three.js 0.188 (MIT licence, three.js authors).
+Unicorn Scouts (3D): scouts.js draws the world with three-2.min.js, a small copy of three.js 0.188 (MIT licence, three.js authors).
 To rebuild it: npm i three esbuild, then
-npx esbuild three-entry.js --bundle --minify --format=iife --global-name=THREE --target=es2020 --outfile=../three.min.js
+npx esbuild three-entry.js --bundle --minify --format=iife --global-name=THREE --target=es2020 --outfile=../three-2.min.js
+
+three.js is kept on the iPad for good, so after a rebuild give it the next number (three-3.min.js) and change the name in index.html.
+
+3D look: kit3d.js holds everything both 3D parts share (the unicorn, friends, trees, grass, flowers, sky, materials). story3d.js draws
+the story places; STORY_PLACES lists the ones that are ready. A place or a friend without a 3D version keeps its flat drawing
+(sceneSVG in index.html, characters.js), and so does a device that can't draw 3D. To add a place, write a function like forest()
+and add it to PLACES and STORY_PLACES; to add a friend, add it to FRIENDS in kit3d.js under the same id as in characters.js.
 
 Every release: raise VERSION in index.html and in data.js to the same new number. If an iPad holds files from two versions,
 the page sees that the numbers differ and fetches everything again before the game starts.
