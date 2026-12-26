@@ -5,7 +5,6 @@
 //   opts.mane, opts.horn  lists of colours; opts.acc ['crown','saddle','wings']
 //   opts.course           'camp' (day, ends at dusk), 'night', 'creek' (wetland) or 'rocky' (red cliffs)
 //   opts.run              1 to 4: Joey, Explorer, Super Scout or Star Ranger
-//   opts.friends          {id: svg text} for the friends who wait at the stops
 //   opts.seen             kinds of obstacle already explained ('steer','jump','duck','beam')
 //   opts.on               {gem(n,total), bump(kind, hearts), hop(), hint(kind), hintDone(kind), tip(kind), faint(), back(), station(i)}
 //   world.go()            run on to the next stop
@@ -164,10 +163,9 @@ const S3 = STOPS[2], S4 = STOPS[3];
 [[4, -9, '#ff9ac9', '#ffc4e0', .5], [-3, 9.5, '#7cc8ff', '#c4e8ff', -.5], [20, 11, '#ffcf5c', '#ffe9a8', -.7], ...(NIGHT ? [] : [[S3 - 5, -9.5, '#b892ff', '#ddcbff', .6], [S3 + 6, 10.5, '#8fdc8a', '#cdf3c8', -.6], [S3 - 12, 11.5, '#ff9ac9', '#ffc4e0', -.5]]), [S4 + 14, -14, '#7cc8ff', '#c4e8ff', .9], [S4 + 28, -9, '#ffcf5c', '#ffe9a8', .4], [S4 + 30, 8, '#ff9ac9', '#ffc4e0', -.4], [S4 + 16, 14, '#b892ff', '#ddcbff', -.9]].forEach(t => at(tent(t[2], t[3]), t[0], t[1], undefined, t[4]));
 (NIGHT ? [26, 144, 300, 464, 600, 622] : [50, 180, 400, 460, 540, STOPS[3] - 9, STOPS[3] - 5]).forEach((d, i) => at(lantern(), d, (i % 2 ? 1 : -1) * 5.4));
 
-// friends are the flat drawings from the story, standing up in the 3D world
+// the friends from the story, in 3D; they always turn to the camera, so she sees their faces
 const friends = {};
-function friend(id, d, lat, size) { const svg = opts.friends && opts.friends[id]; if (!svg) return; const im = new Image(); im.onload = () => { if (dead) return; const s = sprite(canvasTex(345, 384, (g, w, h) => g.drawImage(im, 0, 0, w, h)), 1); s.scale.set(size * .9, size, 1); s.center.set(.5, .06); place(d, lat, groundY(d, lat), s.position); s.userData = { size, wob: rnd() * 6 }; friends[id] = s; scene.add(s); };
-  im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg.replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" width="345" height="384" ')); }
+function friend(id, d, lat, size) { if (!K.FRIENDS[id]) return; const f = K.FRIENDS[id]('happy'); place(d, lat, groundY(d, lat), f.group.position); f.k = size * .52; f.d = d; f.wob = rnd() * 6; f.y = f.group.position.y; f.group.scale.setScalar(f.k); friends[id] = f; scene.add(f.group); }
 let dead = false;
 
 // ---------- the four stops ----------
@@ -508,7 +506,7 @@ function draw(dt) {
   flags[0].visible = S.d < 11.5; uni.visible = !(S.safe > 0 && S.mode === 'run' && Math.sin(t * 34) > .35); obs.forEach(o => { if (!o.kick) o.m.visible = o.d - S.d > (['rope', 'tyre', 'root', 'vine', 'arch'].includes(o.kind) ? -2.5 : -14) && o.d - S.d < (NIGHT ? 76 : 130) && !(o.gone); });
   gems.forEach((g, i) => { if (g.on && Math.abs(g.d - S.d) > 70) return; place(g.d, g.lat, g.y + Math.sin(t * 2.4 + g.d) * .09 - g.lat * rollAt(g.d), dummy.position); dummy.rotation.set(0, t * 2 + g.d, 0); dummy.scale.setScalar(g.on ? 1 : 0); dummy.updateMatrix(); gemMesh.setMatrixAt(i, dummy.matrix); }); gemMesh.instanceMatrix.needsUpdate = true;
   flags.forEach(b => b.children.forEach(c => { if (c.userData.flag !== undefined) c.rotation.x = Math.sin(t * 3 + c.userData.flag) * .3; }));
-  Object.values(friends).forEach(s => { const q = Math.sin(t * 2.6 + s.userData.wob), j = S.joy > 0 ? Math.abs(Math.sin(S.joy * 7 + s.userData.wob)) * .5 : 0; s.scale.set(s.userData.size * .9 * (1 - q * .012), s.userData.size * (1 + q * .018 + j * .12), 1); });
+  Object.values(friends).forEach(f => { f.group.visible = Math.abs(f.d - S.d) < 110; if (!f.group.visible) return; const q = Math.sin(t * 2.6 + f.wob), j = S.joy > 0 ? Math.abs(Math.sin(S.joy * 7 + f.wob)) * .5 : 0, p = f.group.position; p.y = f.y + j; f.group.rotation.y = Math.atan2(p.x - cam.position.x, p.z - cam.position.z); f.body.scale.y = 1 + q * .014; f.head.rotation.z = Math.sin(t * .8 + f.wob) * .07; f.tail.rotation.y = Math.sin(t * 2.4 + f.wob) * .22; f.wings.forEach(w => { w.rotation.z = w.userData.k * (j ? .5 + Math.sin(t * 24) * .4 : .05 + q * .04); }); f.blink(t + f.wob); f.face(S.joy > 0 ? 'glad' : ''); });
   fireSize += (fireWant - fireSize) * Math.min(1, dt * 2); flames.forEach((m, i) => { const w = fireSize * (1 + Math.sin(t * (9 + i * 3) + i) * .12); m.scale.set(w, w * (1 + Math.sin(t * 13 + i * 2) * .1), w); m.position.y = .25 + m.userData.h * w / 2; });
   planks.forEach(p => { p.t += dt; if (p.fall) { p.m.position.y -= p.fall * dt; p.fall += 14 * dt; p.m.rotation.x += 3 * dt; } else { const k = smooth(0, .35, p.t); p.m.position.y = mix(3.2, .02, k); } }); planks = planks.filter(p => { if (p.fall > 14) { bridge.remove(p.m); drop(p.m); return false; } return true; });
   items.forEach(p => { p.t += dt; const k = clamp(p.t / .7, 0, 1); p.m.position.lerpVectors(p.a, p.b, k); p.m.position.y += Math.sin(k * Math.PI) * 1.4; const s = 1.15 * (1 - k * .55); p.m.scale.set(s, s, 1); if (k >= 1) p.m.visible = false; }); pack.scale.setScalar(1 + (items.some(p => p.t > .6 && p.t < .85) ? .12 : 0));

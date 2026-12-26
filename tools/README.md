@@ -11,7 +11,7 @@ npx esbuild three-entry.js --bundle --minify --format=iife --global-name=THREE -
 three.js is kept on the iPad for good, so after a rebuild give it the next number (three-3.min.js) and change the name in index.html.
 
 3D look: kit3d.js holds everything both 3D parts share (the unicorn, friends, trees, grass, flowers, sky, materials). story3d.js draws
-the story places; STORY_PLACES lists the ones that are ready. A place or a friend without a 3D version keeps its flat drawing
+the story places; STORY_PLACES lists them (all five are ready). A place or a friend without a 3D version keeps its flat drawing
 (sceneSVG in index.html, characters.js), and so does a device that can't draw 3D. To add a place, write a function like forest()
 and add it to PLACES and STORY_PLACES; to add a friend, add it to FRIENDS in kit3d.js under the same id as in characters.js.
 
