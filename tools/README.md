@@ -62,6 +62,11 @@ Under the sea: sea3d.js holds the sea animals, corals and water, and scouts.js u
 beach, goes under the water and comes up at a camp at sunset: shore(d) is the height of the sand and SURF the height of the water. Two
 forks (coral or current, sands or kelp) give four ways to camp. Stops: scoutSea, scoutBottle, scoutFacts, scoutStory2. Texts are in SCOUT
 in data.js (sea, trails.bottle, facts.reef, story.reef, turns.reef). Voice: more-trail-reef.mp3, more-trail-say2.mp3, more-trail2.mp3.
+Deep Sea Trail is the course "deep" in the same files. It starts on a beach at sunset and stays under the water: gloom(d) is how dark it is
+(TOP and LOW are the light at the two ends), her horn lights the way, and the camp is inside a big bubble (inBubble, domeMat). Forks: ship or
+jelly, whale or race. A swimmer with keep stays that far in front of her. Stops: scoutLog (torch), scoutDepth (number line), scoutMap (grid),
+scoutStory2. Texts: log, depth, map, turns.deep, story.deep in SCOUT.trails. Its badge gives HOUSE.deep to the house. Voice:
+more-trail-deep.mp3, more-trail-say3.mp3, more-trail3.mp3, more-house2.mp3.
 Speeds: all trails have two, Explorer (2) and Star Ranger (4), in LEVELS in index.html. Older saves with 1 or 3 are moved to the nearest.
 Private try-out page: give index.html window.FIRSTLOOK = 1 before data.js. It opens on firstLook(), shows the pictures per second and
 keeps its own save.
