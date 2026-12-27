@@ -1,7 +1,7 @@
 // Sea creatures, corals and water for the undersea Scouts trails. Needs three-2.min.js and kit3d.js; scouts.js loads it for a sea trail.
 //
 // createSea3D(kit) -> sea
-//   sea.clownfish(), turtle(), stingray(), dolphin(), whale(), puffer(), crab(), clam(), seahorse()
+//   sea.clownfish(), turtle(), stingray(), manta(), dolphin(), whale(), whaleShark(), seal(), seaDragon(), puffer(), crab(), clam(), seahorse()
 //                       -> {group, anim(t)}; each looks towards -z, like the unicorn, with the middle of its body at y = 0
 //   sea.corals          shapes for scatter(): [geometry, how high it is]; white, so every copy can have its own colour
 //   sea.bubbleMat, sea.caustics(material)   the skin of a bubble, and light that dances over a material
@@ -33,17 +33,19 @@ function turtle() {
   return { group: g, anim(t) { const s = Math.sin(t * 2.4); arms.forEach(a => { const { k, front } = a.userData; a.rotation.z = k * (front ? s * .55 : -s * .25); a.rotation.y = k * (front ? Math.cos(t * 2.4) * .3 : 0); }); g.rotation.x = s * .04; head.rotation.x = -s * .05; E.blink(t); } };
 }
 // a stingray is one soft sheet, and a wave runs through its wings
-function stingray(big) {
+function stingray(C) {
+  C = C || { back: '#7c8fd9', edge: '#a99df0', spot: '#e9f3ff', head: '#8c9ce2', tail: '#6b7ccb' };
   const g = new T.Group(), A = 26, B = 14, top = [], bot = [], shape = (u, v, up) => { const a = Math.abs(u), front = -.95 * Math.pow(1 - Math.pow(a, 1.7), .8), back = .85 * Math.pow(1 - Math.pow(a, 1.25), .9) + .05 * a, z = mix(front, back, v) + a * a * .12, th = .3 * Math.pow(Math.max(0, 1 - Math.pow(a, 1.25)), 1.2) * Math.pow(Math.sin(Math.PI * mix(.06, .97, v)), .6); return [u * 1.75, up ? th : -th * .55, z]; };
-  const make = up => { const pos = [], rgb = [], idx = [], c = new T.Color(); for (let i = 0; i <= A; i++) for (let j = 0; j <= B; j++) { const u = i / A * 2 - 1, v = j / B, p = shape(u, v, up); pos.push(...p); if (up) { c.set('#7c8fd9').lerp(col('#a99df0'), Math.abs(u)); [[.35, .35, .1], [-.35, .35, .1], [.2, .62, .08], [-.2, .62, .08], [.55, .5, .07], [-.55, .5, .07], [0, .45, .09], [.72, .42, .05], [-.72, .42, .05], [.42, .72, .05], [-.42, .72, .05]].forEach(s => { const q = Math.hypot(u - s[0], (v - s[1]) * .75); c.lerp(col('#e9f3ff'), .85 * smooth(s[2], s[2] * .45, q)); }); } else c.set('#fdf4ff'); rgb.push(c.r, c.g, c.b); if (i && j) { const a = (i - 1) * (B + 1) + j, b = i * (B + 1) + j; up ? idx.push(a - 1, a, b - 1, a, b, b - 1) : idx.push(a - 1, b - 1, a, a, b - 1, b); } }
+  const make = up => { const pos = [], rgb = [], idx = [], c = new T.Color(); for (let i = 0; i <= A; i++) for (let j = 0; j <= B; j++) { const u = i / A * 2 - 1, v = j / B, p = shape(u, v, up); pos.push(...p); if (up) { c.set(C.back).lerp(col(C.edge), Math.abs(u)); [[.35, .35, .1], [-.35, .35, .1], [.2, .62, .08], [-.2, .62, .08], [.55, .5, .07], [-.55, .5, .07], [0, .45, .09], [.72, .42, .05], [-.72, .42, .05], [.42, .72, .05], [-.42, .72, .05]].forEach(s => { const q = Math.hypot(u - s[0], (v - s[1]) * .75); c.lerp(col(C.spot), .85 * smooth(s[2], s[2] * .45, q)); }); } else c.set(C.under || '#fdf4ff'); rgb.push(c.r, c.g, c.b); if (i && j) { const a = (i - 1) * (B + 1) + j, b = i * (B + 1) + j; up ? idx.push(a - 1, a, b - 1, a, b, b - 1) : idx.push(a - 1, b - 1, a, a, b - 1, b); } }
     const q = new T.BufferGeometry(); q.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); q.setAttribute('color', new T.Float32BufferAttribute(rgb, 3)); q.setIndex(idx); q.computeVertexNormals(); const m = add(g, q, flat); m.userData.rest = pos; return m; };
   const skins = [make(true), make(false)];
-  const head = group(g, 0, .1, -.55), hb = blob([{ c: [0, .02, 0], r: [.36, .2, .36], col: '#7c8fd9' }, ...[-1, 1].map(k => ({ c: [k * .2, .16, -.06], r: [.14, .14, .15], col: '#8c9ce2', k: .06 }))], [[-.5, -.3, -.5], [.5, .42, .5]], 26); add(head, hb, skin);
+  const head = group(g, 0, .1, -.55), hb = blob([{ c: [0, .02, 0], r: [.36, .2, .36], col: C.back }, ...[-1, 1].map(k => ({ c: [k * .2, .16, -.06], r: [.14, .14, .15], col: C.head, k: .06 }))], [[-.5, -.3, -.5], [.5, .42, .5]], 26); add(head, hb, skin);
   const E = K.eyes(head, hb.userData.f, .2, .17, -.17, .085, .1, .25, INK, '#5a6be0'); smile(head, hb, -.02, -.3, .14);
-  const tail = group(g, 0, .02, .8); add(tail, lock([[0, 0, -.1], [0, .02, .7], [0, .06, 1.5], [0, .16, 2.3]], .075, () => col('#6b7ccb'), 1, 8), skin);
-  if (big) g.scale.setScalar(big);
-  return { group: g, anim(t) { skins.forEach(m => { const p = m.geometry.attributes.position, r = m.userData.rest; for (let i = 0; i < p.count; i++) { const x = r[i * 3], a = Math.abs(x) / 1.75, k = Math.pow(a, 1.6); p.setY(i, r[i * 3 + 1] + k * .62 * Math.sin(t * 4 - a * 1.1 - r[i * 3 + 2] * .7)); } p.needsUpdate = true; m.geometry.computeVertexNormals(); }); tail.rotation.y = Math.sin(t * 2) * .2; g.position.y += 0; E.blink(t); } };
+  const tail = group(g, 0, .02, .8); add(tail, lock([[0, 0, -.1], [0, .02, .7], [0, .06, 1.5], [0, .16, 2.3]], .075, () => col(C.tail), 1, 8), skin);
+  return { group: g, anim(t) { skins.forEach(m => { const p = m.geometry.attributes.position, r = m.userData.rest; for (let i = 0; i < p.count; i++) { const x = r[i * 3], a = Math.abs(x) / 1.75, k = Math.pow(a, 1.6); p.setY(i, r[i * 3 + 1] + k * .62 * Math.sin(t * 4 - a * 1.1 - r[i * 3 + 2] * .7)); } p.needsUpdate = true; m.geometry.computeVertexNormals(); }); tail.rotation.y = Math.sin(t * 2) * .2; E.blink(t); } };
 }
+// a manta ray is the stingray's big, dark cousin
+const manta = () => stingray({ back: '#3d4f8f', edge: '#5a74bd', spot: '#9fb8ee', head: '#4a5fa3', tail: '#33437c', under: '#8fd4ff' });
 function dolphin() {
   const g = new T.Group(), B = '#5fa8e6', L = '#eaf7ff';
   const b = blob([{ c: [0, 0, 0], r: [.44, .45, 1.05], col: B }, { c: [0, .06, -.8], r: [.35, .35, .42], col: B, k: .2 }, { a: [0, -.06, -1.05], b: [0, -.09, -1.5], ra: .16, rb: .09, col: B, k: .12 }, { a: [0, 0, .7], b: [0, .06, 1.35], ra: .28, rb: .13, col: B, k: .25 }, { c: [0, -.42, -.2], r: [.36, .3, 1.15], col: L, paint: true, soft: .07 }, { c: [0, -.2, -1.35], r: [.2, .1, .3], col: L, paint: true, soft: .04 }], [[-.6, -.6, -1.7], [.6, .6, 1.6]], 40); add(g, b, skin);
@@ -65,6 +67,34 @@ function whale() {
   const arms = [-1, 1].map(k => { const a = group(g, k * .95, -.45, -1.3); a.userData.k = k; add(a, fin([[0, 0, 0], [k * .8, -.15, .3], [k * 1.55, -.25, 1], [k * 1.9, -.25, 1.8]], .36, '#7f9fe0', [0, 1, 0], L), flat); return a; });
   const tail = group(g, 0, .16, 3.1); add(tail, merge([-1, 1].map(k => fin([[0, 0, -.15], [k * .75, .03, .25], [k * 1.5, .1, 1]], .42, B, [0, 1, 0], '#6d90d8'))), flat);
   return { group: g, anim(t) { const s = Math.sin(t * 1.1); tail.rotation.x = s * .35; g.rotation.x = Math.sin(t * 1.1 - 1) * .05; arms.forEach(a => { a.rotation.z = a.userData.k * (Math.sin(t * .9) * .3 - .1); }); E.blink(t); } };
+}
+// the biggest fish of all, with a wide mouth and white dots in rows
+function whaleShark() {
+  const g = new T.Group(), B = '#4f86a8', L = '#eef8ff', dots = [];
+  for (let i = 0; i < 9; i++) [-.62, -.3, 0, .3, .62].forEach((x, j) => dots.push({ c: [x + (i % 2 ? .1 : -.06), .66 - x * x * .5, -2.4 + i * .52], r: [.09, .5, .09], col: '#dff3ff', paint: true, soft: .03 }));
+  const b = blob([{ c: [0, 0, -.7], r: [.98, .78, 2.1], col: B }, { c: [0, .02, -2.2], r: [1.02, .5, .85], col: B, k: .4 }, { a: [0, .05, .7], b: [0, .16, 3.1], ra: .62, rb: .17, col: B, k: .6 }, { c: [0, -.95, -1.3], r: [1, .72, 2.4], col: L, paint: true, soft: .12 }, ...dots], [[-1.25, -1, -3.2], [1.25, 1, 3.5]], 44); add(g, b, skin);
+  const E = K.eyes(g, b.userData.f, .88, 0, -2.4, .09, .11, 1.25, INK, '#2f6d8f'); smile(g, b, -.12, -3.05, .62);
+  add(g, merge([fin([[0, .6, .3], [0, 1.05, .65], [0, 1.3, 1.15]], .34, B, [1, 0, 0]), fin([[0, .32, 1.9], [0, .55, 2.1], [0, .62, 2.35]], .14, B, [1, 0, 0])]), flat);
+  const arms = [-1, 1].map(k => { const a = group(g, k * .8, -.3, -1); a.userData.k = k; add(a, fin([[0, 0, 0], [k * .7, -.12, .25], [k * 1.25, -.25, .8]], .34, B, [0, 1, 0], '#7fb0cc'), flat); return a; });
+  const tail = group(g, 0, .16, 3); add(tail, merge([fin([[0, 0, -.1], [0, .7, .4], [0, 1.35, 1]], .3, B, [1, 0, 0]), fin([[0, 0, -.1], [0, -.4, .3], [0, -.7, .6]], .22, B, [1, 0, 0])]), flat);
+  return { group: g, anim(t) { tail.rotation.y = Math.sin(t * 1.5) * .4; g.rotation.y += Math.sin(t * 1.5 - 1) * .05; arms.forEach(a => { a.rotation.z = a.userData.k * Math.sin(t * .8) * .12; }); E.blink(t); } };
+}
+function seal() {
+  const g = new T.Group(), B = '#8f86a8', L = '#e6def2';
+  const b = blob([{ c: [0, 0, 0], r: [.44, .42, .85], col: B }, { c: [0, .16, -.92], r: [.36, .35, .36], col: B, k: .25 }, { c: [0, .06, -1.24], r: [.19, .14, .14], col: L, k: .08 }, { a: [0, -.02, .6], b: [0, 0, 1.2], ra: .27, rb: .12, col: B, k: .25 }, { c: [0, -.42, -.15], r: [.36, .28, .9], col: L, paint: true, soft: .08 }, ...[[.2, .36, .1], [-.25, .33, .3], [.1, .4, .45], [-.1, .42, -.2]].map(p => ({ c: p, r: [.08, .1, .1], col: '#746b90', paint: true, soft: .04 }))], [[-.6, -.55, -1.5], [.6, .65, 1.4]], 38); add(g, b, skin);
+  const E = K.eyes(g, b.userData.f, .17, .24, -1.2, .1, .125, .4, INK, '#6a5a8c'); add(g, ball(.06, .045, .04, 0, .15, -1.375, INK, 10), skin, false); smile(g, b, .01, -1.3, .085);
+  add(g, merge([-1, 1].flatMap(k => [0, 1, 2].map(i => lock([[k * .1, .08 - i * .025, -1.34], [k * .26, .1 - i * .05, -1.32], [k * .4, .07 - i * .07, -1.24]], .008, () => col('#ffffff'), 1, 4, null, 5)))), skin, false);
+  const arms = [-1, 1].map(k => { const a = group(g, k * .36, -.16, -.4); a.userData.k = k; add(a, fin([[0, 0, 0], [k * .26, -.1, .14], [k * .44, -.16, .42]], .17, B, [0, 1, .2], '#746b90'), flat); return a; });
+  const tail = group(g, 0, 0, 1.15); add(tail, merge([-1, 1].map(k => fin([[0, 0, -.06], [k * .15, 0, .2], [k * .3, .02, .5]], .15, B, [0, 1, 0], '#746b90'))), flat);
+  return { group: g, anim(t) { const s = Math.sin(t * 5); tail.rotation.x = s * .4; g.rotation.x = Math.sin(t * 5 - 1.2) * .06; arms.forEach(a => { a.rotation.z = a.userData.k * (Math.sin(t * 2.5) * .35 - .1); }); E.blink(t); } };
+}
+// the weedy sea dragon, Victoria's own sea animal: long and thin, with purple stripes and leaves growing on it
+function seaDragon() {
+  const g = new T.Group(), O = '#ff9d4a', V = '#8a4fd0', stripes = []; for (let i = 0; i < 6; i++) stripes.push({ c: [0, .1, -.42 + i * .15], r: [.4, .5, .03], col: V, paint: true, soft: .02 });
+  const b = blob([{ c: [0, 0, -.1], r: [.17, .27, .5], col: O }, { a: [0, .12, -.5], b: [0, .4, -.82], ra: .13, rb: .11, col: O, k: .12 }, { c: [0, .45, -.95], r: [.12, .13, .17], col: O, k: .08 }, { a: [0, .42, -1.05], b: [0, .3, -1.55], ra: .055, rb: .05, col: O, k: .05 }, { a: [0, -.02, .35], b: [0, -.12, .95], ra: .12, rb: .07, col: O, k: .15 }, { a: [0, -.12, .95], b: [0, -.02, 1.6], ra: .07, rb: .035, col: O, k: .05 }, { c: [0, -.22, -.1], r: [.13, .12, .45], col: '#ffe08a', paint: true, soft: .05 }, ...stripes], [[-.35, -.45, -1.75], [.35, .7, 1.75]], 48); add(g, b, skin);
+  const E = K.eyes(g, b.userData.f, .1, .48, -.98, .055, .07, 1.25, INK, '#7a3fc4'), leaf = (x, y, z, dx, dy, dz, l) => fin([[x, y, z], [x + dx * l * .5, y + dy * l * .5, z + dz * l * .5 + .03], [x + dx * l, y + dy * l, z + dz * l]], .085, '#b06ad8', [.6, .3, .7], '#6fcf7a');
+  const back = group(g, 0, 0, 0), under = group(g, 0, 0, 0); add(back, merge([leaf(0, .56, -.9, 0, .9, .3, .34), leaf(0, .26, -.2, 0, .9, .4, .42), leaf(0, .2, .25, 0, .8, .6, .38), leaf(0, 0, .85, 0, .9, .3, .32), leaf(0, .02, 1.35, 0, .8, .5, .28)]), flat); add(under, merge([leaf(0, -.24, -.2, 0, -.9, .3, .38), leaf(0, -.2, .2, 0, -.9, .4, .36), leaf(0, -.18, .8, 0, -.8, .5, .3), leaf(0, .25, -.6, 0, -.8, .1, .26)]), flat);
+  return { group: g, anim(t) { back.rotation.z = Math.sin(t * 1.8) * .12; under.rotation.z = Math.sin(t * 1.8 + 1) * .14; g.rotation.x = Math.sin(t * 1.1) * .07; E.blink(t); } };
 }
 function puffer() {
   const g = new T.Group(), Y = '#ffd23d', b = blob([{ c: [0, 0, 0], r: [.72, .68, .72], col: Y }, { c: [0, -.45, -.05], r: [.7, .45, .7], col: '#fffbe6', paint: true, soft: .1 }, { c: [0, -.08, -.62], r: [.2, .15, .2], col: '#ffe27a', k: .1 }, ...[[.3, .55, 0], [-.35, .5, .2], [0, .6, .35], [.4, .4, .4], [-.1, .62, -.2]].map(p => ({ c: p, r: [.13, .13, .13], col: '#e08a2e', paint: true, soft: .04 }))], [[-.85, -.8, -.95], [.85, .8, .85]], 38); add(g, b, skin);
@@ -112,11 +142,19 @@ const smallFish = (() => { const b = tint(new T.SphereGeometry(1, 10, 7).scale(.
 // ---------- water ----------
 const bubbleMat = keep(new T.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { tone: { value: col('#e8fdff') } }, vertexShader: 'varying vec3 vN, vV; void main(){ vec4 p = modelViewMatrix * vec4(position, 1.); vN = normalize(normalMatrix * normal); vV = normalize(-p.xyz); gl_Position = projectionMatrix * p; }',
   fragmentShader: 'varying vec3 vN, vV; uniform vec3 tone; void main(){ float d = max(dot(vN, vV), 0.), e = pow(1. - d, 2.6), s = smoothstep(.93, .97, dot(vN, normalize(vec3(-.45, .62, .64)))); gl_FragColor = vec4(mix(tone, vec3(1.), s), .05 + .7 * e + .75 * s); }' }));
-// bands of light from the surface, laid over a material by its place in the world
-function caustics(m, power) { m.onBeforeCompile = s => { s.uniforms.uTime = time; s.vertexShader = 'varying vec3 vSea;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvSea = (modelMatrix * vec4(position, 1.)).xyz;');
-  s.fragmentShader = 'varying vec3 vSea; uniform float uTime;\nfloat web(vec2 p){ float t = uTime * .5 + 23., c = 1.; vec2 i = p; for (int n = 1; n < 5; n++) { float q = t * (1. - 3.5 / float(n)); i = p + vec2(cos(q - i.x) + sin(q + i.y), sin(q - i.y) + cos(q + i.x)); c += 1. / length(vec2(p.x / (sin(i.x + q) * 200.), p.y / (cos(i.y + q) * 200.))); } c = c / 4.; return clamp(pow(abs(1.17 - pow(c, 1.4)), 8.), 0., 1.); }\n' + s.fragmentShader.replace('#include <opaque_fragment>', `vec2 sq = mod(vSea.xz * .62, 6.28318) - 250.; outgoingLight += vec3(.75, 1., .95) * web(sq) * ${(power || .5).toFixed(2)};\n#include <opaque_fragment>`); }; m.customProgramCacheKey = () => 'caustic' + power; return m; }
+// bands of light from the surface, laid over a material by its place in the world; none above the height top
+function caustics(m, power, top) { m.onBeforeCompile = s => { s.uniforms.uTime = time; s.vertexShader = 'varying vec3 vSea;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvSea = (modelMatrix * vec4(position, 1.)).xyz;');
+  s.fragmentShader = 'varying vec3 vSea; uniform float uTime;\nfloat web(vec2 p){ float t = uTime * .5 + 23., c = 1.; vec2 i = p; for (int n = 1; n < 5; n++) { float q = t * (1. - 3.5 / float(n)); i = p + vec2(cos(q - i.x) + sin(q + i.y), sin(q - i.y) + cos(q + i.x)); c += 1. / length(vec2(p.x / (sin(i.x + q) * 200.), p.y / (cos(i.y + q) * 200.))); } c = c / 4.; return clamp(pow(abs(1.17 - pow(c, 1.4)), 8.), 0., 1.); }\n' + s.fragmentShader.replace('#include <opaque_fragment>', `vec2 sq = mod(vSea.xz * .62, 6.28318) - 250.; outgoingLight += vec3(.75, 1., .95) * web(sq) * ${(power || .5).toFixed(2)}${top ? ` * smoothstep(${top.toFixed(2)}, ${(top - 1.5).toFixed(2)}, vSea.y)` : ''};\n#include <opaque_fragment>`); }; m.customProgramCacheKey = () => 'caustic' + power + '/' + top; return m; }
+// a palm for the beach, five metres high, and the bottle with its message
+const palm = (() => { const l = [lock([[0, -.3, 0], [.25, 1.6, 0], [.7, 3.4, 0], [1.3, 5, 0]], .3, t => col('#b88a5c').lerp(col('#d9b07c'), .5 + .5 * Math.sin(t * 60)), 1, 7, null, 16)]; for (let i = 0; i < 9; i++) { const a = i / 9 * TAU, L = 2.3 + (i % 3) * .3, c = Math.cos(a), s = Math.sin(a); l.push(fin([[1.3, 5, 0], [1.3 + c * L * .5, 5.6 - (i % 2) * .15, s * L * .5], [1.3 + c * L, 4.75 - (i % 2) * .4, s * L]], .52, '#3fae5a', [0, 1, 0], '#8fdc5a')); } [0, 1, 2].forEach(i => l.push(ball(.2, .2, .2, 1.3 + Math.cos(i * 2.1) * .25, 4.78, Math.sin(i * 2.1) * .25, '#8a5a3a', 9))); return merge(l); })();
+function bottle() {
+  const g = new T.Group(), glass = add(g, new T.LatheGeometry([[0, -.62], [.3, -.6], [.34, -.5], [.34, .2], [.26, .42], [.12, .56], [.11, .84], [.14, .88], [.1, .9]].map(p => new T.Vector2(p[0], p[1])), 22), bubbleMat); glass.renderOrder = 3;
+  add(g, new T.LatheGeometry([[0, -.6], [.28, -.58], [.32, -.48], [.32, .18], [.24, .4], [.1, .56]].map(p => new T.Vector2(p[0], p[1])), 22), keep(new T.MeshBasicMaterial({ color: '#7fe8b8', transparent: true, opacity: .3, depthWrite: false })), false);
+  add(g, new T.CylinderGeometry(.13, .13, .8, 14), soft({ color: '#fff0c4' })).position.y = -.12; add(g, new T.CylinderGeometry(.138, .138, .1, 14), soft({ color: '#ff5e6e' })).position.y = -.12;
+  const cork = add(g, new T.CylinderGeometry(.11, .09, .24, 12), soft({ color: '#c08a5a' })); cork.position.y = .96; return { group: g, cork };
+}
 const ringMat = keep(bubbleMat.clone()); ringMat.uniforms.tone.value = col('#ff9fe0'); ringMat.fragmentShader = ringMat.fragmentShader.replace('.05 + .7 * e', '.42 + .5 * e');
 const bubbleTex = K.canvasTex(64, 64, g => { g.strokeStyle = 'rgba(255,255,255,.9)'; g.lineWidth = 4; g.beginPath(); g.arc(32, 32, 26, 0, TAU); g.stroke(); g.fillStyle = 'rgba(255,255,255,.14)'; g.fill(); g.fillStyle = '#fff'; g.beginPath(); g.ellipse(23, 22, 7, 5, -.7, 0, TAU); g.fill(); });
-return { clownfish, turtle, stingray, dolphin, whale, puffer, crab, clam, seahorse, corals: { branch, brain, tubes, plate, fan, star, anemone, kelp, smallFish }, bubbleMat, ringMat, bubbleTex, caustics };
+return { clownfish, turtle, stingray, manta, dolphin, whale, whaleShark, seal, seaDragon, bottle, puffer, crab, clam, seahorse, corals: { branch, brain, tubes, plate, fan, star, anemone, kelp, smallFish, palm }, bubbleMat, ringMat, bubbleTex, caustics };
 }
 if (typeof module !== 'undefined') module.exports = createSea3D;
