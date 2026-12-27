@@ -64,4 +64,9 @@ forks (coral or current, sands or kelp) give four ways to camp. Stops: scoutSea,
 in data.js (sea, trails.bottle, facts.reef, story.reef, turns.reef). Voice: more-trail-reef.mp3, more-trail-say2.mp3, more-trail2.mp3.
 Speeds: all trails have two, Explorer (2) and Star Ranger (4), in LEVELS in index.html. Older saves with 1 or 3 are moved to the nearest.
 Private try-out page: give index.html window.FIRSTLOOK = 1 before data.js. It opens on firstLook(), shows the pictures per second and
-keeps its own save. The two-storey house (A.camp.home "house", myHouse() in index.html, drawings in camp.js) shows only there.
+keeps its own save.
+Unicorn Builders (the two-storey house) shows only on that page so far. myHouse() in index.html, words and questions in HOUSE in data.js,
+drawings in camp.js (house, inside, plan, ruler, tiles, swab). A job is three questions of one kind (jobs) and earns one of three things
+from prizes. A room opens as soon as it has a list in prizes and a gift. The two levels are hread and hmaths. What she has is in A.camp.in:
+items and where they stand, and b (out = parts of the outside, jobs, left = things still to earn, own, two = second ones bought, job, offer).
+The lines are in speechList() for more-house.mp3, which is NOT recorded yet: until then the iPad's own voice reads them.
