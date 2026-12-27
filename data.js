@@ -1183,7 +1183,8 @@ const DETECT = {
 };
 
 // Unicorn Builders: the house Anna builds room by room (myHouse() in index.html, drawings in camp.js).
-// Six kinds of job, three questions in each. Every question starts with its own text, which is how a missed one is remembered.
+// Six kinds of job, three questions in each. Giap wanted the questions easier (December 2026): set 1 is short sentences and small numbers,
+// set 2 is Year 1 and set 3 is the end of Year 1. Everybody starts on set 1. Every question starts with its own text, which is how a missed one is remembered.
 const HOUSE = {
  // the lines for building the outside, in order: floor, downstairs walls, upstairs, roof, door and windows
  build: {
@@ -1193,9 +1194,14 @@ const HOUSE = {
  },
  rooms: ['Bedroom', 'Playroom', 'Living room', 'Kitchen'],
  // the things she can earn in each room, and the gift for a finished room
- prizes: { 2: ['sofa', 'lamp', 'table', 'fireplace', 'piano', 'clock', 'armchair', 'plant', 'mirror', 'beanbag'] },
- gift: { 2: 'chandelier' },
- names: { sofa: 'sofa', table: 'table', bunk: 'bunk bed', bath: 'bath', lamp: 'lamp', kitchen: 'kitchen', fireplace: 'fireplace', piano: 'piano', clock: 'tall clock', armchair: 'armchair', plant: 'plant', mirror: 'mirror', beanbag: 'beanbag', chandelier: 'chandelier' },
+ prizes: {
+  0: ['bunk', 'canopy', 'wardrobe', 'dresser', 'nightstand', 'moonlamp', 'bath', 'pillows'], 1: ['rocker', 'dollhouse', 'train', 'blocks', 'teepee', 'drum', 'easel', 'trampoline'],
+  2: ['sofa', 'lamp', 'table', 'fireplace', 'piano', 'clock', 'armchair', 'plant', 'mirror', 'beanbag'], 3: ['kitchen', 'fridge', 'dining', 'stool', 'cake', 'teaset', 'fruit', 'popcorn']
+ },
+ gift: { 0: 'mobile', 1: 'swing', 2: 'chandelier', 3: 'icecream' },
+ // found on Reef Trail: they are in the house once she has its badge
+ sea: ['shelllamp', 'fishtank'],
+ names: { sofa: 'sofa', table: 'table', bunk: 'bunk bed', bath: 'bath', lamp: 'lamp', kitchen: 'cooker', fireplace: 'fireplace', piano: 'piano', clock: 'tall clock', armchair: 'armchair', plant: 'plant', mirror: 'mirror', beanbag: 'beanbag', chandelier: 'chandelier', canopy: 'princess bed', wardrobe: 'wardrobe', dresser: 'dressing table', nightstand: 'bedside table', moonlamp: 'moon lamp', pillows: 'pillows', mobile: 'star mobile', rocker: 'rocking horse', dollhouse: 'doll house', train: 'train', blocks: 'blocks', teepee: 'play tent', drum: 'drum', easel: 'easel', trampoline: 'trampoline', swing: 'swing', fridge: 'fridge', dining: 'dinner table', stool: 'stool', cake: 'cake', teaset: 'tea set', fruit: 'fruit bowl', popcorn: 'popcorn machine', icecream: 'ice cream cart', shelllamp: 'shell lamp', fishtank: 'clownfish tank' },
  // kind: [name on the card, picture, reading or maths, the line at the top]
  jobs: {
   hplan: ['Read the plan', '📐', 'hread', 'Read the note. Which plan is right?'], hmeas: ['Measure it', '📏', 'hmaths', 'Use the ruler.'],
@@ -1206,14 +1212,30 @@ const HOUSE = {
   site: 'Let us build a house! Read the lines. Tap them in the right order.', siteNo: 'Not yet. Something else comes first.', siteDone: 'The house is up! Come inside.',
   pick: 'Which job is next?', stop: 'Your hammers are safe. Come back any time.', look: 'Look at these words.', tapIt: 'Tap the right answer.',
   choose: 'Well done, builder! Choose one thing for the house.', back: 'The other two will come back later.', place: 'Put it anywhere you like.', clean: 'All three right the first time! Ten extra gems!',
-  done: 'The living room is finished! Time for a party!', gift: 'Here is a special gift: a chandelier!', paint: 'Finish all six jobs in this room. Then you can choose the walls and the floor.', all: 'You have earned everything in this room!'
+  room: 'Which room do you want to build?', whole: 'You built the whole house! You are a master builder!', paint: 'Finish all six jobs in this room. Then you can choose the walls and the floor.', all: 'You have earned everything in this room!', sea: 'The sea gave you two presents: a shell lamp and a clownfish tank!'
  },
+ done: ['The bedroom is finished! Time for a party!', 'The playroom is finished! Time for a party!', 'The living room is finished! Time for a party!', 'The kitchen is finished! Time for a party!'],
+ gifts: ['Here is a special gift: a star mobile!', 'Here is a special gift: a swing!', 'Here is a special gift: a chandelier!', 'Here is a special gift: an ice cream cart!'],
  tools: { hammer: '🔨', saw: '🪚', brush: '🖌️', ladder: '🪜', broom: '🧹', torch: '🔦', ruler: '📏', bucket: '🪣', scissors: '✂️', gloves: '🧤', screwdriver: '🪛', helmet: '⛑️', needle: '🪡', spanner: '🔧', rope: '🪢', magnet: '🧲' },
  q: {
   // [the note, the right plan, two wrong plans, the words that tell]. A plan lists thing:place. Places: 1 2 3 on the floor from left to right,
   // w on the wall above, t on top of what stands there, u under it, r on the floor in front of it.
   hplan: {
    1: [
+    ['I see a sofa and a lamp.', 'sofa:1 lamp:3', 'sofa:1 plant:3', 'table:1 lamp:3', 'a sofa and a lamp'],
+    ['The teddy is on the bed.', 'bed:1 teddy:t1', 'bed:1 teddy:3', 'bed:1 ball:t1', 'on the bed'],
+    ['The ball is on the bed.', 'bed:1 ball:t1', 'bed:1 ball:3', 'bed:1 teddy:t1', 'The ball is on the bed'],
+    ['There are two lamps.', 'lamp:1 lamp:3', 'lamp:2', 'lamp:1 plant:3', 'two lamps'],
+    ['There are three plants.', 'plant:1 plant:2 plant:3', 'plant:1 plant:3', 'plant:2', 'three plants'],
+    ['I see a clock and a plant.', 'clock:1 plant:3', 'clock:1 lamp:3', 'sofa:1 plant:3', 'a clock and a plant'],
+    ['There is a picture on the wall.', 'sofa:2 picture:w2', 'sofa:2', 'sofa:2 rug:r2', 'a picture on the wall'],
+    ['Ted is in the big chair.', 'armchair:1 teddy:t1', 'armchair:1 teddy:3', 'sofa:1 teddy:t1', 'in the big chair'],
+    ['There is a bed and a rug.', 'bed:2 rug:r2', 'bed:2', 'sofa:2 rug:r2', 'a bed and a rug'],
+    ['There is one ball.', 'sofa:1 ball:2', 'sofa:1 ball:2 ball:3', 'sofa:1 teddy:2', 'one ball'],
+    ['I see a fire and a sofa.', 'fireplace:1 sofa:3', 'fireplace:1 table:3', 'lamp:1 sofa:3', 'a fire and a sofa'],
+    ['There is no teddy in the room.', 'bed:1 ball:3', 'bed:1 teddy:3', 'bed:1 teddy:t1', 'no teddy']
+   ],
+   2: [
     ['The lamp is next to the sofa.', 'sofa:1 lamp:2 table:3', 'sofa:1 table:2 lamp:3', 'lamp:1 table:2 sofa:3', 'next to'],
     ['The teddy is on the sofa.', 'sofa:1 armchair:3 teddy:t1', 'sofa:1 armchair:3 teddy:t3', 'sofa:1 armchair:3 teddy:2', 'on the sofa'],
     ['The ball is under the table.', 'table:1 plant:3 ball:u1', 'table:1 plant:3 ball:t1', 'table:1 plant:3 ball:2', 'under'],
@@ -1223,7 +1245,7 @@ const HOUSE = {
     ['There is no rug in the room.', 'sofa:1 lamp:2 plant:3', 'sofa:1 lamp:2 plant:3 rug:r1', 'sofa:1 lamp:2 plant:3 rug:r3', 'no rug'],
     ['The mirror is above the table.', 'table:3 piano:1 mirror:w3', 'table:3 piano:1 mirror:w1', 'table:1 piano:3 mirror:w3', 'above the table']
    ],
-   2: [
+   3: [
     ['The lamp is next to the sofa, and the clock is on the other side of the lamp.', 'sofa:1 lamp:2 clock:3', 'lamp:1 sofa:2 clock:3', 'sofa:1 clock:2 lamp:3', 'on the other side of the lamp'],
     ['Put the teddy on the armchair and the ball under the table.', 'armchair:1 table:3 teddy:t1 ball:u3', 'armchair:1 table:3 ball:t1 teddy:u3', 'armchair:1 table:3 teddy:t1 ball:t3', 'the ball under the table'],
     ['The picture is above the piano, not above the sofa.', 'piano:1 sofa:3 picture:w1', 'piano:1 sofa:3 picture:w3', 'sofa:1 piano:3 picture:w1', 'above the piano'],
@@ -1232,19 +1254,25 @@ const HOUSE = {
     ['The mirror hangs between the two lamps.', 'lamp:1 lamp:3 mirror:w2', 'lamp:1 lamp:2 mirror:w3', 'lamp:2 lamp:3 mirror:w1', 'between the two lamps'],
     ['Nothing is on the table. The ball is on the floor next to it.', 'table:1 ball:2 plant:3', 'table:1 ball:t1 plant:3', 'table:1 teddy:t1 ball:2 plant:3', 'Nothing is on the table'],
     ['The sofa is in the middle, with a plant on each side.', 'plant:1 sofa:2 plant:3', 'sofa:1 plant:2 plant:3', 'plant:1 sofa:2 lamp:3', 'a plant on each side']
-   ],
-   3: [
-    ['The clock is next to the piano, but it is not next to the sofa.', 'sofa:1 piano:2 clock:3', 'sofa:1 clock:2 piano:3', 'piano:1 sofa:2 clock:3', 'not next to the sofa'],
-    ['You must walk over the rug to reach the sofa, but not to reach the fireplace.', 'sofa:1 fireplace:3 rug:r1', 'sofa:1 fireplace:3 rug:r3', 'sofa:1 fireplace:3 rug:r1 rug:r3', 'over the rug to reach the sofa'],
-    ['The picture used to hang above the sofa. Now it hangs above the piano instead.', 'sofa:1 piano:3 picture:w3', 'sofa:1 piano:3 picture:w1', 'sofa:1 piano:3 picture:w2', 'Now it hangs above the piano'],
-    ['The lamp stands neither on the left nor on the right.', 'sofa:1 lamp:2 plant:3', 'lamp:1 sofa:2 plant:3', 'sofa:1 plant:2 lamp:3', 'neither on the left nor on the right'],
-    ['Everything is on the floor except the teddy.', 'table:1 teddy:t1 ball:2 plant:3', 'table:1 ball:t1 teddy:2 plant:3', 'table:1 ball:2 teddy:u1 plant:3', 'except the teddy'],
-    ['Swap the lamp and the clock, so that the lamp ends up beside the sofa.', 'sofa:1 lamp:2 clock:3', 'sofa:1 clock:2 lamp:3', 'lamp:1 clock:2 sofa:3', 'the lamp ends up beside the sofa']
    ]
   },
   // [the riddle, [the right tool, two others], the words that tell]
   htool: {
    1: [
+    ['I cut wood.', ['saw', 'bucket', 'torch'], 'cut wood'],
+    ['I hit nails.', ['hammer', 'brush', 'bucket'], 'hit nails'],
+    ['Dip me in the paint.', ['brush', 'saw', 'ladder'], 'in the paint'],
+    ['You can go up me.', ['ladder', 'torch', 'hammer'], 'go up me'],
+    ['I am a light for the dark.', ['torch', 'broom', 'saw'], 'a light'],
+    ['I can sweep the floor.', ['broom', 'hammer', 'ruler'], 'sweep the floor'],
+    ['Fill me up with water.', ['bucket', 'ladder', 'ruler'], 'with water'],
+    ['I can cut paper.', ['scissors', 'bucket', 'broom'], 'cut paper'],
+    ['Put us on your hands.', ['gloves', 'ladder', 'brush'], 'on your hands'],
+    ['Put me on your head.', ['helmet', 'saw', 'broom'], 'on your head'],
+    ['I am long and I have numbers on me.', ['ruler', 'gloves', 'bucket'], 'numbers on me'],
+    ['I am long and soft. You can tie me.', ['rope', 'hammer', 'torch'], 'You can tie me']
+   ],
+   2: [
     ['I have teeth, but I do not bite. I cut wood.', ['saw', 'hammer', 'brush'], 'I cut wood'],
     ['I hit the nails. Bang, bang, bang!', ['hammer', 'ladder', 'broom'], 'I hit the nails'],
     ['You go up me, step by step.', ['ladder', 'rope', 'bucket'], 'step by step'],
@@ -1254,7 +1282,7 @@ const HOUSE = {
     ['Fill me up. I can hold a lot of water.', ['bucket', 'broom', 'torch'], 'hold a lot of water'],
     ['I have numbers on me. I tell you how long it is.', ['ruler', 'saw', 'rope'], 'how long it is']
    ],
-   2: [
+   3: [
     ['The picture needs a nail in the wall, and the nail needs something to hit it.', ['hammer', 'saw', 'brush'], 'something to hit it'],
     ['The light is too high for you to reach. Stand on me, but ask a friend to hold me still.', ['ladder', 'broom', 'bucket'], 'too high for you to reach'],
     ['I have two sharp arms that open and shut. I cut paper and string.', ['scissors', 'saw', 'spanner'], 'open and shut'],
@@ -1263,19 +1291,25 @@ const HOUSE = {
     ['Check me twice before you cut, or the plank will be too short.', ['ruler', 'ladder', 'gloves'], 'too short'],
     ['Rain is dripping through the roof. Put me under the drip.', ['bucket', 'broom', 'brush'], 'under the drip'],
     ['Somebody dropped sawdust all over the floor. I am just what you need.', ['broom', 'saw', 'bucket'], 'all over the floor']
-   ],
-   3: [
-    ['The wall is bare and the tin is open. You need me before any colour can go on.', ['brush', 'hammer', 'ruler'], 'before any colour can go on'],
-    ['The power has gone off, and you still have to find the stairs.', ['torch', 'ladder', 'broom'], 'The power has gone off'],
-    ['Something may fall while the roof goes up. I cannot stop it, but I can keep your head safe.', ['helmet', 'gloves', 'bucket'], 'keep your head safe'],
-    ['You have measured the plank, and it is far too long. Now reach for me.', ['saw', 'ruler', 'hammer'], 'far too long'],
-    ['The curtain has a small hole. With some thread, I could make it disappear.', ['needle', 'scissors', 'gloves'], 'With some thread'],
-    ['A nut has come loose on the table leg. I was made to grip it and turn it tight.', ['spanner', 'hammer', 'needle'], 'grip it and turn it tight']
    ]
   },
   // [the note in the dark cupboard, the question, [the right answer, two others], the words that tell]
   htorch: {
    1: [
+    ['The key is in the red box.', 'Where is the key?', ['In the red box', 'In the bath', 'On the bed'], 'in the red box'],
+    ['Pip is in the tent.', 'Where is Pip?', ['In the tent', 'In the pond', 'Up the tree'], 'in the tent'],
+    ['Do not run. The floor is wet!', 'What is wet?', ['The floor', 'The dog', 'The hat'], 'The floor is wet'],
+    ['Hoot has a big green hat.', 'What does Hoot have?', ['A green hat', 'A red cup', 'A blue bed'], 'a big green hat'],
+    ['The cake is for Clover.', 'Who is the cake for?', ['Clover', 'Hoot', 'Pip'], 'for Clover'],
+    ['Please shut the door.', 'What must you shut?', ['The door', 'The box', 'The book'], 'shut the door'],
+    ['Splash lost a red sock.', 'What did Splash lose?', ['A red sock', 'A big ball', 'A toy fish'], 'a red sock'],
+    ['We have ten eggs but no milk.', 'What do we need?', ['Milk', 'Eggs', 'Jam'], 'no milk'],
+    ['A frog sat in my cup!', 'Who sat in the cup?', ['A frog', 'A cat', 'A duck'], 'A frog sat'],
+    ['Ember went to bed at six.', 'Where did Ember go?', ['To bed', 'To the shop', 'To the pond'], 'went to bed'],
+    ['Put the lamp on the desk.', 'Where does the lamp go?', ['On the desk', 'On the rug', 'In the bath'], 'on the desk'],
+    ['The paint is pink, not blue.', 'What colour is the paint?', ['Pink', 'Blue', 'Green'], 'pink']
+   ],
+   2: [
     ['Hoot hid the key in a pot. The pot is red.', 'Where is the key?', ['In the red pot', 'In the blue pot', 'Under the red mat'], 'in a pot'],
     ['Do not sit on the big chair yet. The paint is wet!', 'What is wrong with the chair?', ['It has wet paint', 'It is too small', 'It has a bad leg'], 'The paint is wet'],
     ['Splash put the lamp by the bed. Then Splash took it to the sofa.', 'Where is the lamp now?', ['By the sofa', 'By the bed', 'By the bath'], 'took it to the sofa'],
@@ -1283,21 +1317,13 @@ const HOUSE = {
     ['The rug got wet, so I hung it in the sun.', 'What happened to the rug?', ['It got wet', 'It got lost', 'It got a hole'], 'The rug got wet'],
     ['A little mouse sleeps in here. Please be quiet!', 'What must you do?', ['Be quiet', 'Wake the mouse', 'Bring some cheese'], 'Please be quiet']
    ],
-   2: [
+   3: [
     ['Dear builder, the blue paint is for the door. The pink paint is for the walls. Please do not mix them up!', 'What colour will the door be?', ['Blue', 'Pink', 'Purple'], 'the blue paint is for the door'],
     ['I looked for the hammer in the shed, in the kitchen and even in the bath. It was on the roof all the time.', 'Where was the hammer?', ['On the roof', 'In the shed', 'In the bath'], 'It was on the roof'],
     ['Leave the window open tonight. Blue the bird comes home late and has no key.', 'How will Blue get in?', ['Through the window', 'Through the front door', 'Down the chimney'], 'Leave the window open'],
     ['The cake on the table is for the party. If you eat it now, there will be nothing for the guests.', 'When can we eat the cake?', ['At the party', 'Right now', 'Before the guests come'], 'for the party'],
     ['Grumble moved in first. Then came Clover, and Hoot was the last.', 'Who moved in second?', ['Clover', 'Hoot', 'Grumble'], 'Then came Clover'],
     ['Please feed the fish in the morning, not at night. One small spoon is enough.', 'When do the fish eat?', ['In the morning', 'In the evening', 'In the night'], 'in the morning, not at night']
-   ],
-   3: [
-    ['When I came back, the jam jar was empty and there were sticky paw marks on the piano.', 'What had happened?', ['Somebody ate the jam', 'Somebody broke the piano', 'Somebody washed the jar'], 'the jam jar was empty'],
-    ['I cannot invite you in yet. The paint is dry, but every chair is still at the shop.', 'Why must the visitors wait?', ['There is nowhere to sit', 'The walls are still wet', 'The shop is closed'], 'every chair is still at the shop'],
-    ['Hoot the owl would like us to hammer only after sunset, please.', 'Why did Hoot ask for that?', ['Hoot sleeps in the daytime', 'Hoot cannot see in the dark', 'Hoot wants to hammer too'], 'only after sunset'],
-    ['The fish tank looked lovely by the fire. Then the water got warm, so we carried it across the room.', 'Why did they move the fish tank?', ['It was too hot for the fish', 'It was too heavy to lift', 'It was too dark by the fire'], 'the water got warm'],
-    ['Everyone wiped their feet except one. Now there is a muddy trail from the door to the sofa.', 'Where did the muddy one go?', ['To the sofa', 'To the garden', 'To the bath'], 'from the door to the sofa'],
-    ['Ember sneezed again, and now there is a black hole in the curtain.', 'What made the hole?', ['Fire from the dragon', 'A pair of scissors', 'A hungry moth'], 'Ember sneezed again']
    ]
   },
   // [the text, the question, the numbers for the picture, the answer, a likely mistake, why]
@@ -1305,22 +1331,23 @@ const HOUSE = {
   htile: { 1: [], 2: [], 3: [] },
   // [the text, the question, the pattern (? is the gap), the answer, two others, why]. h heart, s star, m moon, f flower
   hpat: {
-   1: ['h s h s h ?|s|h m|heart, star', 'h s s h s ?|s|h f|heart, star, star', 'm m f m m ?|f|m h|moon, moon, flower', 'h s m h s ?|m|h s|heart, star, moon', 'f f h f f ?|h|f s|flower, flower, heart', 's m m s m m ?|s|m f|star, moon, moon', 'f m f m f ?|m|f s|flower, moon', 'h h s s h h ?|s|h m|heart, heart, star, star'],
-   2: ['h s ? h s m|m|h s|heart, star, moon', 'm f f ? f f|m|f h|moon, flower, flower', 's ? m s h m|h|s m|star, heart, moon', 'h h f ? h f|h|f s|heart, heart, flower', '2 4 6 8 ?|10|9 12|2 more', '5 10 15 ?|20|16 25|5 more', '10 20 30 ?|40|31 50|10 more', '10 9 8 7 ?|6|5 8|1 less'],
-   3: ['1 3 5 7 ?|9|8 10|2 more', '3 6 9 ?|12|10 11|3 more', '20 18 16 ?|14|15 17|2 less', '35 30 25 ?|20|24 15|5 less', '4 8 12 ?|16|13 14|4 more', '2 5 8 11 ?|14|12 13|3 more']
+   1: ['h s h s ?|h|m f|heart, star', 'm f m f ?|m|s h|moon, flower', 'h f h f h ?|f|s m|heart, flower', 's m s m s ?|m|h f|star, moon', 'h m h m ?|h|s f|heart, moon', 's f s f ?|s|h m|star, flower', 's s h s s ?|h|m f|star, star, heart', 'f f m f f ?|m|h s|flower, flower, moon', '1 2 3 4 ?|5|3 8|1 more', '4 5 6 7 ?|8|5 10|1 more', '2 3 4 5 ?|6|4 9|1 more', '6 7 8 9 ?|10|7 12|1 more'],
+   2: ['h s h s h ?|s|h m|heart, star', 'h s s h s ?|s|h f|heart, star, star', 'm m f m m ?|f|m h|moon, moon, flower', 'h s m h s ?|m|h s|heart, star, moon', 'f f h f f ?|h|f s|flower, flower, heart', 's m m s m m ?|s|m f|star, moon, moon', 'f m f m f ?|m|f s|flower, moon', 'h h s s h h ?|s|h m|heart, heart, star, star'],
+   3: ['h s ? h s m|m|h s|heart, star, moon', 'm f f ? f f|m|f h|moon, flower, flower', 's ? m s h m|h|s m|star, heart, moon', 'h h f ? h f|h|f s|heart, heart, flower', '2 4 6 8 ?|10|9 12|2 more', '5 10 15 ?|20|16 25|5 more', '10 20 30 ?|40|31 50|10 more', '10 9 8 7 ?|6|5 8|1 less']
   }
  }
 };
 { const M = HOUSE.q.hmeas, T = HOUSE.q.htile, K = HOUSE.q.hpat, add = (o, t, r) => o[t].push(r), thing = ['plank', 'shelf', 'plank', 'pipe'];
- [3, 4, 5, 6, 7, 8, 9, 10].forEach((n, i) => add(M, 1, [`How long is it? (${n} cm)`, `How long is the ${thing[i % 4]}?`, [[0, n, i % 4]], n, 0, `It starts at 0 and ends at ${n}.`]));
- [12, 15, 18].forEach((n, i) => add(M, 2, [`How long is it? (${n} cm)`, `How long is the ${thing[i]}?`, [[0, n, i]], n, 0, `It starts at 0 and ends at ${n}.`]));
- [[9, 6], [10, 4], [8, 5], [12, 7], [11, 3]].forEach(([a, b]) => add(M, 2, [`How much longer? (${a} and ${b} cm)`, 'How much longer is the pink plank than the blue one?', [[0, a, 'pink'], [0, b, 'blue']], a - b, a, `${a} take away ${b} is ${a - b}.`]));
- [[2, 9], [3, 11], [5, 14]].forEach(([a, b]) => add(M, 3, [`It starts at ${a} and ends at ${b}`, 'Look where it starts. How long is the plank?', [[a, b, 0]], b - a, b, `It goes from ${a} to ${b}. ${b} take away ${a} is ${b - a}.`]));
- [[8, 7], [9, 8]].forEach(([a, b]) => add(M, 3, [`${a} cm and ${b} cm together`, 'Put the planks end to end. How long are they together?', [[0, a, 'pink'], [0, b, 'blue']], a + b, a, `${a} and ${b} make ${a + b}.`]));
- [[15, 6], [14, 5]].forEach(([a, b]) => add(M, 3, [`Cut ${b} cm off ${a} cm`, `Saw ${b} cm off this shelf. How long is it then?`, [[0, a, 1]], a - b, a, `${a} take away ${b} is ${a - b}.`]));
- [[2, 3], [2, 4], [2, 5], [3, 3], [3, 4], [4, 2], [3, 5], [2, 6]].forEach(([r, c]) => add(T, 1, [`${r} rows with ${c} tiles in each`, `There are ${r} rows with ${c} tiles in each row. How many tiles?`, [r, c, ''], r * c, r + c, `Count the rows: ${Array.from({ length: r }, (_, i) => (i + 1) * c).join(', ')}.`]));
- [[4, 5], [3, 6], [4, 4], [5, 2], [3, 10], [5, 5], [4, 3]].forEach(([r, c]) => add(T, 2, [`${r} rows of ${c}, some hidden`, `The rug hides some tiles. There are ${r} rows with ${c} tiles in each row. How many tiles?`, [r, c, 'rug'], r * c, r + c, `Count the rows: ${Array.from({ length: r }, (_, i) => (i + 1) * c).join(', ')}.`]));
- [[4, 5], [4, 3], [3, 5], [3, 6], [4, 4], [3, 10]].forEach(([r, c]) => add(T, 3, [`${r * c} tiles, ${c} in each row`, `You have ${r * c} tiles. Put ${c} in each row. How many rows can you make?`, [r, c, 'pile'], r, r * c - c, `${r} rows of ${c} make ${r * c}.`]));
+ const runs = (r, c) => `Count the rows: ${Array.from({ length: r }, (_, i) => (i + 1) * c).join(', ')}.`;
+ // a seventh part lists the answers to choose from, when they are not numbers
+ [2, 3, 4, 5, 6, 7, 8, 9].forEach((n, i) => add(M, 1, [`A short one: ${n} cm`, `How long is the ${thing[i % 4]}?`, [[0, n, i % 4]], n, 0, `It ends at ${n}.`]));
+ [['pink', 8, 'blue', 5, 'yellow', 3], ['blue', 9, 'yellow', 6, 'pink', 4], ['yellow', 7, 'pink', 4, 'blue', 2], ['pink', 10, 'blue', 7, 'yellow', 5]].forEach(x => add(M, 1, [`Which is the longest? (${x[0]}, ${x[1]} cm)`, 'Which plank is the longest?', [[0, x[3], x[2]], [0, x[1], x[0]], [0, x[5], x[4]]], x[0], 0, `The ${x[0]} plank is the longest.`, [x[0], x[2], x[4]]]));
+ [3, 4, 5, 6, 7, 8, 9, 10].forEach((n, i) => add(M, 2, [`How long is it? (${n} cm)`, `How long is the ${thing[i % 4]}?`, [[0, n, i % 4]], n, 0, `It starts at 0 and ends at ${n}.`]));
+ [12, 15, 18].forEach((n, i) => add(M, 3, [`How long is it? (${n} cm)`, `How long is the ${thing[i]}?`, [[0, n, i]], n, 0, `It starts at 0 and ends at ${n}.`]));
+ [[9, 6], [10, 4], [8, 5], [12, 7], [11, 3]].forEach(([a, b]) => add(M, 3, [`How much longer? (${a} and ${b} cm)`, 'How much longer is the pink plank than the blue one?', [[0, a, 'pink'], [0, b, 'blue']], a - b, a, `${a} take away ${b} is ${a - b}.`]));
+ [[1, 5], [1, 6], [1, 7], [1, 8], [2, 2], [2, 3], [2, 4], [2, 5], [3, 2], [3, 3], [4, 2], [5, 2]].forEach(([r, c]) => add(T, 1, [`Count the tiles: ${r} by ${c}`, 'How many tiles are there?', [r, c, ''], r * c, 0, r === 1 ? `There are ${c} tiles.` : runs(r, c)]));
+ [[2, 3], [2, 4], [2, 5], [3, 3], [3, 4], [4, 2], [3, 5], [2, 6]].forEach(([r, c]) => add(T, 2, [`${r} rows with ${c} tiles in each`, `There are ${r} rows with ${c} tiles in each row. How many tiles?`, [r, c, ''], r * c, r + c, runs(r, c)]));
+ [[4, 5], [3, 6], [4, 4], [5, 2], [3, 10], [5, 5], [4, 3]].forEach(([r, c]) => add(T, 3, [`${r} rows of ${c}, some hidden`, `The rug hides some tiles. There are ${r} rows with ${c} tiles in each row. How many tiles?`, [r, c, 'rug'], r * c, r + c, runs(r, c)]));
  [1, 2, 3].forEach(t => { K[t] = K[t].map(s => { const [seq, a, o, why] = s.split('|'), num = /\d/.test(seq), gap = seq.endsWith('?'); return [seq.replace(/[hsmf]/g, x => ({ h: 'heart', s: 'star', m: 'moon', f: 'flower' })[x]), gap ? num ? 'What number comes next?' : 'What comes next?' : 'What is missing?', seq.split(' '), a, o.split(' '), num ? `It is ${why} each time.` : `It goes: ${why}. Then it starts again.`]; }); }); }
 
 // Everything the voice should say, for the audio builder.
@@ -1384,7 +1411,7 @@ function speechList(){
  MATH.numbers.forEach(n => add('m:' + n, String(n), 'more-maths'));
  // Unicorn Builders: every note, question and right answer, and why it is right
  const hq = s => { addT(s, 'more-house'); addWords(s); };
- [HOUSE.say, HOUSE.names, HOUSE.rooms].forEach(o => Object.values(o).forEach(hq)); Object.values(HOUSE.build).flat().forEach(hq); Object.values(HOUSE.jobs).forEach(j => { hq(j[0]); hq(j[3]); });
+ [HOUSE.say, HOUSE.names, HOUSE.rooms, HOUSE.done, HOUSE.gifts].forEach(o => Object.values(o).forEach(hq)); Object.values(HOUSE.build).flat().forEach(hq); Object.values(HOUSE.jobs).forEach(j => { hq(j[0]); hq(j[3]); });
  Object.values(HOUSE.q.hplan).flat().forEach(x => hq(x[0])); Object.values(HOUSE.q.htool).flat().forEach(x => { hq(x[0]); x[1].forEach(hq); }); Object.values(HOUSE.q.htorch).flat().forEach(x => { hq(x[0]); hq(x[1]); hq(x[2][0]); x[2].forEach(addWords); });
  ['hmeas', 'htile', 'hpat'].forEach(k => Object.values(HOUSE.q[k]).flat().forEach(x => { hq(x[1]); hq(x[5]); }));
  // Torch Detective: more-detect holds the shared lines and the words, -a the first four cases, -b the others
