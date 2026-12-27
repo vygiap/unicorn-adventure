@@ -57,3 +57,7 @@ Torch Detective: DETECT in data.js holds the cases. Every friend has three facts
 from the one behind the mystery. Run node tools/check_cases.js after any change: it checks that each ending leaves one friend, that the
 sums are right and that the proof words are in the text. The answers count in the statistics (detectNote in index.html) but move no level.
 Voice: more-detect.mp3 (shared lines and words), more-detect-a.mp3 (the first four cases) and more-detect-b.mp3 (the others), loaded only when needed.
+
+Under the sea: sea3d.js holds the sea animals, corals and water, and scouts.js uses it for the course "reef". So far Reef Trail has its
+first half only and shows on a private first-look page, where index.html is given window.FIRSTLOOK = 1 before data.js. Without that
+flag the course is not listed. The two-storey house (A.camp.home "house", myHouse() in index.html, drawings in camp.js) is hidden the same way.

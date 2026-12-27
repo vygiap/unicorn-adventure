@@ -197,6 +197,12 @@ button.w:active,button.w.hl{background:#ffe680}
 .cbuy{flex:0 0 116px;height:98px;border:3px solid #e6d6fa;border-radius:18px;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:2px;padding:4px;font-weight:700;font-size:16px;line-height:1.15}.cbuy svg{max-width:88px;height:52px;width:auto}.cbuy.on{border-color:var(--acc);box-shadow:0 0 0 3px #ffd84d}.cbuy.poor .pr{opacity:.55}
 .cpaint{display:grid;grid-template-columns:repeat(3,34px);gap:6px;flex:none}.cpaint button{width:34px;height:34px;min-height:0;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px var(--acc2)}
 .cpend{flex:1;display:flex;justify-content:center;align-items:center;gap:14px;flex-wrap:wrap}.cpend .ctool{height:98px;width:150px;max-width:150px;flex:none}.cpend .ctool svg{max-width:130px;max-height:86px;width:auto;height:auto}.cpend .ctool>svg{width:130px;height:86px}
+.inhouse{background:linear-gradient(#a5dcfb,#dff5ff 70%,#a6df83 70.1%,#83ce6a)}.hyard{width:min(calc(100vw - 16px),calc((100dvh - 216px)*1.815));aspect-ratio:1180/650;overflow:visible;border-radius:0}.hbg svg{position:absolute;inset:0;width:100%;height:100%;display:block}.inhouse .cuni{width:16.5%}
+.ci>span{display:block}.ci>span>svg{display:block;width:100%;height:auto;overflow:visible}.ci .flip{transform:scaleX(-1)}.ci.boing>span{animation:boing .6s}.ci.sel>span{filter:drop-shadow(0 0 5px #fff) drop-shadow(0 0 7px #ffc400)}
+.htool{position:absolute;transform:translateX(-50%);display:flex;gap:6px;background:#fff;border:3px solid var(--acc2);border-radius:20px;padding:4px;z-index:900}.htool button{width:50px;height:48px;min-height:0;border-radius:14px;background:#f7efff;font-size:26px;line-height:1;padding:0}
+.hdoor{position:absolute;left:20.4%;top:54%;width:11.6%;height:25.5%;background:none;border:0;border-radius:40% 40% 0 0;display:flex;align-items:flex-start;justify-content:center;font:600 19px Fredoka,sans-serif;color:transparent;padding:0}.hdoor::after{content:'Go in 👆';position:absolute;bottom:104%;background:#fff;color:var(--acc2);border:3px solid var(--acc2);border-radius:14px;padding:2px 12px;white-space:nowrap;animation:bob 1s ease-in-out infinite}
+.fps{position:absolute;left:16px;top:84px;font:700 14px Andika,sans-serif;background:rgba(255,255,255,.75);border-radius:10px;padding:2px 10px;pointer-events:none}
+.hroom{position:absolute;border:6px solid #ffd84d;border-radius:10px;box-shadow:0 0 0 3px var(--acc2);pointer-events:none;z-index:0}.hrooms{display:grid;grid-template-columns:1fr 1fr;gap:6px;flex:none}.hrooms button{border:3px solid var(--acc2);border-radius:14px;background:#fff;font:600 16px Fredoka,sans-serif;padding:0 10px}.hrooms button[aria-pressed=true]{background:#ffd84d}.htabs button{font-size:16px;min-height:28px;padding:2px 12px}.hsw svg{width:88px;height:62px}.inhouse .cbuy{touch-action:pan-x}
 .cghost{position:fixed;left:0;top:0;pointer-events:none;z-index:99;transform-origin:0 0}.cghost svg{width:100%;height:auto;display:block}
 @media (orientation:portrait){.yard{width:calc(100vw - 16px)}.ctool{height:140px;font-size:66px}.ctool svg{width:96px}.cbottom{gap:16px;padding-top:16px}.cnote .passage{font-size:29px}.cnote{padding:14px 18px}.cthings{flex-wrap:wrap;overflow:visible}.cbuy{flex-basis:108px;height:112px}.cpend .ctool{height:140px;width:180px;max-width:180px}.cpend .ctool>svg{width:150px;height:120px;max-width:150px;max-height:120px}.ctray{flex-wrap:wrap}.ctabs{grid-template-columns:1fr 1fr;flex:1 0 60%}.ctabs button{min-height:52px;font-size:22px}.cthings{flex:1 0 100%}.cpaint{grid-template-columns:repeat(6,40px);align-items:center}.cpaint button{width:40px;height:40px}}
 
@@ -444,7 +450,7 @@ button.w:active,button.w.hl{background:#ffe680}
 // scripts are fetched again before the game starts. Raise both numbers with every release (see tools/README.md).
 const VERSION=12,SAME=D.VERSION===VERSION;
 if(!SAME){let again=false;try{again=sessionStorage.getItem('fresh')!==String(VERSION);sessionStorage.setItem('fresh',VERSION)}catch(e){}
-if(again){Promise.all(['./','data.js','characters.js','camp.js','scouts.js','kit3d.js','story3d.js','three-2.min.js'].map(f=>fetch(f,{cache:'reload'}))).catch(()=>{}).then(()=>location.reload());throw new Error('Fetching the new version')}}
+if(again){Promise.all(['./','data.js','characters.js','camp.js','scouts.js','sea3d.js','kit3d.js','story3d.js','three-2.min.js'].map(f=>fetch(f,{cache:'reload'}))).catch(()=>{}).then(()=>location.reload());throw new Error('Fetching the new version')}}
 // ---------- helpers ----------
 const $=s=>document.querySelector(s);
 const app=$('#app');
@@ -458,7 +464,7 @@ let DRAGS=[];let T=[];const later=(f,ms)=>{T.push(setTimeout(f,ms))};
 let H={},sess=null,SW=null;
 
 // ---------- state ----------
-const KEY='unicorn-adventure-v2';
+const FIRST=!!window.FIRSTLOOK,KEY=FIRST?'unicorn-first-look':'unicorn-adventure-v2'; // FIRSTLOOK: the private page where Giap tries new parts
 const ACTS={stones:'Stepping Stones',spell:'Magic Spells',fly:'Catch the Word',path:'Read the Signs',riddle:'Riddles',build:'Build a Sentence',question:'Story Questions',silly:'Silly or Sensible',torch:'Torch Stories',mjar:'Gem Jars',mstep:'Number Stones',mbridge:'Mend the Bridge',mfeast:'Fair Feast',mshop:'Camp Shop',mclock:'Camp Clock',mtorch:'Torch Maths'};
 const SKILL={stones:'blending',spell:'spelling',fly:'sight',path:'meaning',riddle:'meaning',build:'sentences',question:'meaning',silly:'meaning',torch:'meaning',mjar:'maths',mstep:'maths',mbridge:'maths',mfeast:'maths',mshop:'maths',mclock:'maths',mtorch:'maths'};
 const MATHS=['mjar','mshop','mstep','mclock','mbridge','mfeast','mtorch'];
@@ -469,7 +475,7 @@ try{A=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!A||!A.uni){A=blank();try{const o=JSON.parse(localStorage.getItem('reading-games-v1'));const an=o&&o.kids&&o.kids.anna;if(an){A.coins=an.coins||0;if(an.uni)Object.assign(A.uni,an.uni);A.days=an.days||{}}}catch(e){}}
 // everything newer than the first version gets its starting values here, for old saves and after a reset
 function fillIn(){A.qn=A.qn||{};A.mix=A.mix||[];A.prog=A.prog||{};A.own=A.own||{};
-A.scout=Object.assign({gems:0,plays:0,course:'camp',level:2,seen:[],badges:[],bests:{},ways:[],music:true},A.scout);A.scout.routes=Object.assign({creek:[],rocky:[]},A.scout.routes);if(A.scout.best&&!A.scout.bests.camp)A.scout.bests.camp=A.scout.best;
+A.scout=Object.assign({gems:0,plays:0,course:'camp',level:2,seen:[],badges:[],bests:{},ways:[],music:true},A.scout);A.scout.routes=Object.assign({creek:[],rocky:[],reef:[]},A.scout.routes);if(A.scout.best&&!A.scout.bests.camp)A.scout.bests.camp=A.scout.best;
 A.detect=Object.assign({solved:{},last:{},now:null},A.detect);
 A.camp=Object.assign({open:false,home:'tent',paint:0,got:{},uni:[655,690],task:null,built:0,day:'',jobs:0},A.camp);
 // Silly or Sensible used to share the level of Read the Signs
@@ -502,7 +508,7 @@ p.job=()=>AU.loading[i]!==p?(no(0),Promise.resolve()):fetch('audio/'+AU.man.spri
 AU.loading[i]=p;if(now)LQ.unshift(p.job);else LQ.push(p.job);pump();return p}
 function clip(sp,st,d){const a=Math.floor(st*sp.rate),n=Math.max(1,Math.min(sp.d.length-a,Math.ceil(d*sp.rate))),b=AU.ctx.createBuffer(1,n,sp.rate),o=b.getChannelData(0);for(let k=0;k<n;k++)o[k]=sp.d[a+k]/32767;return b}
 // files used by one activity only: they load for it and are dropped afterwards
-const LAZY=[['scout',/^(more-scout|extra[678]\.)/],['creek',/^more-trail-creek/],['rocky',/^more-trail-rocky/],['trail',/^more-trail/],['camp',/^(more-camp|extra9\.)/],['path',/^more-path/],['riddle',/^more-riddle/],['build',/^more-build/],['torch',/^more-torch/],['detecta',/^more-detect-a/],['detectb',/^more-detect-b/],['detect',/^more-detect/],['maths',/^more-(maths|shop)/]];
+const LAZY=[['scout',/^(more-scout|extra[678]\.)/],['creek',/^more-trail-creek/],['rocky',/^more-trail-rocky/],['reef',/^more-trail-reef/],['trail',/^more-trail/],['camp',/^(more-camp|extra9\.)/],['path',/^more-path/],['riddle',/^more-riddle/],['build',/^more-build/],['torch',/^more-torch/],['detecta',/^more-detect-a/],['detectb',/^more-detect-b/],['detect',/^more-detect/],['maths',/^more-(maths|shop)/]];
 // story voices: tale-c1 = chapter 1 at the easy and stretch levels, tale1-Luna = easy sentences with that name in them
 const lazyFor=n=>/^tale/.test(n)?n.slice(0,-4):(LAZY.find(l=>l[1].test(n))||[])[0];
 function preload(){if(!AU.man||!actx())return;AU.man.sprites.forEach((n,i)=>{if(!lazyFor(n)&&(!/^(story|branch)-/.test(n)||n.endsWith('-'+A.uni.name+'.mp3')&&lvl('question')>1))loadSprite(i).catch(()=>{})})}
@@ -647,6 +653,7 @@ const BANK={stones:()=>all(D.WORDS),spell:()=>all(D.WORDS),fly:()=>all(D.SIGHT),
 ssign:()=>all(D.SCOUT.signs),sstory:()=>all(D.SCOUT.story),snight:()=>all(D.SCOUT.nightStory),strack:()=>all(D.SCOUT.tracks),ssecret:()=>all(D.SCOUT.secret),torch:()=>all(D.TORCH),mtorch:()=>all(D.MATH.torch),sbridge:()=>all(D.SCOUT.bridge),sbridgec:()=>all(XT0.bridge),sorder:()=>all(XT0.order),sgap:()=>all(XT0.gap),swho:()=>all(XT0.who),
 campfeed:()=>all(D.CAMP.feed),campbrush:()=>all(D.CAMP.brush),campbed:()=>all(D.CAMP.bed)};
 ['creek','rocky'].forEach(k=>{BANK['sfacts'+k]=()=>all(XT0.facts[k]);BANK['sstory'+k]=()=>all(XT0.story[k]);XT0.turns[k].forEach((F,i)=>{BANK['sclue'+k+i]=()=>[1,2,3].flatMap(t=>F[t])})});
+BANK.ssea=()=>all(XT0.sea);XT0.turns.reef.forEach((F,i)=>{BANK['sclue'+'reef'+i]=()=>[1,2,3].flatMap(t=>F[t])});
 const itemId=(act,x)=>typeof x==='string'?x:act==='build'?x[1]:act==='strack'?x[2]:x[0];
 const findItem=(act,id)=>BANK[act]&&BANK[act]().find(x=>itemId(act,x)===id);
 // a question that was taken out of the game can't come back, so forget it
@@ -1370,7 +1377,7 @@ ${D.SCENES.map((s,k)=>{const a=k*2,b=a+1;const open=playable(a);const cur=ni===a
 node:b=>{const k=+b.dataset.k,a=k*2;play([Tx(D.SCENES[k].n)]);if(!playable(a)){play([Tx(D.P.locked)]);return toast('That place is still locked.')}
 const opts=[a,a+1].filter(playable);$('#ch').innerHTML=`<div class="card"><h2 class="f" style="margin:0 0 10px">${esc(D.SCENES[k].n)}</h2>${opts.map(ci=>`<div class="row" style="margin:8px 0"><button class="btn ${A.done.includes(D.CHAPTERS[ci].id)?'':'go'}" data-a="go" data-ci="${ci}">${waiting(ci)?'Carry on: ':''}Chapter ${ci+1}: ${esc(D.CHAPTERS[ci].title)}${A.done.includes(D.CHAPTERS[ci].id)&&!waiting(ci)?' (play again)':''}</button>${waiting(ci)?`<button class="btn" data-a="again" data-ci="${ci}">Start again</button>`:''}</div>`).join('')}</div>`;$('#ch').scrollIntoView({behavior:'smooth',block:'center'})},
 go:b=>startChapter(+b.dataset.ci),again:b=>startChapter(+b.dataset.ci,true)})}
-function home(){hush();endTime();sess=null;const on=carryOn(),ni=on===null?nextIdx():on;const c=ni===null?null:D.CHAPTERS[ni];const sc=c?D.SCENES[c.scene].id:'castle';
+function home(){if(FIRST)return firstLook();hush();endTime();sess=null;const on=carryOn(),ni=on===null?nextIdx():on;const c=ni===null?null:D.CHAPTERS[ni];const sc=c?D.SCENES[c.scene].id:'castle';
 render(`<div class="home"><div class="hero">${sceneSVG(sc)}<div class="actors">${uniSVG(A.uni)}${A.friends.slice(-2).map(f=>actor(D.FRIENDS[f][1])).join('')}</div></div>
 <div class="panel"><h1>Anna's Unicorn Adventure</h1><p class="next">${c?`${on===null?'Next':'Carry on with'}${on===null?':':''} Chapter ${ni+1}, ${esc(c.title)}`:'You finished the adventure! Play any chapter again.'}</p>
 <div class="row"><button class="btn go big" data-a="cont">${on!==null?'Carry on':A.done.length?'Continue':'Start the adventure'}</button><button class="btn" data-a="map">Map</button><button class="btn" data-a="book">📖 My book</button><button class="btn" data-a="games">Fun games</button><button class="btn" data-a="king">My unicorn</button>${(document.fullscreenEnabled||document.webkitFullscreenEnabled)?`<button class="btn" data-a="full">Full screen</button>`:""}</div><div class="row"><button class="btn scoutbtn" data-a="scouts">🏕️ Unicorn Scouts</button><button class="btn dt-btn" data-a="detect">🔦 Torch Detective</button><button class="btn campbtn" data-a="camp">${campOpen()?"🏡":"🔒"} My camp</button></div></div><button class="grown" data-a="gate">Parents</button></div>`,{detect:()=>{goFull();unlock();preload();detectMenu()},scouts:()=>{goFull();unlock();preload();scoutHome()},camp:()=>{goFull();unlock();preload();myCamp()},cont:()=>begin(),king:()=>kingdom(),gate:()=>gate(),full:()=>goFull(),games:()=>{goFull();unlock();preload();gamesMenu()},book:()=>{unlock();preload();myBook()}})}
@@ -1424,7 +1431,7 @@ const SCT=D.SCOUT,SAY=Object.assign({},SCT.say,SCT.trails.say);
 const scripts={},needScript=src=>scripts[src]||(scripts[src]=new Promise((ok,no)=>{const e=document.createElement('script');e.src=src;e.onload=ok;e.onerror=()=>{delete scripts[src];no()};document.head.appendChild(e)}));
 const campBadge=(on,night)=>`<svg class="badge${on?'':' off'}" viewBox="0 0 120 120" role="img" aria-label="${night?'Night Hike':'Camp Site'} badge"><circle cx="60" cy="60" r="56" fill="${night?'#2f9e8f':'#7a3fc4'}"/><circle cx="60" cy="60" r="50" fill="none" stroke="#ffd84d" stroke-width="3" stroke-dasharray="7 5"/><circle cx="60" cy="60" r="43" fill="${night?'#27306b':'#bfe9ff'}"/>${night?'<path d="M19 74 A43 43 0 0 0 101 74 Q60 60 19 74Z" fill="#3f7f5c"/><path d="M78 26 A19 19 0 1 0 90 55 A15 15 0 0 1 78 26Z" fill="#fff0b0"/><g fill="#fff"><circle cx="36" cy="38" r="2.5"/><circle cx="50" cy="27" r="2"/><circle cx="30" cy="56" r="2"/></g><path d="M40 80 V60 M40 62 l-11 10 h22Z M40 50 l-9 12 h18Z" fill="#2c5a41" stroke="#2c5a41" stroke-width="3" stroke-linejoin="round"/><path d="M58 80 h14 M65 80 V68" stroke="#dff7ff" stroke-width="6" stroke-linecap="round"/><path d="M52 69 a13 11 0 0 1 26 0Z" fill="#ff8fe0"/>':'<path d="M19 72 A43 43 0 0 0 101 72 Q60 58 19 72Z" fill="#7cc864"/><path d="M34 82 L60 38 L86 82Z" fill="#ff8fc8" stroke="#6a4a9c" stroke-width="3" stroke-linejoin="round"/><path d="M50 82 L60 58 L70 82Z" fill="#5b3f86"/><circle cx="84" cy="40" r="7" fill="#ffd84d"/>'}</svg>`;
 const badge=(on,k)=>k==='camp'||k==='night'?campBadge(on,k==='night'):`<svg class="badge${on?'':' off'}" viewBox="0 0 120 120" role="img" aria-label="${COURSES[k]} badge"><circle cx="60" cy="60" r="56" fill="${k==='creek'?'#1f7fa8':'#b5512f'}"/><circle cx="60" cy="60" r="50" fill="none" stroke="#ffd84d" stroke-width="3" stroke-dasharray="7 5"/><circle cx="60" cy="60" r="43" fill="${k==='creek'?'#bff0ea':'#ffe3c4'}"/>${k==='creek'?'<path d="M17.500 66 A43 43 0 0 0 102.500 66 Q92 60 81 66 T60 66 T39 66 T17.500 66Z" fill="#46b9d6"/><path d="M60 80 L88 72 A29 11 0 1 1 84 70Z" fill="#48b264"/><ellipse cx="52" cy="66" rx="17" ry="13" fill="#7fd06a"/><circle cx="44" cy="52" r="7" fill="#7fd06a"/><circle cx="60" cy="52" r="7" fill="#7fd06a"/><circle cx="44" cy="51" r="3" fill="#33224d"/><circle cx="60" cy="51" r="3" fill="#33224d"/><path d="M44 67 Q52 74 60 67" fill="none" stroke="#33224d" stroke-width="2.500" stroke-linecap="round"/>':'<circle cx="80" cy="38" r="8" fill="#ffb03a"/><path d="M19 73 L38 36 L48 36 L56 73 L64 73 L71 46 L83 46 L101 73 A43 43 0 0 1 19 73Z" fill="#d9713f"/><path d="M27 57 L53 57 M35 45 L50 45 M68 58 L91 58" stroke="#f0ac72" stroke-width="4"/><path d="M56 73 L64 73 L72 101 A43 43 0 0 1 46 101Z" fill="#f6d9a8"/>'}</svg>`;
-const COURSES={camp:'Camp Site',night:'Night Hike',creek:'Creek Trail',rocky:'Rocky Trail'},XT=SCT.trails,HARD=k=>k==='creek'||k==='rocky',LEVELS=[['Joey','Steady trail'],['Explorer','Faster, with more surprises'],['Super Scout','Very fast and tricky'],['Star Ranger','The hardest of all']];
+const COURSES={camp:'Camp Site',night:'Night Hike',creek:'Creek Trail',rocky:'Rocky Trail',...(FIRST?{reef:'Reef Trail'}:{})},XT=SCT.trails,HARD=k=>k==='creek'||k==='rocky'||k==='reef',LEVELS=[['Joey','Steady trail'],['Explorer','Faster, with more surprises'],['Super Scout','Very fast and tricky'],['Star Ranger','The hardest of all']];
 function scoutHome(quiet){if(!quiet)hush();endTime();sess=null;const S=A.scout;lazyAudio('scout',...(HARD(S.course)?['trail',S.course]:[]));
 render(`<div class="world done-screen sc-forest"><div class="card big-card sc-home"><h1>Unicorn Scouts</h1><div class="earned">💎 ${S.gems} gems</div>
 <p class="sc-ask">${esc(SAY.pickCourse)}</p><div class="sc-courses">${Object.keys(COURSES).map(k=>`<button class="sc-course ${k}${S.course===k?' on':''}" data-a="course" data-k="${k}" aria-pressed="${S.course===k}">${badge(S.badges.includes(k),k)}<b>${COURSES[k]}</b><span class="small">${S.bests[k]?`Best: ${S.bests[k]} gems`:HARD(k)?'New! Harder':'New!'}</span></button>`).join('')}</div>
@@ -1432,13 +1439,14 @@ render(`<div class="world done-screen sc-forest"><div class="card big-card sc-ho
 <div class="row"><button class="btn go big" data-a="play">Start</button><button class="btn" data-a="home">Home</button></div></div></div>`,{play:()=>scoutPlay(),course:b=>{S.course=b.dataset.k;save();sfx('tap');scoutHome(true)},level:b=>{S.level=+b.dataset.k;save();sfx('tap');scoutHome(true)}});if(!quiet)play([Tx(SAY.pickCourse),Tx(SAY.pickLevel)])}
 async function scoutPlay(){const ni=nextIdx(),ci=ni===null?D.CHAPTERS.length-1:ni,S=A.scout;
 render('<div class="scout"><div class="sc-view"></div><p class="sc-load">Setting up camp...</p></div>');
-try{await needScript('three-2.min.js');await needScript('kit3d.js');await needScript('scouts.js')}catch(e){scoutHome();return toast('The 3D camp could not load. Please check the internet and try again.')}
+try{await needScript('three-2.min.js');await needScript('kit3d.js');if(S.course==='reef')await needScript('sea3d.js');await needScript('scouts.js')}catch(e){scoutHome();return toast('The 3D camp could not load. Please check the internet and try again.')}
 const box=$('.scout');if(!box||!$('.sc-load'))return;
 sess={ci,c:D.CHAPTERS[ci],step:0,earned:0,mult:1,part:0,solo:true,steps:[],first:false,stops:0};clockOn();
 box.innerHTML=`<div class="sc-view"></div><header class="sc-bar"><button class="btn" data-a="leave">Leave</button><div class="sc-dots">${[0,1,2,3].map(()=>'<i></i>').join('')}</div><div class="sc-right">${musicBtn()}<div class="sc-hearts" role="img" aria-label="Hearts"></div><div class="sc-gems">💎 <b>0</b></div></div></header><div class="sc-hint" hidden></div><div class="sc-fade"></div><div class="sc-panel"></div>`;
 const holder=$('.sc-view');
-const h=SHOP.find(x=>x.id===A.uni.horn),HINT={steer:['👈 👉',SAY.steer],jump:['👆',SAY.jump],duck:['👇',SAY.duck],beam:['👈 👉',SAY.beam]};
-try{SW=createScoutWorld(holder,{mane:MANES[A.uni.mane]||MANES.pink,horn:!h?['#ffcf4d']:h.c==='rb'?RBC:[h.c],acc:A.uni.acc||[],course:S.course,run:S.level,seen:S.seen,on:{
+const h=SHOP.find(x=>x.id===A.uni.horn),HINT={steer:['👈 👉',SAY.steer],jump:['👆',S.course==='reef'?SAY.swimUp:SAY.jump],duck:['👇',S.course==='reef'?SAY.diveDown:SAY.duck],beam:['👈 👉',SAY.beam]};
+try{SW=createScoutWorld(holder,{mane:MANES[A.uni.mane]||MANES.pink,horn:!h?['#ffcf4d']:h.c==='rb'?RBC:[h.c],acc:A.uni.acc||[],course:S.course,run:S.level,seen:S.seen,sample:FIRST&&S.course==='reef',on:{
+sampleEnd:()=>{sfx('fanfare');bankGems();scoutPanel(`<p class="say-t">That is the end of this first look. ${SW.S.gems} gems!</p><div class="row"><button class="btn go big" data-a="again">Swim again</button><button class="btn" data-a="home">Back</button></div>`,{again:()=>scoutPlay(),home:()=>firstLook()})},
 gem:n=>{sfx('gem');const g=$('.sc-gems b');if(g)g.textContent=n},
 bump:(k,h)=>{sfx('no');scoutHearts(h,true)},hop:k=>{if(k==='thud')sfx('tap');else if(k!=='steer')sfx('pop')},
 tip:k=>{const el=$('.sc-hint');if(!el||!SAY[k])return;el.innerHTML=`<span>${TIPS[k]}</span>${esc(SAY[k])}`;el.hidden=false;clearTimeout(tipT);tipT=setTimeout(()=>{if(!SW||!SW.S.hint)el.hidden=true},2300);play([Tx(SAY[k])]);if(!S.seen.includes('tip-'+k)){S.seen.push('tip-'+k);save()}},
@@ -1446,12 +1454,13 @@ faint:()=>{const f=$('.sc-fade');f.classList.add('on');play([Tx(SAY.faint)]);fee
 hint:(k,dir)=>{const el=$('.sc-hint');el.innerHTML=`<span>${k==='steer'||k==='beam'?(dir<0?'👈':'👉'):HINT[k][0]}</span>${esc(HINT[k][1])}`;el.hidden=false;play([Tx(HINT[k][1])])},
 hintDone:k=>{const el=$('.sc-hint');if(el)el.hidden=true;if(!S.seen.includes(k)){S.seen.push(k);save()}},
 station:i=>scoutStop(i),fork:(i,w)=>scoutFork(i,w),turn:a=>{const b=$(`.sc-fork [data-a=turn][data-v=${a}]`);if(b)b.click()}}})}catch(e){endTime();scoutHome();return toast('This device could not start the 3D camp.')}
+if(FIRST){const f=document.createElement('div');f.className='fps';box.appendChild(f);let n=0,at=performance.now();const tick=now=>{if(!f.isConnected)return;n++;if(now-at>1000){f.textContent=Math.round(n*1000/(now-at))+' pictures a second';n=0;at=now}requestAnimationFrame(tick)};requestAnimationFrame(tick)}
 musicStart();scoutHearts(3);scoutKeys();scoutTouch(holder);SW.start();if(/scouttest/.test(location.hash))window.scoutWorld=SW;
-const hi=S.course==='night'?SAY.nightStart:HARD(S.course)?SAY[S.course+'Start']:SAY.start;play([Tx(hi),Tx(SAY.hearts)]);scoutPanel(`<p class="say-t">${esc(hi)} ${esc(SAY.hearts)}</p><div class="sc-how"><span><b>👈 👉</b>Swipe to steer</span><span><b>👆</b>Tap to jump</span><span><b>👇</b>Swipe down to duck</span></div><div class="row"><button class="btn go big" data-a="run">Let's go!</button></div>`,{run:()=>{sfx('magic');scoutRun()}});
+const hi=S.course==='night'?SAY.nightStart:HARD(S.course)?SAY[S.course+'Start']:SAY.start;play([Tx(hi),Tx(SAY.hearts)]);scoutPanel(`<p class="say-t">${esc(hi)} ${esc(SAY.hearts)}</p><div class="sc-how"><span><b>👈 👉</b>Swipe to steer</span><span><b>👆</b>${S.course==='reef'?'Tap to swim up':'Tap to jump'}</span><span><b>👇</b>${S.course==='reef'?'Swipe down to dive':'Swipe down to duck'}</span></div><div class="row"><button class="btn go big" data-a="run">Let's go!</button></div>`,{run:()=>{sfx('magic');scoutRun()}});
 }
-let tipT=0;const TIPS={croc:'🐊',raft:'👈 👉',pad:'👀',padj:'👆',boulder:'🪨',stone:'🪨',emu:'👀',geyser:'♨️',wind:'👈 👉',bat:'🦇',bird:'👇',stream:'👆',stones:'👆',rocks:'🪨',frog:'🐸',hole:'👀',chasm:'👆',tip:'👈 👉',wombat:'💤',crystal:'💎',tyre:'👀',roo:'🦘',nut:'🌰',roll:'👆',possum:'👀',owl:'👇',gap:'👆'};
+let tipT=0;const TIPS={stingray:'👆',puffer:'🐡',turtle:'🐢',clam:'🐚',crab:'🦀',push:'👈 👉',ring:'🫧',dolphin:'🐬',croc:'🐊',raft:'👈 👉',pad:'👀',padj:'👆',boulder:'🪨',stone:'🪨',emu:'👀',geyser:'♨️',wind:'👈 👉',bat:'🦇',bird:'👇',stream:'👆',stones:'👆',rocks:'🪨',frog:'🐸',hole:'👀',chasm:'👆',tip:'👈 👉',wombat:'💤',crystal:'💎',tyre:'👀',roo:'🦘',nut:'🌰',roll:'👆',possum:'👀',owl:'👇',gap:'👆'};
 function scoutHearts(n,hit){const e=$('.sc-hearts');if(!e)return;e.innerHTML=[0,1,2].map(i=>`<i class="${i<n?'':'gone'}">❤️</i>`).join('');if(hit)anim(e,'shake')}
-function scoutPanel(html,h){const tip=$('.sc-hint');if(tip)tip.hidden=true;DRAGS.forEach(f=>f());DRAGS=[];armHint(null);const p=$('.sc-panel');p.innerHTML=html?`<div class="card">${html}</div>`:'';if(SW)SW.panel=!!html;H=Object.assign({music:musicToggle,leave:()=>{bankGems();scoutHome()}},h)}
+function scoutPanel(html,h){const tip=$('.sc-hint');if(tip)tip.hidden=true;DRAGS.forEach(f=>f());DRAGS=[];armHint(null);const p=$('.sc-panel');p.innerHTML=html?`<div class="card">${html}</div>`:'';if(SW)SW.panel=!!html;H=Object.assign({music:musicToggle,leave:()=>{bankGems();if(FIRST)firstLook();else scoutHome()}},h)}
 function scoutRun(){scoutPanel('');SW.go()}
 // touch: a swipe steers or ducks as soon as it is long enough, anything shorter is a jump
 function scoutTouch(el){let x=0,y=0,on=false,used=false,pid=null;el.addEventListener('pointerdown',e=>{if(pid!==null)return;pid=e.pointerId;x=e.clientX;y=e.clientY;on=true;used=false});
@@ -1462,7 +1471,7 @@ let keysOn=false;function scoutKeys(){if(keysOn)return;keysOn=true;addEventListe
 function bankGems(){if(!SW||!sess)return;const g=SW.S.gems,n=g-(sess.bank||0);if(n>0){A.scout.gems+=n;sess.bank=g;save()}}
 function scoutDone(ok,act,say,msg,from,id,right){const st=sess;bankGems();if(act)record(act,ok,id,right,from);earn(ok?2:1);st.stops++;const i=document.querySelectorAll('.sc-dots i')[st.stops-1];if(i)i.classList.add('on');sfx('ok');SW.think(false);SW.joy();const back=st.stops<4&&SW.S.hearts<3;if(back){scoutHearts(SW.heart());toast('❤️ '+SAY.heart)}play(back?[Tx(say),Tx(SAY.heart)]:[Tx(say)]);armHint(null);
 feedback(true,msg,()=>{if(st.stops<4)scoutRun();else scoutEnd()},st.stops<4?(back?3600:2300):4200)}
-function scoutStop(i){STAR=false;({night:[scoutStars,scoutTracks,scoutSecret,scoutStory],creek:[scoutOrder,scoutBridge,scoutFacts,scoutStory2],rocky:[scoutGap,scoutWho,scoutFacts,scoutStory2]}[A.scout.course]||[scoutSign,scoutBridge,scoutBag,scoutStory])[i]()}
+function scoutStop(i){STAR=false;({night:[scoutStars,scoutTracks,scoutSecret,scoutStory],creek:[scoutOrder,scoutBridge,scoutFacts,scoutStory2],rocky:[scoutGap,scoutWho,scoutFacts,scoutStory2],reef:[scoutSea]}[A.scout.course]||[scoutSign,scoutBridge,scoutBag,scoutStory])[i]()}
 const scoutSay=(who,txt,btn)=>`<div class="who"><span>${esc(who)} says: ${starTag()}</span>${btn||''}</div><p class="say-t">${esc(txt)}</p>`;
 // where the trail splits: two signs to read, and both turns lead to camp
 function scoutFork(i,way){STAR=false;if(HARD(A.scout.course))return scoutClue(i,way);const t=tier(lvl('path')),S=A.scout,been=k=>S.ways.some(w=>w.split('+').includes(k)),sides=['left','right'],sign={};sides.forEach(a=>{sign[a]=nextFrom('sfork'+way[a]+t,SCT.forks[way[a]][t])});let gone=false;
@@ -1544,6 +1553,9 @@ opt:b=>{if(done||b.disabled)return;if(b.dataset.v===o[0]){done=true;b.classList.
 if(n<2){sfx('ok');play([Tx(full)]);later(ask,Math.max(2200,full.length*75+700))}else{SW.openGate();if(!(STAR&&tries))scoutDone(!tries&&!helped&&!leaned(),'riddle',SAY.gate,pick(D.PRAISE));else scoutDone(false,null,SAY.gate,pick(D.PRAISE))}}
 else{tries++;miss++;b.disabled=true;sfx('no');SW.think(true);play([Tx(D.P.tryAgain)])}}});armHint('[data-a=hear]',20000)};
 ask();play([Tx(SAY.gap)])}
+// Reef Trail 1: which sea animal is it?
+function scoutSea(){const {it}=pickMix('ssea','riddle',XT.sea);
+scoutPick({from:'ssea',it,who:'Splash the otter',say:SAY.reefWho,top:`<div class="passage">${words(it[0])}</div>`,opts:it[1],act:'riddle',hear:[Tx(it[0])],doneSay:SAY.reefBar,right:()=>SW.openGate()})}
 // Rocky Trail 2: work out who has the key
 function scoutWho(){const {it}=pickMix('swho','riddle',XT.who);
 scoutPick({from:'swho',it,who:'Hoot the owl',say:SAY.who,top:`<div class="passage">${words(it[0])}</div>`,opts:it[1],act:'riddle',hear:[Tx(it[0])],doneSay:SAY.bridgeOut,right:()=>SW.glowPlanks(7)})}
@@ -1573,6 +1585,42 @@ render(`<div class="world done-screen sc-forest"><div class="card big-card">${un
 <div class="row"><button class="btn go big" data-a="${up?'up':'again'}">${up?`Try ${LEVELS[S.level][0]}`:'Play again'}</button>${campOpen()?`<button class="btn campbtn" data-a="camp">🏡 My camp</button>`:""}<button class="btn" data-a="pickc">Change course</button><button class="btn" data-a="home">Home</button></div></div></div>`,{again:()=>scoutPlay(),up:()=>{S.level++;save();scoutPlay()},pickc:()=>scoutHome(),camp:()=>myCamp()});
 play([Tx(first?say:fresh?ways.length>3?SAY.allWays:SAY.newWay:SAY.more)])}
 
+// ---------- the two-storey house: four rooms to decorate (pictures in camp.js) ----------
+const ROOMN=['Bedroom','Playroom','Living room','Kitchen'],INDOOR=['sofa','table','bunk','bath','lamp','kitchen','bed','rug','picture','shelf','teddy','lights','pot','lantern','chair','ball','duck'],HNAME={sofa:'sofa',table:'table',bunk:'bunk bed',bath:'bath',lamp:'lamp',kitchen:'kitchen'};
+function myHouse(){sess=null;const K=A.camp;K.in=Object.assign({walls:[2,5,1,0],floors:[2,0,0,1],items:[],uni:[330,622]},K.in);const I=K.in,W=1180,HH=650;let tab='things',room=0,sel=null,busy=false;
+const pic=(id,c)=>{const p=CAMPART.THINGS[id][1];return typeof p==='function'?p(id==='sign'?uname():PAINTS[c||0][1]):p},tints=id=>typeof CAMPART.THINGS[id][1]==='function',pos=(x,y)=>`left:${x/W*100}%;top:${y/HH*100}%`,nm=id=>HNAME[id]||CMP.things[id][0];
+render(`<div class="mycamp inhouse"><header class="bar"><button class="btn" data-a="out">Outside</button><h1>${esc(uname())}'s house</h1></header><div class="yard hyard"><div class="hbg"></div><div class="cput"></div></div><div class="cbottom"><div class="ctray"></div></div></div>`,{
+out:()=>myCamp(),tab:b=>{tab=b.dataset.k;sfx('tap');tray()},room:b=>{room=+b.dataset.k;sfx('tap');tray();frame()},wall:b=>{I.walls[room]=+b.dataset.k;save();sfx('pop');back()},floor:b=>{I.floors[room]=+b.dataset.k;save();sfx('pop');back()},
+flip:()=>edit(o=>{o.f=!o.f}),big:()=>edit(o=>{o.s=Math.min(1.6,(o.s||1)+.15)}),small:()=>edit(o=>{o.s=Math.max(.55,(o.s||1)-.15)}),tint:()=>edit(o=>{o.c=((o.c||0)+1)%PAINTS.length}),gone:()=>{if(sel===null)return;I.items.splice(sel,1);sel=null;save();sfx('pop');things()}});
+const yard=$('.yard'),put=$('.cput');
+const back=()=>{$('.hbg').innerHTML=CAMPART.inside(PAINTS[K.paint][1],I.walls,I.floors);frame()};
+const frame=()=>{const o=$('.hroom');if(o)o.remove();if(tab==='things')return;const q=CAMPART.ROOMS[room],e=document.createElement('i');e.className='hroom';e.style.cssText=pos(q[0],q[1])+`;width:${q[2]/W*100}%;height:${q[3]/HH*100}%`;yard.appendChild(e)};
+const edit=f=>{const o=I.items[sel];if(!o)return;f(o);save();sfx('tap');things()};
+// rugs lie under everything, things on a wall behind what stands in front of it
+const depth=o=>o.id==='rug'?1:['picture','lights'].includes(o.id)?2:3+Math.round(o.y);
+const things=()=>{put.innerHTML=I.items.map((o,i)=>`<div class="ci${sel===i?' sel':''}" data-drag="thing" data-i="${i}" role="img" aria-label="${esc(nm(o.id))}" style="${pos(o.x,o.y)};width:${CAMPART.THINGS[o.id][0]*(o.s||1)/W*92}%;z-index:${depth(o)}"><span class="${o.f?'flip':''}">${pic(o.id,o.c)}</span></div>`).join('')+`<div class="ci cuni" data-drag="uni" role="img" aria-label="${esc(uname())}" style="${pos(I.uni[0],I.uni[1])};z-index:${3+I.uni[1]}">${uniSVG(A.uni,'happy')}</div>`;
+const o=I.items[sel];if(o){const h=put.children[sel].getBoundingClientRect(),Y=yard.getBoundingClientRect(),up=h.top-Y.top>74,e=document.createElement('div');e.className='htool';e.style.left=Math.max(170,Math.min(Y.width-170,h.left-Y.left+h.width/2))+'px';e.style.top=(up?h.top-Y.top-66:Math.min(Y.height-62,h.bottom-Y.top+6))+'px';e.innerHTML=`<button data-a="flip" aria-label="Turn around">↔️</button><button data-a="small" aria-label="Smaller">➖</button><button data-a="big" aria-label="Bigger">➕</button>${tints(o.id)?'<button data-a="tint" aria-label="New colour">🎨</button>':''}<button data-a="gone" aria-label="Put away">📦</button>`;put.appendChild(e)}};
+const tray=()=>{const rooms=`<div class="hrooms">${ROOMN.map((n,i)=>`<button data-a="room" data-k="${i}" aria-pressed="${room===i}">${n}</button>`).join('')}</div>`;
+$('.ctray').innerHTML=`<div class="ctabs htabs">${[['things','🛋️ Things'],['walls','🖼️ Walls'],['floors','🟫 Floors']].map(q=>`<button data-a="tab" data-k="${q[0]}" aria-pressed="${tab===q[0]}">${q[1]}</button>`).join('')}</div>${tab==='things'?`<div class="cthings">${INDOOR.map(id=>`<button class="cbuy" data-drag="new" data-id="${id}">${pic(id,0)}<span>${esc(nm(id))}</span></button>`).join('')}</div>`:`${rooms}<div class="cthings">${(tab==='walls'?CAMPART.WALLS:CAMPART.FLOORS).map((q,i)=>`<button class="cbuy hsw" data-a="${tab==='walls'?'wall':'floor'}" data-k="${i}">${CAMPART.swatch(tab==='walls'?CAMPART.WALLS:CAMPART.FLOORS,i)}<span>${esc(q[0])}</span></button>`).join('')}</div>`}`;frame()};
+// down the slide, and back in through the door
+// nothing can hang in the floor between the storeys
+const stand=y=>y>326&&y<392?326:Math.min(634,y);
+const slide=()=>{if(busy)return;busy=true;const u=$('.cuni'),path=[[1040,322],[1108,322],[1140,400],[1112,540],[1118,640],[1150,646]];sfx('magic');u.style.transition='left .28s linear,top .28s linear';u.style.zIndex=900;path.forEach((p,i)=>later(()=>{u.style.left=p[0]/W*100+'%';u.style.top=p[1]/HH*100+'%'},i*280));later(()=>{sfx('ok');sparkle(u)},1750);later(()=>{I.uni=[104,622];save();busy=false;things()},2700)};
+let pid=null;const down=e=>{if(pid!==null||busy)return;const src=e.target.closest('[data-drag]'),Y=yard.getBoundingClientRect(),k=W/Y.width;
+if(!src){if(e.target.closest('.htool')||!e.target.closest('.yard'))return;const x=(e.clientX-Y.left)*k,y=(e.clientY-Y.top)*k;if(x>1066&&y>320)return slide();if(sel!==null){sel=null;things()}if(tab!=='things'){const i=CAMPART.ROOMS.findIndex(q=>x>=q[0]&&x<=q[0]+q[2]&&y>=q[1]&&y<=q[1]+q[3]);if(i>=0){room=i;sfx('tap');tray()}}return}
+pid=e.pointerId;const kind=src.dataset.drag,r=src.getBoundingClientRect(),sx=e.clientX,sy=e.clientY,id=src.dataset.id,own=kind!=='new';let moved=false,g=null,gw=0,x=0,y=0;
+const mv=ev=>{if(ev.pointerId!==pid)return;const dx=ev.clientX-sx,dy=ev.clientY-sy;if(!moved){if(Math.hypot(dx,dy)<9)return;if(!own&&Math.abs(dx)>Math.abs(dy)*1.2){stop();return}moved=true;sfx('tap');const h=$('.htool');if(h)h.remove();if(own){src.classList.add('moving');src.style.zIndex=890}else{g=document.createElement('div');g.className='cghost';gw=CAMPART.THINGS[id][0]*.92/k;g.style.width=gw+'px';g.innerHTML=pic(id,0);document.body.appendChild(g)}}
+ev.preventDefault();if(own){x=Math.max(20,Math.min(1165,(r.left+r.width/2+dx-Y.left)*k));y=Math.max(50,(r.bottom+dy-Y.top)*k);src.style.left=x/W*100+'%';src.style.top=y/HH*100+'%'}else{const h=g.offsetHeight;g.style.transform=`translate(${ev.clientX-gw/2}px,${ev.clientY-h*.7}px)`;x=(ev.clientX-Y.left)*k;y=(ev.clientY+h*.3-Y.top)*k}};
+const stop=()=>{pid=null;removeEventListener('pointermove',mv);removeEventListener('pointerup',up);removeEventListener('pointercancel',up);if(g)g.remove()};
+const up=ev=>{if(ev.pointerId!==pid)return;stop();
+if(!moved){if(ev.type!=='pointerup')return;if(kind==='thing'){const i=+src.dataset.i;sel=sel===i?null:i;sfx('pop');things();play([Tx(nm(I.items[i].id))])}else if(kind==='uni'){anim(src,'boing');sfx('pop')}else{I.items.push({id,x:CAMPART.ROOMS[room][0]+CAMPART.ROOMS[room][2]/2,y:CAMPART.ROOMS[room][1]+CAMPART.ROOMS[room][3]-12});sel=I.items.length-1;save();sfx('ok');things()}return}
+dragged=true;setTimeout(()=>dragged=false,80);const out=y>HH+30||ev.type!=='pointerup';
+if(kind==='uni'){if(!out)I.uni=[x,stand(y)];save();return things()}
+if(kind==='thing'){const i=+src.dataset.i;if(out&&ev.type==='pointerup'){I.items.splice(i,1);sel=null;sfx('pop')}else if(!out){Object.assign(I.items[i],{x,y:stand(y)});sel=i}save();return things()}
+if(out||x<0||x>W)return;I.items.push({id,x,y:stand(y)});sel=I.items.length-1;save();sfx('ok');things();anim(put.children[sel],'boing')};
+addEventListener('pointermove',mv,{passive:false});addEventListener('pointerup',up);addEventListener('pointercancel',up)};
+$('.mycamp').addEventListener('pointerdown',down);back();things();tray()}
+
 // ---------- My camp: a home to build and a unicorn to look after (pictures in camp.js, words in data.js CAMP) ----------
 const CMP=D.CAMP,CS=CMP.say,PAINTS=[['purple','#c79bff'],['pink','#ff8fc8'],['blue','#7ad0ff'],['orange','#ffb45c'],['green','#8fd672'],['yellow','#ffd84d']];
 function campOpen(){return A.scout.badges.includes('camp')||A.camp.open}
@@ -1585,10 +1633,10 @@ render(`<div class="mycamp"><header class="bar"><button class="btn" data-a="home
 <div class="yard">${CAMPART.yard()}<div class="chold"></div><div class="cput"></div><div class="cnight" style="z-index:800"></div></div><div class="cbottom"><div class="cnote"></div><div class="ctray"></div></div></div>`,{
 music:musicToggle,hear:()=>{aid();play(said())},care:()=>{tab='care';sfx('tap');tray()},shop:()=>{if(leaned())aid();tab='shop';sel=null;sfx('tap');tray();play([Tx(CS.pick)])},
 sel:b=>{sel=b.dataset.k;sfx('tap');const at=$('.cthings').scrollLeft;tray();$('.cthings').scrollLeft=at;play([Tx(sel==='stable'?CMP.stable[0]:TH[sel][0])])},
-buy:()=>buy(),paint:b=>{K.paint=+b.dataset.k;save();sfx('pop');house()},part:b=>lay(+b.dataset.k),night:()=>sleep(),scouts:()=>scoutHome()});
+buy:()=>buy(),paint:b=>{K.paint=+b.dataset.k;save();sfx('pop');house()},part:b=>lay(+b.dataset.k),night:()=>sleep(),scouts:()=>scoutHome(),enter:()=>{sfx('magic');myHouse()}});
 const yard=$('.yard'),put=$('.cput');musicStart();
 const gems=n=>{S.gems+=n;save();$('.cgems').textContent=S.gems;if(n>0){sfx('gem');anim($('.mycamp .purse'),'bump')}};
-const house=()=>{const h=$('.chold');h.innerHTML=CAMPART.home(K.home,PAINTS[K.paint][1],K.task==='stable'?K.built:4);Object.assign(h.firstChild.style,{position:'absolute',left:0,top:0,height:'100%'})};
+const house=()=>{const h=$('.chold');h.innerHTML=CAMPART.home(K.home,PAINTS[K.paint][1],K.task==='stable'?K.built:4);Object.assign(h.firstChild.style,{position:'absolute',left:0,top:0,height:'100%'});if(K.home==='house')h.insertAdjacentHTML('beforeend','<button class="hdoor" data-a="enter">Go in</button>')};
 const said=()=>text===''?[]:Array.isArray(text)?text.map(t=>Tx(t)):[Tx(text)];
 // help counts for the thing or the note she is reading now, also if she looks in the shop in between
 const aid=()=>{if(K.task)helped=true;else if(note&&!night)note.helped=true};
@@ -1601,7 +1649,7 @@ const mudOn=()=>{mud=6;$('.cuni').insertAdjacentHTML('beforeend',[[22,50,20,0],[
 const tray=()=>{const t=$('.ctray');armHint(null);
 if(K.task==='stable'){setNote('',CMP.build[tier(lvl('path'))-1]);const left=[0,1,2,3].filter(i=>i>=K.built);if(!tray.order)tray.order=shuffle([0,1,2,3]);t.innerHTML=`<div class="cpend">${tray.order.filter(i=>left.includes(i)).map(i=>`<button class="ctool" data-a="part" data-drag="part" data-k="${i}" aria-label="${['floor','walls','roof','door'][i]}">${CAMPART.part(i,PAINTS[K.paint][1])}</button>`).join('')}</div>`;return}
 if(K.task){setNote('',TH[K.task][3][tier(lvl('path'))-1]);t.innerHTML=`<div class="cpend"><button class="ctool" data-drag="new" data-id="${K.task}" aria-label="${esc(TH[K.task][0])}">${pic(K.task)}</button><b>${esc(CS.place)}</b></div>`;armHint('.cpend .ctool',14000);return}
-const tabs=`<div class="ctabs"><button data-a="care" aria-pressed="${tab==='care'}">💗 Care</button><button data-a="shop" aria-pressed="${tab==='shop'}">🛍️ Shop</button></div>`;
+const tabs=`<div class="ctabs"><button data-a="care" aria-pressed="${tab==='care'}">💗 Care</button>${FIRST?'':`<button data-a="shop" aria-pressed="${tab==='shop'}">🛍️ Shop</button>`}</div>`;
 if(tab==='care'){if(note)setNote('',note.text);t.innerHTML=tabs+`<div class="cthings">${['🍎','🥕','🧁','🍓'].map(e=>`<button class="ctool" data-drag="tool" data-k="${e}">${e}</button>`).join('')}<button class="ctool" data-drag="tool" data-k="brush" aria-label="brush">${CAMPART.brush}</button><button class="ctool" data-drag="tool" data-k="bed" aria-label="bed time">🌙</button></div>`;armHint('[data-a=hear]',20000);return}
 const ids=Object.keys(TH),own=id=>K.got[id],off=ids.filter(id=>own(id)&&own(id).off),price=sel?sel==='stable'?CMP.stable[1]:own(sel)?0:TH[sel][1]:0;
 $('.cnote').innerHTML=sel?`<div class="passage"><b>${esc(sel==='stable'?CMP.stable[0]:TH[sel][0])}</b></div>${S.gems>=price?`<button class="btn go" data-a="buy">${price?`Get it for 💎 ${price}`:'Put it out'}</button>`:`<span class="small">${price-S.gems} more gems needed</span><button class="btn scoutbtn" data-a="scouts">🏕️ Find gems</button>`}`:`<div class="passage">${words(CS.pick)}</div>`;
@@ -1679,13 +1727,16 @@ mreplace:()=>{A.mplaced=false;save();toast('The number test will run before the 
 replace:()=>{A.placed=false;save();toast('The magic test will run next time Anna presses Continue.')},
 reset:()=>{if(!resetArm){resetArm=true;$('#rs').textContent='Tap again to confirm';return}A=blank();fillIn();save();toast('Progress was reset');grown()}})}
 
-home();
+// ---------- a first look at the new parts, on a private page only ----------
+function firstLook(){hush();endTime();sess=null;A.placed=true;if(!A.uni.name){A.uni.name='Luna';A.uni.acc=['crown'];A.uni.owned.push('crown')}A.scout.course='reef';if(!A.scout.badges.includes('camp'))A.scout.badges.push('camp');A.camp.open=true;save();
+render(`<div class="world done-screen sc-forest"><div class="card big-card sc-home"><h1>First look</h1><p>Two new parts of the game. Nothing here changes Anna's own game.</p><p class="sc-ask">Reef Trail: pick a speed</p><div class="sc-levels">${LEVELS.map((l,i)=>`<button class="sc-level${A.scout.level===i+1?' on':''}" data-a="level" data-k="${i+1}" aria-pressed="${A.scout.level===i+1}"><b>${l[0]}</b><span class="small">${l[1]}</span></button>`).join('')}</div><div class="row"><button class="btn go big" data-a="play">🐠 Reef Trail</button><button class="btn campbtn big" data-a="house">🏠 The house</button></div></div></div>`,{play:()=>scoutPlay(),house:()=>{A.camp.home='house';A.scout.gems=Math.max(A.scout.gems,300);myCamp()},level:b=>{A.scout.level=+b.dataset.k;save();firstLook()}})}
+if(FIRST)firstLook();else home();
 
 // ---------- playing without internet ----------
 // sw.js keeps a copy of the game on the iPad; the sound files it will need are fetched quietly in the background
 if('serviceWorker' in navigator&&/(^|\.)github\.io$|^localhost$/.test(location.hostname))navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(()=>setTimeout(async()=>{
 if(!AU.man)return;const mine=n=>!/^(story|branch|tale\d)-/.test(n)||n.endsWith('-'+uname()+'.mp3');
-for(const f of ['scouts.js','kit3d.js','story3d.js','three-2.min.js','audio/music-camp.mp3',...AU.man.sprites.filter(mine).map(n=>'audio/'+n)]){try{await(await fetch(f)).arrayBuffer()}catch(e){return}}},6000)).catch(()=>{});
+for(const f of ['scouts.js','sea3d.js','kit3d.js','story3d.js','three-2.min.js','audio/music-camp.mp3',...AU.man.sprites.filter(mine).map(n=>'audio/'+n)]){try{await(await fetch(f)).arrayBuffer()}catch(e){return}}},6000)).catch(()=>{});
 }
 </script>
 </body>

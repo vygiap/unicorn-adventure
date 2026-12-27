@@ -3,7 +3,8 @@
 //
 // createScoutWorld(holder, opts) -> world
 //   opts.mane, opts.horn  lists of colours; opts.acc ['crown','saddle','wings']
-//   opts.course           'camp' (day, ends at dusk), 'night', 'creek' (wetland) or 'rocky' (red cliffs)
+//   opts.course           'camp' (day, ends at dusk), 'night', 'creek' (wetland), 'rocky' (red cliffs) or 'reef' (under the sea, needs sea3d.js)
+//   opts.sample           reef only: end just after the first two routes and call on.sampleEnd()
 //   opts.run              1 to 4: Joey, Explorer, Super Scout or Star Ranger
 //   opts.seen             kinds of obstacle already explained ('steer','jump','duck','beam')
 //   opts.on               {gem(n,total), bump(kind, hearts), hop(), hint(kind), hintDone(kind), tip(kind), faint(), back(), station(i)}
@@ -14,7 +15,7 @@
 // Distances: d is metres along the trail, lat is metres to the right of its middle.
 function createScoutWorld(holder, opts) {
 const T = THREE, on = opts.on || {}, run = Math.min(4, Math.max(1, opts.run || 1));
-const NIGHT = opts.course === 'night', WET = opts.course === 'creek', DRY = opts.course === 'rocky', CAMP = !NIGHT && !WET && !DRY, LANE = 2.3, STOPS = NIGHT ? [150, 310, 470, 630] : [130, 380, 510, 752], CREEK = STOPS[1] + 5, END = STOPS[3] + 18;
+const NIGHT = opts.course === 'night', WET = opts.course === 'creek', DRY = opts.course === 'rocky', SEA = opts.course === 'reef', CAMP = !NIGHT && !WET && !DRY && !SEA, LANE = 2.3, STOPS = NIGHT ? [150, 310, 470, 630] : [130, 380, 510, 752], CREEK = STOPS[1] + 5, END = STOPS[3] + 18;
 const SPEED = [0, 8.2, 9.8, 11.4, 12.8][run], VJ = [0, 9, 10.5, 10.5, 10.8][run], GRAV = [0, 21, 28, 28, 31][run];
 let seed = opts.seed || Math.floor(Math.random() * 1e6);
 const rnd = () => { seed = (seed * 16807 + 11) % 2147483647; return seed / 2147483647; };
@@ -27,7 +28,7 @@ const cx = d => 5 * Math.sin(d / 44) + 2.2 * Math.sin(d / 19), bend = d => Math.
 // Forks (not on the Night Hike): the trail splits at d and joins again at end. way[-1] is the left route and way[1] the right one,
 // shuffled every run so the signs have to be read. from and to mark the special part of the route.
 const TURN = 50, WIDE = 26;
-const FORKS = (NIGHT ? [] : [[196, 366, ...(WET ? ['lily', 'falls'] : DRY ? ['canyon', 'tunnel'] : ['tunnel', 'falls'])], [566, 736, ...(WET ? ['swamp', 'ferns'] : DRY ? ['steam', 'bridge'] : ['bridge', 'ferns'])]]).map((f, i) => { const flip = rnd() < .5; return { i, d: f[0], end: f[1], from: f[0] + TURN + 2, to: f[1] - TURN - 2, way: { '-1': f[flip ? 3 : 2], 1: f[flip ? 2 : 3] }, took: 0 }; });
+const FORKS = (NIGHT ? [] : SEA ? [[196, 366, 'coral', 'current']] : [[196, 366, ...(WET ? ['lily', 'falls'] : DRY ? ['canyon', 'tunnel'] : ['tunnel', 'falls'])], [566, 736, ...(WET ? ['swamp', 'ferns'] : DRY ? ['steam', 'bridge'] : ['bridge', 'ferns'])]]).map((f, i) => { const flip = rnd() < .5; return { i, d: f[0], end: f[1], from: f[0] + TURN + 2, to: f[1] - TURN - 2, way: { '-1': f[flip ? 3 : 2], 1: f[flip ? 2 : 3] }, took: 0 }; });
 const bulge = d => { for (const f of FORKS) if (d > f.d && d < f.end) return WIDE * (smooth(f.d, f.d + TURN, d) - smooth(f.end - TURN, f.end, d)); return 0; };
 // side says which route place() follows: -1 left, 1 right, 0 straight up the middle (used for the land around both)
 let side = 0;
@@ -40,12 +41,12 @@ const onSide = (k, fn) => { const was = side; side = k; fn(); side = was; };
 // how deep the gully under the swinging bridge is, 0 to 1; l is metres from the middle of the land
 const gully = (d, l) => { const f = FORKS[1]; if (!f || d < f.from || d > f.to) return 0; const k = f.way[1] === 'bridge' ? 1 : f.way[-1] === 'bridge' ? -1 : 0; if (!k) return 0; return smooth(f.from, f.from + 6, d) * (1 - smooth(f.to - 6, f.to, d)) * smooth(2, 11, k * l); };
 const WATERY = ['lily', 'swamp']; // routes over water, with no dirt trail
-const creek = d => 1 - smooth(3.2, 6.2, Math.abs(d - CREEK));
+const creek = d => SEA ? 0 : 1 - smooth(3.2, 6.2, Math.abs(d - CREEK));
 const camp = d => STOPS.some(s => Math.abs(d - s) < 13) || d < 14;
 const land = (d, l) => { const a = Math.max(0, Math.abs(Math.abs(l) - bulge(d)) - 9), g = gully(d, l); return Math.min(DRY ? 17 : 9, a * a * (DRY ? .013 : .006)) * (0.7 + .5 * Math.sin(d / 23 + l / 9)) * (1 - creek(d)) * (1 - g) - 1.9 * creek(d) - 8 * g; };
 const groundY = (d, lat) => land(d, lat + side * bulge(d));
 // true where rocks, water or the gully of a route leave no room for trees and flowers
-const taken = (d, l) => { if (FORKS.some(q => d > q.d - 6 && d < q.from) && Math.abs(l) - bulge(d) < 17) return true; const f = FORKS.find(q => d > q.from - 7 && d < q.to + 7); if (!f || !l) return false; const w = f.way[Math.sign(l)], off = Math.abs(Math.abs(l) - bulge(d)); return w === 'tunnel' ? off < 15 : w === 'falls' || w === 'canyon' ? off < 20 : WATERY.includes(w) || w === 'steam' ? off < 15 : gully(d, l) > .03; };
+const taken = (d, l) => { if (FORKS.some(q => d > q.d - 6 && d < q.from) && Math.abs(l) - bulge(d) < 17) return true; const f = FORKS.find(q => d > q.from - 7 && d < q.to + 7); if (!f || !l) return false; const w = f.way[Math.sign(l)], off = Math.abs(Math.abs(l) - bulge(d)); return w === 'tunnel' || w === 'current' ? off < 15 : w === 'coral' ? off < 12 : w === 'falls' || w === 'canyon' ? off < 20 : WATERY.includes(w) || w === 'steam' ? off < 15 : gully(d, l) > .03; };
 
 // ---------- setting up ----------
 const renderer = new T.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
@@ -55,11 +56,11 @@ let kitSeed = 5; const K = createKit3D({ rnd: () => { kitSeed = (kitSeed * 16807
 holder.appendChild(renderer.domElement);
 const scene = new T.Scene(), cam = new T.PerspectiveCamera(52, 1, .1, 260);
 const tone = (sky, low, sunGlow, hemi, sun, sunC, air) => ({ sky: new T.Color(sky), low: new T.Color(low), sunGlow: new T.Color(sunGlow), hemi, sun, sunC: new T.Color(sunC), air });
-const DAY = DRY ? tone('#58b4e8', '#ffe2b8', '#ffd08a', 1.2, 3, '#ffe6bd', .4) : WET ? tone('#35b3dd', '#d3fbe6', '#fff0b0', 1.25, 2.9, '#fff0cc', .4) : tone('#3aa6f2', '#d8f6ff', '#fff0b0', 1.25, 3, '#fff0cc', .4);
-const DUSK = NIGHT ? tone('#141a52', '#3a3f92', '#8fa4ff', .95, .9, '#a9bcff', .22) : tone('#3b2f86', DRY ? '#ff9a5c' : '#ff9f8a', '#ffb457', 1.15, 1.1, '#ffa070', .32);
-const mist = new T.Color(); scene.fog = NIGHT ? new T.Fog('#2b3080', 14, 86) : new T.Fog('#d8f6ff', 40, 150);
-const dome = K.sky('#ffffff', '#ffffff', '#ffffff', NIGHT ? [.2, .3, -1] : [.45, .42, -1]); scene.add(dome); scene.environment = NIGHT ? K.surroundings(renderer, '#2b3a9c', '#6a6fd0', '#2f5a52') : K.surroundings(renderer, '#7fcaff', '#fff6e0', DRY ? '#d98a55' : '#6fbf5a');
-const hemi = new T.HemisphereLight('#ffffff', DRY ? '#e0a878' : '#7fc46a', DAY.hemi); scene.add(hemi);
+const DAY = SEA ? tone('#8fe9ff', '#2fc0d6', '#e8fff4', .95, 2.2, '#f2fff0', .34) : DRY ? tone('#58b4e8', '#ffe2b8', '#ffd08a', 1.2, 3, '#ffe6bd', .4) : WET ? tone('#35b3dd', '#d3fbe6', '#fff0b0', 1.25, 2.9, '#fff0cc', .4) : tone('#3aa6f2', '#d8f6ff', '#fff0b0', 1.25, 3, '#fff0cc', .4);
+const DUSK = SEA ? DAY : NIGHT ? tone('#141a52', '#3a3f92', '#8fa4ff', .95, .9, '#a9bcff', .22) : tone('#3b2f86', DRY ? '#ff9a5c' : '#ff9f8a', '#ffb457', 1.15, 1.1, '#ffa070', .32);
+const mist = new T.Color(); scene.fog = SEA ? new T.Fog('#2fc0d6', 16, 92) : NIGHT ? new T.Fog('#2b3080', 14, 86) : new T.Fog('#d8f6ff', 40, 150);
+const dome = K.sky('#ffffff', '#ffffff', '#ffffff', SEA ? [.25, .8, -1] : NIGHT ? [.2, .3, -1] : [.45, .42, -1]); scene.add(dome); scene.environment = NIGHT ? K.surroundings(renderer, '#2b3a9c', '#6a6fd0', '#2f5a52') : SEA ? K.surroundings(renderer, '#c9fbff', '#4fd0e0', '#e8d49a') : K.surroundings(renderer, '#7fcaff', '#fff6e0', DRY ? '#d98a55' : '#6fbf5a');
+const hemi = new T.HemisphereLight('#ffffff', SEA ? '#d9cf9a' : DRY ? '#e0a878' : '#7fc46a', DAY.hemi); scene.add(hemi);
 const sun = new T.DirectionalLight('#fff3d6', DAY.sun); sun.castShadow = true; sun.shadow.mapSize.set(1536, 1536);
 Object.assign(sun.shadow.camera, { left: -17, right: 17, top: 24, bottom: -14, near: 1, far: 70 }); sun.shadow.bias = -.0012; sun.shadow.normalBias = .04; scene.add(sun, sun.target);
 
@@ -76,29 +77,31 @@ let root = scene; // new things go in here; each route has its own group, so it 
 function at(o, d, lat, y, turn) { place(d, lat, y === undefined ? groundY(d, lat) : y, o.position); o.rotation.y = -heading(d) + (turn || 0); root.add(o); return o; }
 
 // ---------- ground, trail, creek ----------
-const MOTTLE = K.groundTex(900, true);
+const MOTTLE = K.groundTex(900, true), SL = SEA ? createSea3D(K) : null;
 function ribbon(lats, d0, d1, stepD, yOf, colourOf) {
   const pos = [], col = [], uv = [], idx = [], n = lats.length, v = new T.Vector3(), c = new T.Color(); let r = 0;
   const rows = Math.ceil((d1 - d0) / stepD);
   for (let q = 0, d = d0; q <= rows; q++, d = d0 + (d1 - d0) * q / rows, r++) lats.forEach((l, i) => { place(d, l, yOf(d, l), v); pos.push(v.x, v.y, v.z); uv.push(v.x / 5, v.z / 5); colourOf(c, d, l); col.push(c.r, c.g, c.b);
     if (r && i) { const a = (r - 1) * n + i - 1, b = r * n + i - 1; idx.push(a, a + 1, b, a + 1, b + 1, b); } });
   const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new T.Float32BufferAttribute(col, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals();
-  const m = new T.Mesh(g, new T.MeshLambertMaterial({ vertexColors: true, map: MOTTLE })); m.receiveShadow = true; root.add(m); return m;
+  const gm = new T.MeshLambertMaterial({ vertexColors: true, map: MOTTLE }); if (SEA) SL.caustics(gm, .42); const m = new T.Mesh(g, gm); m.receiveShadow = true; root.add(m); return m;
 }
-const [G1, G2, G3, D1, D2] = (DRY ? ['#e2743c', '#f29a52', '#b9582f', '#f7d59a', '#ecbc78'] : WET ? ['#35ad72', '#66cf7c', '#b9a06a', '#ecd094', '#dcb874'] : ['#5cbd44', '#8ad655', '#c9a866', '#ecc583', '#dbab66']).map(c => new T.Color(c));
+// under the sea: what swims by, shoals, the stream, and how far this trail is built
+const swimmers = [], shoals = [], SEAEND = 420, kelpMat = SEA ? K.leafy({}, .045, true) : null, kelpMat2 = c => K.soft({ vertexColors: true, color: c, roughness: .7, side: T.DoubleSide }); let stream = null;
+const [G1, G2, G3, D1, D2] = (SEA ? ['#d9b56e', '#e8c987', '#c9a866', '#f8dfa0', '#efcf8a'] : DRY ? ['#e2743c', '#f29a52', '#b9582f', '#f7d59a', '#ecbc78'] : WET ? ['#35ad72', '#66cf7c', '#b9a06a', '#ecd094', '#dcb874'] : ['#5cbd44', '#8ad655', '#c9a866', '#ecc583', '#dbab66']).map(c => new T.Color(c));
 ribbon([-95, -60, -42, -30, -22, -16, -12, -9, -6, -4, 0, 4, 6, 9, 12, 16, 22, 30, 42, 60, 95], -40, END + 110, 1.6, groundY, (c, d, l) => { c.copy(G1).lerp(G2, .5 + .5 * Math.sin(d * .31 + l * .7) * Math.cos(l * .37 - d * .13)); c.lerp(G3, Math.max(creek(d), gully(d, l)) * .9); });
 // where two routes still overlap, the grassy edge of one is painted as trail so it doesn't cross the other
 const trail = (a, b, up) => ribbon([-4.1, -3.6, -1.2, 1.2, 3.6, 4.1], a, b, 1.6, (d, l) => groundY(d, 0) + (Math.abs(l) > 3.8 ? .005 : .035) + (up || 0), (c, d, l) => { c.copy(D1).lerp(D2, .5 + .5 * Math.sin(d * 1.7 + l * 2.3)); if (Math.abs(l) > 3.8 && !(side && Math.abs(l + 2 * side * bulge(d)) < 3.9)) c.copy(G1).lerp(G2, .4); });
 { let a = -14; FORKS.forEach(f => { trail(a, f.d); [-1, 1].forEach(k => onSide(k, () => { const up = k > 0 ? .008 : 0; if (f.way[k] === 'bridge' || WATERY.includes(f.way[k])) { trail(f.d, f.from - 1, up); trail(f.to + 1, f.end, up); } else trail(f.d, f.end, up); })); a = f.end; }); trail(a, END - 6); }
-const water = new T.Mesh(new T.PlaneGeometry(190, 11.4), new T.MeshStandardMaterial({ color: '#2fa8e6', transparent: true, opacity: .86, roughness: .12 })); water.rotation.order = 'YXZ'; water.rotation.x = -Math.PI / 2; at(water, CREEK, 0, -.75);
+const water = new T.Mesh(new T.PlaneGeometry(190, 11.4), new T.MeshStandardMaterial({ color: '#2fa8e6', transparent: true, opacity: .86, roughness: .12 })); water.visible = !SEA; water.rotation.order = 'YXZ'; water.rotation.x = -Math.PI / 2; at(water, CREEK, 0, -.75);
 
-// ---------- trees, tufts and flowers (one draw call for each kind) ----------
+// ---------- trees, tufts and flowers, or the reef (one draw call for each kind) ----------
 const dummy = new T.Object3D();
 // long lists are cut into pieces of the trail, so what is behind her or far away is not drawn
 function scatter(geo, mat, list, shadow) {
   const parts = {}, c = new T.Color(); let m = null; list.forEach(s => { const k = list.length > 150 ? Math.floor(s.d / 40) : 0; (parts[k] = parts[k] || []).push(s); });
   Object.values(parts).forEach(p => { m = new T.InstancedMesh(geo, mat, p.length); p.forEach((s, i) => { place(s.d, s.lat, 0, dummy.position); dummy.position.y = groundY(s.d, s.lat) + (s.y || 0); dummy.position.x += s.dx || 0; dummy.position.z += s.dz || 0; dummy.rotation.set(s.rx || 0, s.r || 0, s.rz || 0); dummy.scale.set(s.s, s.sy || s.s, s.s); dummy.updateMatrix(); m.setMatrixAt(i, dummy.matrix); if (s.c) m.setColorAt(i, c.set(s.c)); }); m.castShadow = !!shadow; m.receiveShadow = true; m.computeBoundingSphere(); root.add(m); }); return m; }
-{
+if (SEA) reef(); else {
   const trunks = [], leaves = [], tufts = [], flowers = [], stones = [];
   const plant = (d, lat, s, h, lean, r) => {
     trunks.push({ d, lat, y: h / 2, s, r, rz: lean, c: pick(DRY ? ['#fff3e4', '#f1dcc8', '#e6cdb8'] : ['#efe3d0', '#e2d0b8', '#d9c4aa']) });
@@ -127,7 +130,7 @@ leaves.push({ d, lat, y: h * 1.0, dx: -lean * h * .5, s, r, c: g });
   scatter(K.crown(70, [[0, 0, 0, 1.1], [.8, -.2, .3, .8], [-.8, -.2, -.1, .8]], .5), K.leafMat, bushes, true);
   scatter(K.tuft(8, .3, .035), K.bladeMat, tufts); scatter(K.bloom(), K.bloomMat, flowers); scatter(K.rock('#ffffff'), toon('#ffffff'), stones, true);
 }
-const clouds = new T.Group(), PUFF = K.puffTex(); for (let i = 0; i < 13; i++) { const c = new T.Sprite(new T.SpriteMaterial({ map: PUFF, fog: false, transparent: true, depthWrite: false, toneMapped: false })), w = 34 + rnd() * 30; c.scale.set(w, w * .5, 1); c.position.set((i - 6) * 21 + rnd() * 12, 22 + rnd() * 34, -135 - rnd() * 30); clouds.add(c); } scene.add(clouds);
+const clouds = new T.Group(), PUFF = K.puffTex(); for (let i = 0; i < 13; i++) { const c = new T.Sprite(new T.SpriteMaterial({ map: PUFF, fog: false, transparent: true, depthWrite: false, toneMapped: false })), w = 34 + rnd() * 30; c.scale.set(w, w * .5, 1); c.position.set((i - 6) * 21 + rnd() * 12, 22 + rnd() * 34, -135 - rnd() * 30); clouds.add(c); } clouds.visible = !SEA; scene.add(clouds);
 const starGeo = new T.BufferGeometry(); starGeo.setAttribute('position', new T.Float32BufferAttribute(Array.from({ length: 220 }, () => [(rnd() - .5) * 260, 26 + rnd() * 75, -130 - rnd() * 20]).flat(), 3));
 const starMat = new T.PointsMaterial({ color: '#fff6c8', size: 2.4, sizeAttenuation: false, transparent: true, opacity: 0, fog: false }); const stars = new T.Points(starGeo, starMat); stars.frustumCulled = false; scene.add(stars);
 let flies = null, horn = null, moon = null; const flySeed = [];
@@ -160,12 +163,12 @@ const flags = [];
   const b = bunting(9.6, 5.2); at(b, 9, 0); flags.push(b);
 }
 const S3 = STOPS[2], S4 = STOPS[3];
-[[4, -9, '#ff9ac9', '#ffc4e0', .5], [-3, 9.5, '#7cc8ff', '#c4e8ff', -.5], [20, 11, '#ffcf5c', '#ffe9a8', -.7], ...(NIGHT ? [] : [[S3 - 5, -9.5, '#b892ff', '#ddcbff', .6], [S3 + 6, 10.5, '#8fdc8a', '#cdf3c8', -.6], [S3 - 12, 11.5, '#ff9ac9', '#ffc4e0', -.5]]), [S4 + 14, -14, '#7cc8ff', '#c4e8ff', .9], [S4 + 28, -9, '#ffcf5c', '#ffe9a8', .4], [S4 + 30, 8, '#ff9ac9', '#ffc4e0', -.4], [S4 + 16, 14, '#b892ff', '#ddcbff', -.9]].forEach(t => at(tent(t[2], t[3]), t[0], t[1], undefined, t[4]));
-(NIGHT ? [26, 144, 300, 464, 600, 622] : [50, 180, 400, 460, 540, STOPS[3] - 9, STOPS[3] - 5]).forEach((d, i) => at(lantern(), d, (i % 2 ? 1 : -1) * 5.4));
+(SEA ? [] : [[4, -9, '#ff9ac9', '#ffc4e0', .5], [-3, 9.5, '#7cc8ff', '#c4e8ff', -.5], [20, 11, '#ffcf5c', '#ffe9a8', -.7], ...(NIGHT ? [] : [[S3 - 5, -9.5, '#b892ff', '#ddcbff', .6], [S3 + 6, 10.5, '#8fdc8a', '#cdf3c8', -.6], [S3 - 12, 11.5, '#ff9ac9', '#ffc4e0', -.5]]), [S4 + 14, -14, '#7cc8ff', '#c4e8ff', .9], [S4 + 28, -9, '#ffcf5c', '#ffe9a8', .4], [S4 + 30, 8, '#ff9ac9', '#ffc4e0', -.4], [S4 + 16, 14, '#b892ff', '#ddcbff', -.9]]).forEach(t => at(tent(t[2], t[3]), t[0], t[1], undefined, t[4]));
+(SEA ? [] : NIGHT ? [26, 144, 300, 464, 600, 622] : [50, 180, 400, 460, 540, STOPS[3] - 9, STOPS[3] - 5]).forEach((d, i) => at(lantern(), d, (i % 2 ? 1 : -1) * 5.4));
 
 // the friends from the story, in 3D; they always turn to the camera, so she sees their faces
 const friends = {};
-function friend(id, d, lat, size) { if (!K.FRIENDS[id]) return; const f = K.FRIENDS[id]('happy'); place(d, lat, groundY(d, lat), f.group.position); f.k = size * .52; f.d = d; f.wob = rnd() * 6; f.y = f.group.position.y; f.group.scale.setScalar(f.k); friends[id] = f; scene.add(f.group); }
+function friend(id, d, lat, size) { if (!K.FRIENDS[id]) return; const f = K.FRIENDS[id]('happy'); place(d, lat, groundY(d, lat), f.group.position); f.k = size * .52; f.d = d; f.wob = rnd() * 6; f.y = f.group.position.y; f.group.scale.setScalar(f.k); friends[id] = f; scene.add(f.group); if (SEA) { const h = f.head.children[0].geometry; h.computeBoundingSphere(); const b = new T.Mesh(new T.SphereGeometry(h.boundingSphere.radius * 1.02, 26, 18), SL.bubbleMat); b.position.copy(h.boundingSphere.center); b.renderOrder = 3; f.head.add(b); } }
 let dead = false;
 
 // ---------- the four stops ----------
@@ -174,18 +177,18 @@ const post = new T.Group(); post.add(mesh(new T.CylinderGeometry(.13, .17, 4.6, 
 [0, 1, 2].forEach(i => { const g = new T.BoxGeometry(2.9, .72, .14), m = mesh(g, std({ color: '#ffffff', map: label('', '#d79a5b', '#ffffff') }), i % 2 ? .35 : -.35, 4 - i * .9, .12); m.rotation.y = i % 2 ? -.12 : .12; boards.push(m); post.add(m); }); if (CAMP) at(post, STOPS[0] + 5, 3.9, undefined, -.2);
 const bar = new T.Group(), arm = log(8.4, .2); arm.position.x = 4.2; bar.add(arm); at(bar, STOPS[0] + 7, -4.4, 1.25); const barPost = mesh(new T.CylinderGeometry(.2, .24, 1.7, 8), WOOD2, 0, .8, 0); at(barPost, STOPS[0] + 7, -4.5);
 // 2: rope bridge
-const bridge = new T.Group(); at(bridge, CREEK, 0, 0); [-1, 1].forEach(k => { [-1, 1].forEach(e => bridge.add(mesh(new T.CylinderGeometry(.16, .18, 2.6, 8), WOOD2, k * 2.3, .5, e * 6.1))); [1.5, .8].forEach(y => { const c = new T.CatmullRomCurve3([new T.Vector3(k * 2.3, y, -6.1), new T.Vector3(k * 2.3, y - .45, 0), new T.Vector3(k * 2.3, y, 6.1)]); bridge.add(mesh(new T.TubeGeometry(c, 14, .05, 5), '#f4e2bd')); }); });
+const bridge = new T.Group(); at(bridge, CREEK, 0, 0); bridge.visible = !SEA; [-1, 1].forEach(k => { [-1, 1].forEach(e => bridge.add(mesh(new T.CylinderGeometry(.16, .18, 2.6, 8), WOOD2, k * 2.3, .5, e * 6.1))); [1.5, .8].forEach(y => { const c = new T.CatmullRomCurve3([new T.Vector3(k * 2.3, y, -6.1), new T.Vector3(k * 2.3, y - .45, 0), new T.Vector3(k * 2.3, y, 6.1)]); bridge.add(mesh(new T.TubeGeometry(c, 14, .05, 5), '#f4e2bd')); }); });
 let planks = [];
 // 3: backpack
 const pack = new T.Group(); pack.add(mesh(ball(.95, 1.1, .7), '#ff7fb6', 0, 1.1, 0), mesh(ball(.98, .42, .74), '#d9559a', 0, 1.8, 0), mesh(ball(.62, .46, .3), '#ffa9d0', 0, .75, .6), mesh(new T.TorusGeometry(.24, .06, 6, 14), '#8f3e78', 0, 2.3, 0), mesh(ball(.12, .12, .08), '#ffd84d', 0, 1.62, .72)); if (CAMP) { at(pack, STOPS[2] + 2.6, 2.9); pack.rotation.y -= .3; }
-const chest = new T.Group(), lid = new T.Group(); { chest.add(mesh(new T.BoxGeometry(2, 1, 1.3), '#a8683a', 0, .5, 0), mesh(new T.BoxGeometry(2.06, .16, 1.36), '#ffd84d', 0, .92, 0), mesh(new T.BoxGeometry(.3, .4, .1), '#ffd84d', 0, .8, .68)); const top = mesh(new T.CylinderGeometry(.65, .65, 2, 16, 1, false, 0, Math.PI), '#b9774a', 0, 0, .65); top.rotation.z = Math.PI / 2; lid.add(top); lid.position.set(0, 1, -.65); chest.add(lid); if (!CAMP) { at(chest, STOPS[2] + 2.6, 2.7); chest.rotation.y -= .35; } }
+const chest = new T.Group(), lid = new T.Group(); { chest.add(mesh(new T.BoxGeometry(2, 1, 1.3), '#a8683a', 0, .5, 0), mesh(new T.BoxGeometry(2.06, .16, 1.36), '#ffd84d', 0, .92, 0), mesh(new T.BoxGeometry(.3, .4, .1), '#ffd84d', 0, .8, .68)); const top = mesh(new T.CylinderGeometry(.65, .65, 2, 16, 1, false, 0, Math.PI), '#b9774a', 0, 0, .65); top.rotation.z = Math.PI / 2; lid.add(top); lid.position.set(0, 1, -.65); chest.add(lid); if (!CAMP && !SEA) { at(chest, STOPS[2] + 2.6, 2.7); chest.rotation.y -= .35; } }
 const items = [];
 // 4: campfire
 const fireAt = STOPS[3] + 7.5, fire = new T.Group(); for (let i = 0; i < 9; i++) { const a = i / 9 * Math.PI * 2; fire.add(mesh(new T.IcosahedronGeometry(.36, 0), '#a39db3', Math.cos(a) * 1.35, .15, Math.sin(a) * 1.35)); }
 [0, 1, 2].forEach(i => { const l = log(1.9, .15); l.position.y = .3; l.rotation.y = i * 1.05; l.rotation.z = .12; fire.add(l); }); const flames = [['#ff7a3d', .75, 1.7], ['#ffb03a', .52, 1.35], ['#fff0a0', .28, .85]].map((f, i) => { const m = new T.Mesh(new T.ConeGeometry(f[1], f[2], 9), new T.MeshBasicMaterial({ color: f[0], transparent: true, opacity: .92, depthWrite: false, fog: false })); m.renderOrder = 2 + i; m.userData = { h: f[2], i }; fire.add(m); return m; }); at(fire, fireAt, 0);
 const glow = new T.PointLight('#ff9a45', 0, 26, 1.4); place(fireAt, 0, 2, glow.position); scene.add(glow); let fireSize = .45, fireWant = .45;
 [[-3.6, .9], [3.6, -.9]].forEach(p => { const l = log(3, .33); at(l, fireAt, p[0], .33, p[1] + Math.PI / 2 * .6); });
-const CAST = WET ? ['splash', 'pip', 'clover', 'hoot', 'ember', 'blue'] : DRY ? ['ember', 'hoot', 'blue', 'pip', 'splash', 'clover'] : NIGHT ? ['hoot', 'pip', 'ember', 'clover', 'splash', 'blue'] : ['pip', 'splash', 'clover', 'hoot', 'ember', 'blue'];
+const CAST = SEA ? ['splash', 'pip', 'clover', 'hoot', 'ember', 'blue'] : WET ? ['splash', 'pip', 'clover', 'hoot', 'ember', 'blue'] : DRY ? ['ember', 'hoot', 'blue', 'pip', 'splash', 'clover'] : NIGHT ? ['hoot', 'pip', 'ember', 'clover', 'splash', 'blue'] : ['pip', 'splash', 'clover', 'hoot', 'ember', 'blue'];
 friend(CAST[0], STOPS[0] + 5.2, -3.3, 2.5); friend(CAST[1], STOPS[1] - .4, 4.3, 2.4); friend(CAST[2], STOPS[2] + 3.6, -3.2, 2.4);
 [[CAST[3], -4.4, 3.4], [CAST[4], 4.6, 3.2], [CAST[5], .4, 5.8]].forEach(f => friend(f[0], fireAt + f[2], f[1], 2.4));
 
@@ -211,6 +214,19 @@ let pads = null; const puffs = []; // the lily pads, and the steam beside the sp
 let deck = null; // the moving planks and ropes of the swinging bridge
 const rollAt = d => { if (!deck || wayAt(d) !== 'bridge') return 0; const f = FORKS[1], u = (d - f.from + 2) / (f.to - f.from + 4); return u > 0 && u < 1 ? S.tilt * Math.pow(Math.sin(Math.PI * u), .4) : 0; };
 const ROUTES = {
+  coral(f) { // walls of coral on both sides and arches overhead, with clownfish in their anemones
+    const a = f.from, b = f.to, hard = [], soft2 = [], C = ['#ff6fa8', '#ffb03a', '#a97bff', '#ff7a5c', '#ff9ad8', '#4fd6c0', '#ffe04d'];
+    for (let d = a - 4; d < b + 4; d += 1.5) [-1, 1].forEach(k => { for (let q = 0; q < 3; q++) { const lat = k * (5.1 + q * 1.9 + rnd() * 1.1), s = .9 + q * .55 + rnd() * .5; (q || rnd() < .6 ? hard : soft2).push({ d: d + rnd(), lat, s: q || rnd() < .6 ? s : 1.1, y: -.05, r: rnd() * 6, c: pick(C), n: Math.floor(rnd() * 4) }); } });
+    plantCorals(hard); scatter(SL.corals.anemone, K.bladeMat, soft2);
+    for (let i = 0; i < 9; i++) { const d = mix(a + 3, b - 3, (i + rnd() * .5) / 9), k = i % 2 ? 1 : -1, lat = k * (4.9 + rnd() * .3); scatter(SL.corals.anemone, K.bladeMat, [{ d, lat, s: 1.7, sy: 1.5, c: pick(['#ff8fd0', '#b79bff', '#7fe8d0']) }]); swim(SL.clownfish(), d, lat - k * .2, 1.45, .85 + rnd() * .3, { v: 0, peek: true, look: -k * 1.2 }); }
+    for (let i = 0; i < 4; i++) { const g = coralArch(C[i], C[i + 2], 5.4, 5.6); at(g, mix(a + 6, b - 6, i / 3), 0, 0); }
+    swim(SL.seahorse(), mix(a, b, .3), -4.3, 2.2, .9, { v: 0, look: 2.4 }); swim(SL.seahorse(), mix(a, b, .72), 4.3, 2.1, .9, { v: 0, look: -2.4 });
+  },
+  current(f) { // a warm stream: ribbons of light rush past and turtles ride along
+    const a = f.from - 6, b = f.to + 6, hard = [], n = 46; for (let d = a; d < b; d += 2.6) [-1, 1].forEach(k => hard.push({ d: d + rnd(), lat: k * (7.6 + rnd() * 5), s: 1 + rnd() * 1.1, y: -.05, r: rnd() * 6, c: pick(['#5fb8ff', '#8f9bff', '#4fd6c0', '#c79bff']), n: Math.floor(rnd() * 4) })); plantCorals(hard);
+    stream = { k: side, a, b, list: Array.from({ length: n }, () => ({ d: a + rnd() * (b - a), lat: (rnd() - .5) * 12, y: .3 + rnd() * 5, l: 2 + rnd() * 4 })), m: new T.InstancedMesh(new T.SphereGeometry(1, 6, 5), new T.MeshBasicMaterial({ color: '#dffcff', transparent: true, opacity: .4, depthWrite: false }), n) }; stream.m.frustumCulled = false; root.add(stream.m);
+    [[.1, -5.4, 3, 1.1], [.32, 5.8, 4, 1.4], [.5, -6.4, 2.4, .8], [.62, -5.2, 4.6, 1.2], [.85, 5.4, 2.8, 1]].forEach(q => swim(SL.turtle(), mix(a, b, q[0]), q[1], q[2], q[3], { v: 3.4 }));
+  },
   tunnel(f) {
     const a = f.from, b = f.to, out = [], inn = [], arch = (rx, ry, n, y0) => Array.from({ length: n + 1 }, (_, i) => { const q = Math.PI * (1 - i / n); return [rx * Math.cos(q), Math.max(y0, ry * Math.sin(q))]; });
     arch(12, 10.5, 9, -1).forEach(p => out.push([p[0], p[1], p[1] > 6.5 ? '#7cc864' : p[1] > 4 ? '#8fae7a' : '#9c93b8', 1])); arch(5.6, 6.5, 10, -.3).reverse().forEach(p => inn.push([p[0], p[1], p[1] > 4 ? '#43367a' : '#574894', 0]));
@@ -267,7 +283,7 @@ const ROUTES = {
     const cones = []; for (let d = a; d < b; d += 3.4) { const k = rnd() < .5 ? -1 : 1, s = .5 + rnd() * .7; cones.push({ d, lat: k * (4.8 + rnd() * .5), y: .4 * s, s, c: pick(['#f0c9a0', '#e8a878', '#fff0dc']) }); } scatter(new T.CylinderGeometry(.35, .8, .8, 9), toon('#ffffff'), cones, true);
   }
  };
-const NAMES = { tunnel: 'Dark tunnel', falls: 'Waterfall', bridge: 'Swinging bridge', ferns: 'Fern forest', lily: 'Lily pads', swamp: 'Crocodile swamp', canyon: 'Windy canyon', steam: 'Steamy springs' };
+const NAMES = { coral: 'Coral garden', current: 'Turtle current', tunnel: 'Dark tunnel', falls: 'Waterfall', bridge: 'Swinging bridge', ferns: 'Fern forest', lily: 'Lily pads', swamp: 'Crocodile swamp', canyon: 'Windy canyon', steam: 'Steamy springs' };
 FORKS.forEach(f => {
   f.root = new T.Group(); scene.add(f.root); root = f.root; [-1, 1].forEach(k => onSide(k, () => ROUTES[f.way[k]](f)));
   const p = new T.Group(); p.add(mesh(new T.CylinderGeometry(.17, .22, 5, 8), WOOD2, 0, 2.5, 0)); [-1, 1].forEach(k => { const s = new T.Shape(); s.moveTo(-2, -.5); s.lineTo(2, -.5); s.lineTo(2.6, 0); s.lineTo(2, .5); s.lineTo(-2, .5); s.lineTo(-2, -.5); const b = mesh(new T.ExtrudeGeometry(s, { depth: .14, bevelEnabled: false }), k < 0 ? '#ff8fc8' : '#7ad0ff', 0, 0, 0); if (k < 0) { b.rotation.y = Math.PI; b.position.z = .14; } const g = new T.Group(), t = mesh(new T.PlaneGeometry(3.7, .84), new T.MeshBasicMaterial({ map: label(NAMES[f.way[k]], '#fffaf0', '#3b2160') }), 0, 0, .16, false); g.add(b, t); g.position.set(k * 2.1, k < 0 ? 4.3 : 3.1, .2); p.add(g); }); p.scale.setScalar(1.3); at(p, f.d + 21, 0);
@@ -296,6 +312,51 @@ function crocodile() { const g = new T.Group(), b = '#5c9a4c', l = '#cfe3a0'; g.
 function emuBird() { const g = new T.Group(), b = '#7a5f4c', w = []; g.add(mesh(ball(.72, .52, .5), b, 0, 1.45, 0), mesh(ball(.5, .34, .4), '#8f7159', -.45, 1.38, 0)); const n = mesh(new T.CylinderGeometry(.09, .15, 1.1, 8), '#6fa3c4', .72, 2.1, 0); n.rotation.z = -.3; g.add(n, mesh(ball(.23, .2, .19), '#5a463a', .92, 2.7, 0)); const k2 = mesh(new T.ConeGeometry(.08, .32, 6), '#3a2f3f', 1.22, 2.66, 0); k2.rotation.z = -Math.PI / 2; g.add(k2);
   [-1, 1].forEach(k => { g.add(mesh(ball(.07, .08, .04, 8), '#ffb03a', 1, 2.75, k * .16, false), mesh(ball(.03, .04, .03, 6), '#33224d', 1.04, 2.75, k * .19, false)); const leg = new T.Group(); leg.position.set(0, 1.1, k * .2); leg.add(mesh(new T.CylinderGeometry(.06, .05, 1.1, 6), '#c9a27c', 0, -.52, 0), mesh(ball(.2, .05, .12, 8), '#c9a27c', .1, -1.05, 0)); leg.userData.k = k; w.push(leg); g.add(leg); }); g.userData.legs = w; return g; }
 function lake(a, b, colour) { const m = ribbon([-14, -7, 0, 7, 14], a - 1.5, b + 1.5, 2, () => .025, (c, d, l) => { c.set(colour); c.multiplyScalar(.94 + .1 * Math.sin(d * .9 + l)); }); return m; }
+
+// ---------- under the sea ----------
+function plantCorals(list) { const geo = [SL.corals.branch, SL.corals.brain, SL.corals.tubes, SL.corals.plate, SL.corals.fan], mat = K.soft({ vertexColors: true, roughness: .75, rim: .45, rimColor: '#c9fbff', side: T.DoubleSide }); geo.forEach((g, i) => { const l = list.filter(q => q.n === i); if (l.length) scatter(g, mat, l); }); }
+function reef() {
+  const hard = [], plants = [], kelps = [], stars2 = [], stones = [], C = ['#ff6fa8', '#ffb03a', '#a97bff', '#ff7a5c', '#ff9ad8', '#4fd6c0', '#ffe04d', '#6fa8ff'];
+  // corals grow in groups, bigger ones further out
+  for (let i = 0; i < 105; i++) { const d0 = K.rnd() * (SEAEND + 60) - 16, sd = K.rnd() < .5 ? -1 : 1, far = K.rnd(), l0 = 6.3 + far * 22; for (let k = 0; k < 4; k++) { const d = d0 + (K.rnd() - .5) * 5, lat = sd * (bulge(d) + l0 + (K.rnd() - .3) * 4), s = .7 + K.rnd() * .9 + far * 1.5; if (camp(d) && l0 < 11 || taken(d, lat) || Math.abs(Math.abs(lat) - bulge(d)) < 5.6) continue; hard.push({ d, lat, y: -.06, s, r: K.rnd() * 6, c: K.pick(C), n: Math.floor(K.rnd() * 5) }); } }
+  for (let i = 0; i < 1700; i++) { const d = K.rnd() * (SEAEND + 40) - 16, w = bulge(d), lat = (K.rnd() < .5 ? -1 : 1) * (w + 4.3 + K.rnd() * K.rnd() * 22); if (taken(d, lat) || Math.sin(d * .21 + lat * .13) < -.1) continue; const s = .5 + K.rnd() * .5; plants.push({ d, lat, y: -.03, s: s * 1.5, sy: s * 1.7, r: K.rnd() * 6, c: K.pick(['#4fbf7a', '#7fd66a', '#38a88c', '#a6d65c']) }); }
+  for (let i = 0; i < 90; i++) { const d0 = K.rnd() * (SEAEND + 60) - 16, sd = K.rnd() < .5 ? -1 : 1, l0 = 11 + K.rnd() * 20; for (let k = 0; k < 3; k++) { const d = d0 + K.rnd() * 3, lat = sd * (bulge(d) + l0 + K.rnd() * 3); if (!taken(d, lat)) kelps.push({ d, lat, y: -.1, s: 2.2 + K.rnd(), sy: 5 + K.rnd() * 5, r: K.rnd() * 6, c: K.pick(['#7f9a2e', '#a3b23a', '#5f8f3a']) }); } }
+  for (let i = 0; i < 60; i++) { const d = K.rnd() * (SEAEND + 30) - 10, lat = (K.rnd() < .5 ? -1 : 1) * (bulge(d) + 4.4 + K.rnd() * 3); if (!taken(d, lat)) stars2.push({ d, lat, y: .02, s: .5 + K.rnd() * .5, r: K.rnd() * 6, c: K.pick(['#ff8f3d', '#ff6fa8', '#ffd24d', '#c79bff']) }); }
+  for (let i = 0; i < 90; i++) { const d = K.rnd() * (SEAEND + 60) - 16, far = K.rnd(), lat = (K.rnd() < .5 ? -1 : 1) * (bulge(d) + 9 + far * 26), s = .8 + K.rnd() + far * 3; if (!taken(d, lat)) stones.push({ d, lat, y: s * .2, s, sy: s * (.7 + K.rnd() * .7), r: K.rnd() * 6, c: K.pick(['#8fa0c9', '#a59bd0', '#7f93bd']) }); }
+  plantCorals(hard); scatter(K.tuft(7, .3, .035), K.bladeMat, plants); scatter(SL.corals.kelp, kelpMat, kelps); scatter(SL.corals.star, K.soft({ vertexColors: true, roughness: .7 }), stars2); scatter(K.rock('#ffffff'), toon('#ffffff'), stones, true);
+}
+// what swims beside the trail. v: how fast along the trail; it starts to move when she comes near and stays where she can see it
+function swim(c, d, lat, y, size, o) { const s = Object.assign({ c, d, d0: d, lat, y, side, ph: rnd() * 9, v: 0, look: 0 }, o); c.group.scale.setScalar(size); c.group.traverse(m => { m.castShadow = false; }); root.add(c.group); swimmers.push(s); return s; }
+function coralArch(c1, c2, w, h) { const g = new T.Group(), mat = K.soft({ vertexColors: true, roughness: .75, rim: .45, side: T.DoubleSide }), n = 13; const curve = Array.from({ length: n }, (_, i) => { const q = Math.PI * i / (n - 1); return [-Math.cos(q) * w, Math.sin(q) * h - .2, 0]; }); g.add(mesh(K.lock(curve, .62, t => new T.Color(c1).lerp(new T.Color(c2), Math.abs(t * 2 - 1)), 1, 9), mat));
+  curve.forEach((p, i) => { const s = mesh(pick([SL.corals.branch, SL.corals.tubes, SL.corals.plate]), K.soft({ vertexColors: true, color: i % 2 ? c2 : c1, roughness: .75, rim: .45, side: T.DoubleSide }), p[0], p[1] + .25, 0); s.rotation.z = -p[0] / w * 1.1; s.scale.setScalar(.6 + rnd() * .4); g.add(s); }); return g; }
+function seaThing(kind, d, lat, lane) {
+  const C = ['#ff6fa8', '#ffb03a', '#a97bff', '#ff7a5c', '#4fd6c0'], tone2 = c => K.soft({ vertexColors: true, color: c, roughness: .75, rim: .45, rimColor: '#c9fbff', side: T.DoubleSide }), m = new T.Group();
+  if (kind === 'coral') { m.add(mesh(SL.corals.brain, tone2(pick(C)), 0, .1, 0)); const b = mesh(pick([SL.corals.branch, SL.corals.tubes]), tone2(pick(C)), .1, .9, .1); b.scale.setScalar(1.05); const s = mesh(SL.corals.plate, tone2(pick(C)), -.7, 0, .5); s.scale.setScalar(.8); m.add(b, s); return at(m, d, lat, 0, rnd() * .6); }
+  if (kind === 'reef') { for (let i = -4; i <= 4; i++) { const b = mesh(i % 2 ? SL.corals.brain : SL.corals.plate, tone2(C[(i + 5) % 5]), i * 1.02, i % 2 ? -.12 : 0, rnd() * .3); b.scale.set(.72, i % 2 ? .72 : .85, .72); b.rotation.y = i; m.add(b); } return at(m, d, 0, 0); }
+  if (kind === 'garland') { [-1, 1].forEach(k => { const b = mesh(SL.corals.branch, tone2(C[k + 1]), k * 4.7, 0, 0); b.scale.set(1.5, 2, 1.5); m.add(b); }); const p = Array.from({ length: 9 }, (_, i) => [-4.9 + i * 1.225, 2.75 - .45 * Math.sin(Math.PI * i / 8) + (i % 2) * .08, 0]); m.add(mesh(K.lock([[-4.95, 2.4, 0], ...p, [4.95, 2.4, 0]], .24, t => new T.Color('#ff8f7a').lerp(new T.Color('#ff6fc0'), t), 1, 8), tone2('#ffffff'))); p.forEach((q, i) => { const w = mesh(SL.corals.kelp, kelpMat2(['#5fc98a', '#a6d65c', '#4fd6c0'][i % 3]), q[0], q[1] + .1, 0, false); w.scale.set(1.1, -.8, 1.1); m.add(w); }); return at(m, d, 0, 0); }
+  if (kind === 'ring') { const t = mesh(new T.TorusGeometry(1.05, .15, 10, 32), SL.ringMat, 0, 0, 0, false); m.add(t); for (let i = 0; i < 7; i++) { const a = i / 7 * 6.28, b = mesh(ball(.13 + .05 * (i % 3), .13 + .05 * (i % 3), .13 + .05 * (i % 3), 10), SL.bubbleMat, Math.cos(a) * 1.3, Math.sin(a) * 1.3, .1, false); m.add(b); } return at(m, d, lat, 1.75); }
+  if (kind === 'push') { const n = 26, i0 = new T.InstancedMesh(new T.SphereGeometry(1, 6, 5), new T.MeshBasicMaterial({ color: '#e8fdff', transparent: true, opacity: .75, depthWrite: false }), n); i0.frustumCulled = false; m.add(i0); m.userData.flow = { m: i0, list: Array.from({ length: n }, () => ({ x: rnd() * 12, y: .3 + rnd() * 3.2, z: rnd() * 11 - 7, l: .5 + rnd() * .8 })) }; return at(m, d, 0, 0); }
+  const c = SL[kind](), big = { puffer: 1.05, turtle: 1.2, clam: 1.25, crab: 1.05, stingray: 1.9, dolphin: 1.5 }[kind]; c.group.scale.setScalar(big); m.add(c.group); m.userData.c = c; if (['puffer', 'crab', 'stingray', 'clam'].includes(kind)) c.group.rotation.y = kind === 'clam' ? Math.PI : Math.PI; return at(m, d, kind === 'stingray' || kind === 'crab' ? 0 : lat, { puffer: 1.15, turtle: 1.2, stingray: .7, dolphin: 1.2 }[kind] || 0);
+}
+// bubbles all around, and shafts of light from the surface
+const seaBits = SEA ? (() => { const n = 130, g = new T.BufferGeometry(), seed2 = Array.from({ length: n }, () => [(rnd() - .5) * 34, rnd() * 15, rnd() * 62, rnd() * 6, .5 + rnd()]); g.setAttribute('position', new T.Float32BufferAttribute(new Array(n * 3).fill(0), 3)); const p = new T.Points(g, new T.PointsMaterial({ map: SL.bubbleTex, size: .34, transparent: true, opacity: .8, depthWrite: false })); p.frustumCulled = false; scene.add(p);
+  const beam = K.canvasTex(64, 256, (c, w, h) => { const q = c.createLinearGradient(0, 0, 0, h); q.addColorStop(0, 'rgba(255,255,255,.9)'); q.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = q; c.fillRect(0, 0, w, h); c.globalCompositeOperation = 'destination-in'; const s = c.createLinearGradient(0, 0, w, 0); s.addColorStop(0, 'rgba(0,0,0,0)'); s.addColorStop(.5, 'rgba(0,0,0,1)'); s.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = s; c.fillRect(0, 0, w, h); });
+  const rays = Array.from({ length: 9 }, (_, i) => { const m = new T.Mesh(new T.PlaneGeometry(5 + rnd() * 6, 46), new T.MeshBasicMaterial({ map: beam, transparent: true, opacity: .2, blending: T.AdditiveBlending, depthWrite: false, fog: false, side: T.DoubleSide })); m.userData = { x: (i - 4) * 11 + rnd() * 6, z: -26 - rnd() * 34, ph: rnd() * 6 }; m.rotation.z = -.32; scene.add(m); return m; });
+  return { p, seed2, rays }; })() : null;
+if (SEA) { // the big ones, and shoals of little fish
+  swim(SL.whale(), 74, -24, 11, 2.1, { v: 3.2, wave: 1.2 }); swim(SL.whale(), 92, -33, 14, 1.15, { v: 3.2, wave: 1.6 });
+  [[40, 9, 6.5], [44, 12, 8], [47, 7.5, 7.8]].forEach(q => swim(SL.dolphin(), q[0], q[1], q[2], 1.35, { v: 6.5, wave: 1.7 }));
+  [[60, -9, 4.5, 1.2], [104, 9.5, 4, 1.4], [168, -8.5, 5, 1.2], [388, 9, 4.6, 1.5]].forEach(q => swim(SL.turtle(), q[0], q[1], q[2], q[3], { v: 2.4 })); swim(SL.stingray(), 176, 11, 7.5, 2.6, { v: 3, wave: .5 }); swim(SL.whale(), 400, 26, 12, 2.1, { v: 3, wave: 1.2 });
+  [[32, 5.6], [118, -5.6], [186, 6]].forEach(q => { scatter(SL.corals.anemone, K.bladeMat, [{ d: q[0], lat: q[1], s: 1.7, sy: 1.5, c: pick(['#ff8fd0', '#b79bff']) }]); swim(SL.clownfish(), q[0], q[1] * .94, 1.5, 1, { peek: true, look: -Math.sign(q[1]) * 1.2 }); });
+  [[52, 10, 5, '#ffd23d'], [88, 8, 3.4, '#ff8fc0'], [146, -10, 5, '#6fc8ff'], [190, 9, 4, '#ffb03a'], [260, 0, 6, '#c79bff'], [330, 0, 5, '#ffd23d'], [380, -9, 4, '#ff8fc0']].forEach(q => { const n = 22, m = new T.InstancedMesh(SL.corals.smallFish, K.soft({ vertexColors: true, color: q[3], roughness: .4, rim: .5 }), n); m.frustumCulled = false; root.add(m); shoals.push({ m, d: q[0], lat: q[1], y: q[2], list: Array.from({ length: n }, () => [rnd() * 6.28, .8 + rnd() * 2.2, (rnd() - .5) * 2.2, .8 + rnd() * .5]) }); });
+}
+function drawSea(t, dt) {
+  swimmers.forEach(s => { const g = s.c.group, near = s.d0 - S.d; if (near > 95 || s.d - S.d < -16) { g.visible = false; return; } g.visible = true; if (near < 52 && s.v) s.d += s.v * dt; onSide(s.side, () => { const peek = s.peek ? Math.max(0, Math.sin(t * 1.1 + s.ph)) : 0; place(s.d, s.lat, s.y + Math.sin(t * .8 + s.ph) * (s.wave || .18) - (s.peek ? .5 * (1 - peek) : 0), g.position); g.rotation.y = -heading(s.d) + s.look; }); s.c.anim(t + s.ph); if (s.wave) g.rotation.x += Math.cos(t * .8 + s.ph) * .16; });
+  shoals.forEach(s => { s.m.visible = Math.abs(s.d - S.d) < 85; if (!s.m.visible) return; const turn = t * .55 + s.d; s.list.forEach((f, i) => { const a = turn + f[0]; onSide(0, () => place(s.d + Math.sin(a) * f[1] * 1.6, s.lat + Math.cos(a) * f[1] * 1.6, s.y + f[2] + Math.sin(t * 1.5 + i) * .15, dummy.position)); dummy.rotation.set(0, a + Math.PI + Math.sin(t * 9 + i) * .12, 0); dummy.scale.setScalar(f[3] * 1.25); dummy.updateMatrix(); s.m.setMatrixAt(i, dummy.matrix); }); s.m.instanceMatrix.needsUpdate = true; });
+  if (stream) { const on2 = S.d > stream.a - 90 && S.d < stream.b + 20; if (on2) onSide(stream.k, () => { stream.list.forEach((f, i) => { f.d += dt * 19; if (f.d > stream.b) f.d = stream.a; place(f.d, f.lat, f.y, dummy.position); dummy.rotation.set(0, -heading(f.d), 0); dummy.scale.set(.035, .035, f.l * .5); dummy.updateMatrix(); stream.m.setMatrixAt(i, dummy.matrix); }); stream.m.instanceMatrix.needsUpdate = true; }); }
+  const p = seaBits.p.geometry.attributes.position; seaBits.seed2.forEach((f, i) => { const z = ((f[2] - S.d) % 62 + 62) % 62; place(S.d - 6 + z, f[0] + Math.sin(t * .9 + f[3]) * .4, (f[1] + t * f[4]) % 15, v3); p.setXYZ(i, v3.x, v3.y, v3.z); }); p.needsUpdate = true;
+  seaBits.rays.forEach(m => { const u = m.userData; m.position.set(cam.position.x + u.x, 17, cam.position.z + u.z); m.material.opacity = .13 + .09 * Math.sin(t * .5 + u.ph); });
+}
 
 // ---------- obstacles and gems ----------
 const obs = [], gems = [];
@@ -333,8 +394,9 @@ function addOb(kind, d, lane) {
   else if (kind === 'geyser') { m = new T.Group(); const jet = new T.Group(); [[.5, 4.4, .55], [.8, 3.2, .4], [.3, 5, .8]].forEach(q => { const c = new T.Mesh(new T.CylinderGeometry(q[0] * 1.5, q[0] * .7, q[1], 10, 1, true), new T.MeshBasicMaterial({ color: q[2] > .7 ? '#ffffff' : '#d3f6ff', transparent: true, opacity: q[2], side: T.DoubleSide, depthWrite: false })); c.position.y = q[1] / 2; jet.add(c); }); const cloud = new T.Mesh(ball(1.4, .7, 1.4, 12), new T.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: .75, depthWrite: false })); cloud.position.y = 4.6; jet.add(cloud); m.add(mesh(new T.CylinderGeometry(.75, 1.15, .22, 14), '#e8823f', 0, .1, 0), mesh(new T.CylinderGeometry(.6, .6, .06, 14), '#3cc9d8', 0, .23, 0, false), jet); m.userData.jet = jet; at(m, d, lat, 0); }
   else if (kind === 'wind') { m = new T.Group(); const bush = new T.Group(); for (let i = 0; i < 9; i++) { const c = mesh(new T.ConeGeometry(.09, 1, 5), i % 2 ? '#b9b060' : '#8fa65a', 0, .45, 0); c.rotation.set(Math.sin(i * .7) * .9, 0, Math.cos(i * .7) * .9); bush.add(c); } bush.position.set(lane * 3.9, 0, 0); bush.scale.setScalar(1.5); m.add(bush); const gust = new T.Group(); for (let i = 0; i < 16; i++) { const q = i % 3 ? mesh(new T.BoxGeometry(1.9, .07, .07), new T.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: .8 }), 0, 0, 0, false) : mesh(ball(.2, .05, .12, 6), pick(['#e0632f', '#ffd166', '#8fa65a']), 0, 0, 0, false); q.userData = { x: i * .61, y: .5 + (i * 7 % 10) * .27, z: (i * 5 % 16) * .6 - 9 }; gust.add(q); } m.add(gust); m.userData.gust = gust; at(m, d, 0, 0); }
   else if (kind === 'arch') { m = new T.Group(); [-1, 1].forEach(k => { m.add(mesh(new T.IcosahedronGeometry(1.15, 0), '#c9603a', k * 4.7, .6, 0), mesh(new T.IcosahedronGeometry(.95, 0), '#d9713f', k * 4.7, 2, 0)); }); const top = mesh(new T.BoxGeometry(10.4, 1.05, 1.5, 6, 1, 1), new T.MeshLambertMaterial({ color: '#e08a55', flatShading: true }), 0, 2.72, 0); const q = top.geometry.attributes.position; for (let i = 0; i < q.count; i++) if (q.getY(i) > 0) q.setY(i, q.getY(i) + rough(q.getX(i), 1, 2) * .5 + .15); top.geometry.computeVertexNormals(); m.add(top); at(m, d, 0, 0); }
-  const need = { croc: 'jump', padj: 'jump', raft: 'beam', pad: 'steer', boulder: 'dodge', stone: 'dodge', emu: 'dodge', geyser: 'dodge', wind: 'dodge', arch: 'duck', root: 'duck', vine: 'duck', bat: 'duck', bird: 'duck', stream: 'jump', chasm: 'jump', hole: 'jump', stones: 'beam', rocks: 'beam', frog: 'dodge', tip: 'dodge', log: 'jump', long: 'jump', roll: 'jump', rope: 'duck', owl: 'duck', beam: 'beam', gap: 'beam', tyre: 'dodge', roo: 'dodge', possum: 'dodge', nut: 'dodge' }[kind] || 'steer';
-  obs.push({ kind, d, d0: d, lane, lat, m, need, ph: rnd() * 6, half: kind === 'raft' ? 4.2 : kind === 'beam' || kind === 'rocks' ? 4 : kind === 'gap' || kind === 'stones' ? 5.5 : .4, gap: kind === 'gap' || kind === 'stones', fly: ['owl', 'bat', 'bird'].includes(kind), wide: ['croc', 'padj', 'arch', 'long', 'rope', 'roll', 'root', 'vine', 'stream', 'chasm'].includes(kind), p0: m.position.clone(), r0: m.rotation.clone() });
+  else if (SEA) m = seaThing(kind, d, lat, lane);
+  const need = { coral: 'steer', puffer: 'steer', turtle: 'dodge', clam: 'dodge', crab: 'dodge', stingray: 'jump', reef: 'jump', garland: 'duck', push: 'dodge', ring: 'gift', dolphin: 'gift', croc: 'jump', padj: 'jump', raft: 'beam', pad: 'steer', boulder: 'dodge', stone: 'dodge', emu: 'dodge', geyser: 'dodge', wind: 'dodge', arch: 'duck', root: 'duck', vine: 'duck', bat: 'duck', bird: 'duck', stream: 'jump', chasm: 'jump', hole: 'jump', stones: 'beam', rocks: 'beam', frog: 'dodge', tip: 'dodge', log: 'jump', long: 'jump', roll: 'jump', rope: 'duck', owl: 'duck', beam: 'beam', gap: 'beam', tyre: 'dodge', roo: 'dodge', possum: 'dodge', nut: 'dodge' }[kind] || 'steer';
+  obs.push({ kind, d, d0: d, lane, lat, m, need, ph: rnd() * 6, half: kind === 'raft' ? 4.2 : kind === 'beam' || kind === 'rocks' ? 4 : kind === 'gap' || kind === 'stones' ? 5.5 : .4, gap: kind === 'gap' || kind === 'stones', fly: ['owl', 'bat', 'bird'].includes(kind), wide: ['stingray', 'reef', 'garland', 'croc', 'padj', 'arch', 'long', 'rope', 'roll', 'root', 'vine', 'stream', 'chasm'].includes(kind), p0: m.position.clone(), r0: m.rotation.clone() });
 }
 function kangaroo() { const g = new T.Group(), b = '#c98a55', l = '#f0d3ab'; const body = mesh(ball(.48, .72, .5), b, 0, 1.15, 0); body.rotation.z = -.25; g.add(body, mesh(ball(.32, .5, .4), l, .2, 1.1, 0), mesh(ball(.34, .3, .28), b, .42, 2, 0), mesh(ball(.2, .16, .17), l, .72, 1.92, 0), mesh(ball(.07, .06, .07, 8), '#33224d', .9, 1.96, 0)); [-1, 1].forEach(k => { const e = mesh(ball(.1, .3, .07, 10), b, .3, 2.42, k * .16); e.rotation.x = k * .25; g.add(e, mesh(ball(.05, .07, .04, 8), '#33224d', .62, 2.08, k * .19, false), mesh(ball(.42, .17, .14, 12), b, .12, .2, k * .28), mesh(ball(.25, .34, .16, 12), b, -.1, .6, k * .32), mesh(ball(.09, .25, .08, 8), b, .5, 1.25, k * .24)); }); const t = mesh(new T.ConeGeometry(.2, 1.5, 8), b, -.85, .55, 0); t.rotation.z = 2.0; g.add(t); return g; }
 function possum() { const g = new T.Group(), b = '#a8a0b8', l = '#f3e6ee'; g.add(mesh(ball(.7, .42, .42), b, 0, .5, 0), mesh(ball(.36, .34, .34), b, .75, .75, 0), mesh(ball(.17, .13, .15), l, 1.08, .68, 0), mesh(ball(.06, .06, .06, 8), '#ff8fb0', 1.24, .7, 0)); [-1, 1].forEach(k => { g.add(mesh(ball(.13, .2, .07, 10), '#ffc2d4', .68, 1.12, k * .22), mesh(ball(.08, .1, .06, 8), new T.MeshBasicMaterial({ color: '#fff3a0' }), .98, .86, k * .2, false), mesh(ball(.03, .06, .03, 6), '#33224d', 1.05, .86, k * .22, false)); [-.35, .4].forEach(x => g.add(mesh(ball(.12, .22, .11, 8), b, x, .2, k * .24))); }); const c2 = new T.CatmullRomCurve3([new T.Vector3(-.6, .5, 0), new T.Vector3(-1.1, .8, 0), new T.Vector3(-1.4, 1.3, 0), new T.Vector3(-1.15, 1.6, 0)]); g.add(mesh(new T.TubeGeometry(c2, 12, .1, 7), '#6f6784')); return g; }
@@ -343,19 +405,21 @@ const addGem = (d, lat, y) => gems.push({ d, lat, y: y || .95, on: true, c: pick
 // What can turn up between the stops, for each level and section. Every run is shuffled.
 // log2/dbl leave one or two lanes free, zig is a slalom, jd is jump then duck, dj the other way round, jj two jumps
 {
-  const wild = WET ? ['croc', 'frog'] : DRY ? ['boulder', 'emu'] : NIGHT ? ['owl', 'possum'] : ['tyre', 'roo'], [A1, B1] = wild;
+  const wild = SEA ? ['clam', 'crab'] : WET ? ['croc', 'frog'] : DRY ? ['boulder', 'emu'] : NIGHT ? ['owl', 'possum'] : ['tyre', 'roo'], [A1, B1] = wild;
+  // each list is one part of the trail; the later parts are still to come
+  const SEALIST = [0, [['coral', 'reef', 'garland', 'puffer', 'rings'], ['stingray', 'clam', 'coral', 'crab', 'rings']], [['corals', 'reef', 'garland', 'puffer', 'rings'], ['stingray', 'clam', 'corals', 'crab', 'rings']], [['corals', 'stingray', 'garland', 'puffers', 'clam', 'rings'], ['stingray', 'clam', 'corals', 'crab', 'rg', 'rings']], [['corals', 'stingray', 'clam', 'puffers', 'rg', 'rings'], ['rays', 'clam', 'puffers', 'crab', 'rg', 'gr']]].map(l => l && [l[0], l[1], l[1], l[1]]);
   const POOL = {
     1: [['long', 'dbl', 'rope', 'log2'], ['long', 'dbl', 'rope', 'roll', 'beam', A1], ['roll', A1, 'zig', 'rope', 'log2', B1], ['roll', 'nut', B1, 'beam', 'zig', A1, 'long']],
     2: [['long', 'zig', 'rope', 'roll', A1], ['jd', A1, 'gap', 'roll', 'dbl', B1], ['nut', 'jj', B1, 'zig', A1, 'dj'], ['gap', 'jd', 'nut', B1, 'roll', 'zig', A1, 'jj']],
     3: [['zig', 'jd', 'roll', A1, 'nut'], ['gap', 'jj', B1, 'dj', 'zig', A1], ['nut', 'jd', B1, 'zig', 'roll', 'gap', A1], ['zig', 'jj', B1, 'dj', 'nut', 'gap', 'jd', A1, 'roll']],
     4: [['zig', 'jd', A1, 'nut', 'jj'], ['gap', 'jj', B1, 'dj', 'zig', A1, 'roll'], ['nut', 'jd', B1, 'zig', 'roll', 'gap', A1, 'jj'], ['zig', 'jj', B1, 'dj', 'nut', 'gap', 'jd', A1, 'roll']] }[run]
     // the harder trails: what belongs to the place takes over from some of the camp things
-    .map((list, i) => WET ? list.map(k => k === 'nut' ? 'raft' : k === 'beam' ? 'rocks' : k === 'gap' ? 'stones' : k).concat(i % 2 ? 'raft' : run > 2 ? 'ss' : []) : DRY ? list.map(k => k === 'nut' ? 'stone' : k === 'rope' ? 'arch' : k === 'roll' ? 'wind' : k).concat(i ? 'stone' : []) : list);
+    .map((list, i) => WET ? list.map(k => k === 'nut' ? 'raft' : k === 'beam' ? 'rocks' : k === 'gap' ? 'stones' : k).concat(i % 2 ? 'raft' : run > 2 ? 'ss' : []) : DRY ? list.map(k => k === 'nut' ? 'stone' : k === 'rope' ? 'arch' : k === 'roll' ? 'wind' : k).concat(i ? 'stone' : []) : SEA ? SEALIST[run][i] : list);
   const GAP = [0, 14, 13.5, 13, 13.5][run], ZIG = [0, 12, 10.5, 10, 10.6][run], COMBO = [0, 10.5, 9.5, 9.5, 10.4][run], others = l => [-1, 0, 1].filter(x => x !== l);
   const shuffled = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const line = (d, lane, n) => { for (let i = 0; i < n; i++) addGem(d + i * 1.7, lane * LANE); }, arc = (d, lane) => [-1.6, 0, 1.6].forEach(o => addGem(d + o, lane * LANE, o ? 1.9 : 2.4));
   let free = 0;
-  const wall = (d, open, kind) => others(open).forEach(l => addOb(kind || (NIGHT && rnd() < .5 ? 'shroom' : DRY ? 'rock' : 'barrel'), d, l));
+  const wall = (d, open, kind) => others(open).forEach(l => addOb(kind || (SEA ? 'coral' : NIGHT && rnd() < .5 ? 'shroom' : DRY ? 'rock' : 'barrel'), d, l));
   const make = {
     long: d => { addOb('long', d, 0); arc(d, free); return 0; }, rope: d => { addOb('rope', d, 0); line(d + 1.6, free, 2); return 0; },
     log2: d => { const o = pick([-1, 0, 1]); others(o).forEach(l => addOb('log', d, l)); free = o; line(d - .8, o, 3); return 0; },
@@ -368,6 +432,13 @@ const addGem = (d, lat, y) => gems.push({ d, lat, y: y || .95, on: true, c: pick
     nut: d => { const o = pick([-1, 0, 1]); (run === 1 ? [pick(others(o))] : others(o)).forEach(l => addOb('nut', d, l)); free = o; line(d - .5, o, 2); return 1; },
     jd: d => { addOb('long', d, 0); arc(d, free); addOb(DRY ? 'arch' : 'rope', d + COMBO, 0); return COMBO; }, dj: d => { addOb(DRY ? 'arch' : 'rope', d, 0); addOb('long', d + COMBO, 0); arc(d + COMBO, free); return COMBO; },
     jj: d => { [0, 1].forEach(i => { addOb('long', d + i * (COMBO + .8), 0); arc(d + i * (COMBO + .8), free); }); return COMBO + .8; },
+    // under the sea. rings are a gift for keeping to a line; a dolphin carries her over 45 metres with nothing in the way
+    coral: d => make.dbl(d, 'coral'), corals: d => make.zig(d, 'coral'), puffer: d => make.dbl(d, 'puffer'), puffers: d => make.zig(d, 'puffer'), reef: d => { addOb('reef', d, 0); arc(d, free); return 0; }, garland: d => { addOb('garland', d, 0); line(d + 1.6, free, 2); return 0; },
+    stingray: d => { addOb('stingray', d, 0); return 1; }, rays: d => { [0, 1].forEach(i => addOb('stingray', d + i * (COMBO + 3), 0)); return COMBO + 4; }, crab: d => { addOb('crab', d, 0); return 1; }, push: d => { addOb('push', d + 3, pick([-1, 1])); return 5; }, turtle: d => { free = pick(others(free)); others(free).forEach((l, i) => addOb('turtle', d + (i && run < 3 ? 3 : 0), l)); line(d - .8, free, 3); return 3; },
+    clam: d => { const o = pick([-1, 0, 1]), at0 = obs.length; others(o).forEach(l => addOb('clam', d, l)); obs[at0 + 1].ph = obs[at0].ph + Math.PI; free = o; line(d - 1, o, 2); return 1; },
+    rings: d => { let l = pick([-1, 0, 1]); for (let i = 0; i < 5; i++) { addOb('ring', d + i * 5.2, l); if (i % 2) l = clamp(l + pick([-1, 1]), -1, 1); } free = l; return 21; },
+    rg: d => { addOb('reef', d, 0); arc(d, free); addOb('garland', d + COMBO, 0); return COMBO; }, gr: d => { addOb('garland', d, 0); addOb('reef', d + COMBO, 0); arc(d + COMBO, free); return COMBO; },
+    ride: d => { addOb('dolphin', d, free); for (let i = 0; i < 9; i++) { const l = Math.round(Math.sin(i * .9) * 1.2); addOb('ring', d + 8 + i * 4.2, clamp(l, -1, 1)); } return 45; },
     // tunnel
     bat: d => { addOb('bat', d, free); line(d - 1, free, 2); return 1; }, root: d => { addOb('root', d, 0); line(d + 1.6, free, 2); return 0; }, crys: d => make.dbl(d, 'crystal'), cryz: d => make.zig(d, 'crystal'), jr: d => { addOb('long', d, 0); arc(d, free); addOb('root', d + COMBO, 0); return COMBO; },
     // waterfall
@@ -386,16 +457,17 @@ const addGem = (d, lat, y) => gems.push({ d, lat, y: y || .95, on: true, c: pick
     // fern forest
     wom: d => make.dbl(d, 'wombat'), womz: d => make.zig(d, 'wombat'), vine: d => { addOb('vine', d, 0); line(d + 1.6, free, 2); return 0; }, jv: d => { addOb('long', d, 0); arc(d, free); addOb('vine', d + COMBO, 0); return COMBO; } };
   const ROUTE = {
+    coral: [0, ['garland', 'coral', 'crab', 'coral'], ['garland', 'corals', 'crab', 'rg', 'puffer'], ['corals', 'rg', 'crab', 'puffers', 'garland'], ['corals', 'rg', 'crab', 'puffers', 'gr']], current: [0, ['turtle', 'push', 'turtle', 'ride'], ['ride', 'turtle', 'push', 'turtle', 'push'], ['ride', 'turtle', 'push', 'turtle', 'stingray'], ['ride', 'turtle', 'push', 'turtle', 'rays']],
     tunnel: [0, ['bat', 'crys', 'root', 'crys'], ['bat', 'cryz', 'root', 'crys', 'jr'], ['cryz', 'bat', 'jr', 'root', 'cryz'], ['cryz', 'bat', 'jr', 'root', 'cryz', 'crys']], falls: [0, ['stream', 'rocks', 'rock', 'frog'], ['stones', 'stream', 'rockz', 'frog', 'ss'], ['stones', 'ss', 'rockz', 'frog', 'stream'], ['stones', 'ss', 'rockz', 'frog', 'ss']],
     bridge: [0, ['hole', 'tip', 'chasm', 'hole'], ['tip', 'holez', 'chasm', 'bird', 'hole', 'tip'], ['holez', 'tip', 'chasm', 'bird', 'tip', 'holez'], ['holez', 'tip', 'chasm', 'bird', 'tip', 'holez']], ferns: [0, ['wom', 'vine', 'long', 'roo'], ['womz', 'vine', 'roo', 'jv', 'wom'], ['womz', 'jv', 'roo', 'vine', 'jj'], ['womz', 'jv', 'roo', 'jj', 'jv']],
     lily: [0, ['pad', 'frog', 'padj', 'pad'], ['padz', 'frog', 'padj', 'pad', 'bird'], ['padz', 'padjj', 'frog', 'bird', 'padz'], ['padz', 'padjj', 'bird', 'frog', 'padz', 'padj']],
     swamp: [0, ['croc', 'raft', 'root', 'dbl'], ['croc', 'raft', 'jr', 'raft', 'zig'], ['raft', 'crocs', 'root', 'zig', 'raft'], ['raft', 'crocs', 'zig', 'jr', 'raft', 'croc']],
     canyon: [0, ['boulder', 'arch', 'wind', 'rock'], ['boulder', 'wind', 'stone', 'arch', 'rockz'], ['boulder', 'stone', 'wind', 'jd', 'rockz'], ['boulder', 'wind', 'stone', 'rockz', 'jd', 'boulder']],
     steam: [0, ['geyser', 'stream', 'rock', 'emu'], ['geyser', 'ss', 'emu', 'rockz', 'geyser'], ['geyser', 'emu', 'ss', 'geyser', 'rockz'], ['geyser', 'ss', 'emu', 'rockz', 'geyser', 'jj']] };
-  const BENDS = [0, ['dbl', 'long', 'rope'], ['dbl', 'roll', 'rope', 'log2'], ['dbl', 'roll', 'jd', 'rope'], ['zig', 'roll', 'jd', 'dj']][run].map(k => DRY && k === 'rope' ? 'arch' : k);
+  const BENDS = [0, ['dbl', 'long', 'rope'], ['dbl', 'roll', 'rope', 'log2'], ['dbl', 'roll', 'jd', 'rope'], ['zig', 'roll', 'jd', 'dj']][run].map(k => SEA ? { dbl: 'coral', long: 'reef', rope: 'garland', roll: 'stingray', log2: 'coral', jd: 'rg', dj: 'gr', zig: 'corals' }[k] : DRY && k === 'rope' ? 'arch' : k);
   // fills the trail from a to b; what doesn't fit is taken out again
   const fill = (a, b, list) => { let bag = [], prev = '', d = a, misses = 0; free = 0;
-    while (d < b && misses < 4) { if (!bag.length) { bag = shuffled(list); if (bag[0] === prev) bag.push(bag.shift()); } const k = bag.shift(), before = obs.length, had = gems.length, len = make[k](d); prev = k;
+    while (d < b && misses < 4) { if (!bag.length) { bag = shuffled(list); if (misses < 1 && bag.includes('ride') && d < a + 1) { bag = ['ride', ...bag.filter(q => q !== 'ride')]; } else bag = bag.filter(q => q !== 'ride'); if (bag[0] === prev) bag.push(bag.shift()); } const k = bag.shift(), before = obs.length, had = gems.length, len = make[k](d); prev = k;
       if (d + len > b + 3) { obs.splice(before).forEach(o => o.m.removeFromParent()); gems.length = had; misses++; continue; } d += len + GAP; } };
   [[25, STOPS[0] - 14], [STOPS[0] + 20, STOPS[1] - 14], [CREEK + 19, STOPS[2] - 14], [STOPS[2] + 20, STOPS[3] - 14]].forEach((s, si) => {
     const f = FORKS.find(q => q.d > s[0] && q.d < s[1]); fill(s[0], f ? f.d - 11 : s[1], POOL[si]); if (!f) return;
@@ -413,10 +485,12 @@ function burst(p, colours, n, up) { for (let i = 0; i < n; i++) { const m = bits
 
 // ---------- Anna's unicorn ----------
 const U = K.unicorn({ mane: opts.mane, horn: opts.horn, acc: opts.acc, scarf: true }), { group: uni, rig, neck, head, tail, legs, wings } = U; scene.add(uni);
+const rider = SEA ? SL.dolphin() : null; if (rider) { rider.group.scale.setScalar(1.7); rider.group.visible = false; scene.add(rider.group); }
 const hornGlow = K.halo('#ffe9a0', 1.5, 0); hornGlow.position.set(0, 1, -.42); head.add(hornGlow);
+if (SEA) { const b = new T.Mesh(new T.SphereGeometry(.98, 30, 22), SL.bubbleMat); b.position.set(0, .06, 0); b.renderOrder = 3; head.add(b); hornGlow.visible = false; }
 
 // ---------- playing ----------
-const S = { d: 0, lat: 0, lane: 0, y: 0, vy: 0, duck: 0, v: 0, slow: 0, mode: 'wait', next: 0, gems: 0, bumps: 0, t: 0, walk: 0, stopK: 0, atFork: false, tilt: 0, joy: 0, think: 0, hint: null, tumble: 0, face: 0, hearts: 3, lost: 0, safe: 0, mt: 0, wait: 0, fails: [0, 0, 0, 0] };
+const S = { d: 0, lat: 0, lane: 0, y: 0, vy: 0, duck: 0, v: 0, slow: 0, mode: 'wait', next: 0, gems: 0, bumps: 0, t: 0, walk: 0, stopK: 0, atFork: false, tilt: 0, joy: 0, think: 0, hint: null, tumble: 0, face: 0, hearts: 3, lost: 0, safe: 0, mt: 0, wait: 0, fails: [0, 0, 0, 0], ride: -1, dive: 0 };
 const seen = new Set(opts.seen || []), clear = { jump: SPEED * VJ / GRAV + .1, duck: SPEED * .42, steer: 11, beam: 14, dodge: 0 };
 const ends = { left: ['steer', 'beam'], right: ['steer', 'beam'], jump: ['jump'], duck: ['duck'] };
 function input(a) {
@@ -444,11 +518,12 @@ function again() {
 }
 // where a crossing animal or the tyre will be at moment t
 const sway = (o, t) => o.kind === 'tyre' ? Math.sin(o.ph + t * [0, 1.7, 2, 2.3, 2.5][run]) * 2.5 : (() => { const w = 4.7, v = (o.kind === 'possum' ? [0, 3.6, 4.6, 5.4, 6] : o.kind === 'emu' ? [0, 4, 5.2, 6.2, 6.8] : o.kind === 'frog' ? [0, 2.6, 3.4, 4, 4.4] : [0, 2.8, 3.6, 4.2, 4.6])[run], q = (o.ph * 3 + t * v) % (4 * w); return q < 2 * w ? q - w : 3 * w - q; })();
-const TOLD = ['croc', 'raft', 'pad', 'padj', 'owl', 'roll', 'gap', 'bat', 'bird', 'stream', 'hole', 'chasm', 'stones', 'rocks', 'wombat', 'crystal'];
+const TOLD = ['stingray', 'puffer', 'ring', 'dolphin', 'croc', 'raft', 'pad', 'padj', 'owl', 'roll', 'gap', 'bat', 'bird', 'stream', 'hole', 'chasm', 'stones', 'rocks', 'wombat', 'crystal'];
 // still: she is waiting or reading, so nothing comes closer, falls or gives a tip until she runs again
 function moveObs(dt, still) {
   S.mt += dt; const t = S.mt;
   for (const o of obs) { const gone = o.d - S.d; if (gone < -14 || gone > 60 || o.kick) continue; const h = -heading(o.d);
+    if (SEA && moveSea(o, dt, still, t, gone, h)) continue;
     if (o.kind === 'roll' && !still && !o.done && gone < 30) { o.d -= [0, 2.6, 3.4, 4.2, 4.6][run] * dt; place(o.d, 0, .55, o.m.position); o.m.rotation.set(0, -heading(o.d), 0); o.spin = (o.spin || 0) + dt * 6; o.m.rotateX(o.spin); }
     else if (o.kind === 'tyre') { o.lat = sway(o, t); o.m.userData.arm.rotation.z = Math.asin(clamp(o.lat / 4, -1, 1)); }
     else if (o.kind === 'roo' || o.kind === 'possum' || o.kind === 'frog' || o.kind === 'emu') { const x = sway(o, t), right = sway(o, t + .02) > x; o.lat = x; const hop = o.kind !== 'possum' ? Math.abs(Math.sin(t * 5 + o.ph)) * .75 : Math.abs(Math.sin(t * 14)) * .08; place(o.d, x, hop, o.m.position); o.m.rotation.set(0, h + (right ? 0 : Math.PI), o.kind === 'roo' ? (Math.cos(t * 10) * .1) : 0); if (o.kind === 'emu') { o.m.position.y *= .25; o.m.userData.legs.forEach(l => { l.rotation.z = Math.sin(t * 15) * .7 * l.userData.k; }); } }
@@ -462,6 +537,21 @@ function moveObs(dt, still) {
     if (!still && !o.told && gone < SPEED * 2.6 && gone > 0 && (o.need === 'dodge' || TOLD.includes(o.kind)) && !seen.has('tip-' + o.kind)) { seen.add('tip-' + o.kind); on.tip && on.tip(o.kind); }
   }
 }
+// the sea creatures on the trail; true when nothing else has to move it
+function moveSea(o, dt, still, t, gone, h) {
+  const c = o.m.userData.c, k = o.kind; if (c && c.anim) c.anim(t + o.ph);
+  const tell = () => { if (!still && !o.told && gone < SPEED * 2.6 && gone > 0 && !seen.has('tip-' + k)) { seen.add('tip-' + k); on.tip && on.tip(k); } };
+  if (k === 'stingray') { if (!still && !o.done && gone < 32) o.d -= [0, 1.8, 2.6, 3.4, 3.8][run] * dt; place(o.d, 0, .7 + Math.sin(t * 1.6 + o.ph) * .12, o.m.position); o.m.rotation.y = -heading(o.d); }
+  else if (k === 'turtle') { if (!still && gone < 20) o.d += [0, 1, 1.2, 1.4, 1.5][run] * dt; place(o.d, o.lat, 1.2 + Math.sin(t * 2 + o.ph) * .15, o.m.position); o.m.rotation.y = -heading(o.d); }
+  else if (k === 'puffer') { const p = smooth(24, 9, gone); c.group.scale.setScalar(.6 + .55 * p); o.m.position.y = 1.15 + Math.sin(t * 2 + o.ph) * .12; }
+  else if (k === 'crab') { o.lat = sway(o, t); place(o.d, o.lat, 0, o.m.position); o.m.rotation.y = h; }
+  else if (k === 'clam') { const q = Math.sin(o.ph + t * [0, 1.4, 1.8, 2.2, 2.5][run]); o.hot = q > -.1; c.open(clamp(q * 2.2 + .3, 0, 1)); }
+  else if (k === 'push') { const f = o.m.userData.flow; f.m.visible = gone > -4 && gone < 28; f.list.forEach((q, i) => { dummy.position.set((((q.x + t * 8) % 12) - 6) * o.lane, q.y + Math.sin(t * 3 + i) * .1, q.z); dummy.rotation.set(0, 0, 0); dummy.scale.set(q.l, .05, .05); dummy.updateMatrix(); f.m.setMatrixAt(i, dummy.matrix); }); f.m.instanceMatrix.needsUpdate = true; }
+  else if (k === 'ring') { if (!o.hit) { o.m.scale.setScalar(1 + Math.sin(t * 3 + o.ph) * .05); o.m.children[0].rotation.z = t; } else { o.pop = (o.pop || 0) + dt * 3; o.m.scale.setScalar(1 + o.pop); if (o.pop > .8) o.gone = true; } }
+  else if (k === 'dolphin') { if (S.ride <= 0 && !o.gone) { o.m.position.y = 1.2 + Math.sin(t * 2.4) * .25; } }
+  else return !['roll'].includes(k) && ['coral', 'reef', 'garland'].includes(k);
+  tell(); return true;
+}
 function update(dt) {
   S.t += dt;
   const fork = FORKS.find(f => !f.took && f.d < STOPS[Math.min(3, S.next)]), target = fork ? fork.d : STOPS[Math.min(3, S.next)];
@@ -470,19 +560,21 @@ function update(dt) {
   S.safe = Math.max(0, S.safe - dt); if (S.mode !== 'run') moveObs(dt, true);
   if (S.mode === 'run') {
     const pace = SPEED * (1 - .1 * Math.min(2, S.fails[S.next]));
-    let want = pace; const left = target - S.d; if (left < 8) want = Math.max(1.6, pace * left / 8); if (S.next === 2 && S.d < CREEK + 9) { want = Math.min(want, 5); S.lane = 0; }
+    let want = pace; const left = target - S.d; if (left < 8) want = Math.max(1.6, pace * left / 8); if (S.ride > 0) { S.ride -= dt; want *= 1.75; } if (!SEA && S.next === 2 && S.d < CREEK + 9) { want = Math.min(want, 5); S.lane = 0; }
     S.slow = Math.max(0, S.slow - dt / 1.3); want *= 1 - .72 * S.slow; S.v += (want - S.v) * Math.min(1, dt * 5);
     // the first time she meets each kind of obstacle, time nearly stops until she does the right move
     if (S.hint && S.hint.done) endHint(); // she waited until it was behind her
-    if (!S.hint) { const o = obs.find(q => q.need !== 'dodge' && !q.done && q.d - q.half > S.d && q.d - q.half - S.d < clear[q.need] + .4); if (o && !seen.has(o.need) && (o.need === 'steer' ? o.lane === S.lane : o.need === 'beam' ? o.lane !== S.lane : o.wide || Math.abs(o.lat - S.lat) < 1.4)) { S.hint = o; on.hint && on.hint(o.need, ['steer', 'beam'].includes(o.need) ? Math.sign((openLanes(o)[0] || 0) - S.lane) || 1 : 1); } }
+    if (!S.hint) { const o = obs.find(q => q.need !== 'dodge' && q.need !== 'gift' && !q.done && q.d - q.half > S.d && q.d - q.half - S.d < clear[q.need] + .4); if (o && !seen.has(o.need) && (o.need === 'steer' ? o.lane === S.lane : o.need === 'beam' ? o.lane !== S.lane : o.wide || Math.abs(o.lat - S.lat) < 1.4)) { S.hint = o; on.hint && on.hint(o.need, ['steer', 'beam'].includes(o.need) ? Math.sign((openLanes(o)[0] || 0) - S.lane) || 1 : 1); } }
     const f = S.hint ? .04 : 1, before = S.d; moveObs(dt * f); S.d += S.v * dt * f; S.walk += S.v * dt * (S.hint ? .25 : 1) * 1.55;
     if (S.y > 0 || S.vy > 0) { S.y += S.vy * dt; S.vy -= GRAV * dt; if (S.y <= 0) { S.y = 0; S.vy = 0; } } S.duck = Math.max(0, S.duck - dt);
     for (const o of obs) { if (S.mode !== 'run') break; if (o.done || S.d < o.d - o.half) continue;
       if (o.need === 'beam') { if (!o.hit && S.d < o.d + o.half && ((Math.abs(S.lat - o.lat) > 1.15 && S.y < .3) || (o.gap && Math.abs(S.d - o.d) < .9 && S.y < .15))) bump(o); if (S.d > o.d + o.half) o.done = true; continue; }
-      if (o.kind === 'tip' || o.kind === 'wind') { o.done = true; if (S.lane === o.lane) bump(o); else { S.lane += o.lane; on.hop && on.hop('steer'); } continue; }
-      o.done = true; const near = Math.abs(S.lat - o.lat), inLane = o.kind === 'geyser' ? near < 1.25 && o.hot : o.wide || near < (o.fly ? 1.7 : 1.25); if (!inLane) continue;
-      if (o.need === 'jump' ? S.y < .45 : o.need === 'duck' ? S.duck <= 0 : o.kind === 'puddle' ? S.y < .3 : o.kind === 'possum' ? S.y < .55 : o.kind === 'nut' || o.kind === 'stone' ? S.y < 1.1 : S.y < 1.45) bump(o); }
+      if (o.need === 'gift') { o.done = true; if (Math.abs(S.lat - o.lat) > 1.45) continue; o.hit = true; if (o.kind === 'ring') { world.extra(1); burst(place(o.d, o.lat, 1.7), ['#ffffff', '#bff6ff', '#ff9ad8'], 7, 1.5); } else { S.ride = 45 / (SPEED * 1.75) + .2; o.gone = true; S.lane = 0; on.hop && on.hop('steer'); burst(place(o.d, o.lat, 1.4), ['#ffffff', '#bff6ff', '#ffd84d'], 14, 3); } continue; }
+      if (o.kind === 'tip' || o.kind === 'wind' || o.kind === 'push') { o.done = true; if (S.lane === o.lane) bump(o); else { S.lane += o.lane; on.hop && on.hop('steer'); } continue; }
+      o.done = true; const near = Math.abs(S.lat - o.lat), inLane = o.kind === 'geyser' || o.kind === 'clam' ? near < 1.25 && o.hot : o.wide || near < (o.fly ? 1.7 : 1.25); if (!inLane) continue;
+      if (o.need === 'jump' ? S.y < .45 : o.need === 'duck' ? S.duck <= 0 : o.kind === 'puddle' ? S.y < .3 : o.kind === 'crab' ? S.y < .7 : o.kind === 'possum' ? S.y < .55 : o.kind === 'nut' || o.kind === 'stone' ? S.y < 1.1 : S.y < 1.45) bump(o); }
     gems.forEach(g => { if (g.on && g.d > before - 1 && g.d < S.d + .9 && Math.abs(g.lat - S.lat) < 1.2 && Math.abs(g.y - (S.y + .95)) < 1.25) { g.on = false; S.gems++; burst(place(g.d, g.lat, g.y), [g.c, '#ffffff'], 4, 1.5); on.gem && on.gem(S.gems, world.total); } });
+    if (opts.sample && S.d > FORKS[0].end + 4) { S.mode = 'end'; S.v = 0; S.joy = 1.6; on.sampleEnd && on.sampleEnd(); return; }
     if (fork && S.mode === 'run' && S.d >= target - .05) { S.d = target; S.mode = 'fork'; S.atFork = true; S.v = 0; S.y = 0; S.lane = 0; S.wait = 1.2; if (S.hint) endHint(); on.fork && on.fork(fork.i, { left: fork.way[-1], right: fork.way[1] }); }
     else if (S.mode === 'run' && S.d >= target - .05) { S.atFork = false; S.d = target; S.mode = 'stop'; S.v = 0; S.y = 0; S.lane = [0, -1, 0, -1][S.next]; if (S.hint) endHint(); on.station && on.station(S.next); }
   }
@@ -500,10 +592,15 @@ function draw(dt) {
   rig.position.y = going * Math.abs(Math.sin(S.walk)) * .12 + (1 - going) * Math.sin(t * 2.2) * .015; rig.rotation.x = air ? clamp(-S.vy * .045, -.4, .4) * -1 : 0; rig.rotation.z = S.mode === 'faint' ? Math.min(1.35, (1.5 - S.wait) * 3) : S.tumble > 0 ? Math.sin(S.tumble * 30) * .16 : 0;
   rig.scale.y += ((dk ? .62 : 1) - rig.scale.y) * Math.min(1, dt * 14);
   legs.forEach((l, i) => { l.rotation.x = air ? (i < 2 ? -.9 : .9) : Math.sin(S.walk * 1.6 + l.userData.phase) * .75 * going; });
-  neck.rotation.x = going * Math.sin(S.walk * 1.6) * .06 + (dk ? .35 : 0); head.rotation.z = S.think ? Math.sin(t * 1.4) * .1 + .12 : 0; head.rotation.y = S.mode === 'stop' ? Math.sin(t * .7) * .15 : 0;
+  if (SEA) { // she swims: a little above the sand, nose up or down as she rises or dives, legs paddling
+    S.dive += (dk - S.dive) * Math.min(1, dt * 11); const ride = S.ride > 0, up = clamp(S.vy * .05, -.4, .5) * (air ? 1 : 0); uni.position.y += .72 + Math.sin(t * 2.1) * .1 - S.dive * .95 + (ride ? .55 : 0); rig.position.y = 0; rig.scale.y += ((1 - .2 * S.dive) - rig.scale.y) * Math.min(1, dt * 14); rig.rotation.x = up - S.dive * .16 - going * .1;
+    legs.forEach((l, i) => { l.rotation.x = ride ? (i < 2 ? -.7 : .6) : Math.sin(t * (going ? 8 : 2.6) + l.userData.phase) * (going ? .6 : .25) + (i < 2 ? -.25 : .35) * going; });
+    if (rider) { rider.group.visible = ride || S.ride > -.6; if (rider.group.visible) { rider.anim(t * 1.4); rider.group.position.copy(uni.position); rider.group.position.y -= .1 + (ride ? 0 : (-S.ride) * 3); rider.group.rotation.y = uni.rotation.y; } if (S.ride <= 0 && S.ride > -.6) S.ride -= dt; }
+  }
+  neck.rotation.x = (SEA ? -S.dive * 1.05 : 0) + going * Math.sin(S.walk * 1.6) * .06 + (dk ? .35 : 0); head.rotation.z = S.think ? Math.sin(t * 1.4) * .1 + .12 : 0; head.rotation.y = S.mode === 'stop' ? Math.sin(t * .7) * .15 : 0;
   tail.rotation.y = Math.sin(t * (going ? 7 : 2.4)) * (going ? .16 : .22); tail.rotation.x = -.25 * going; wings.forEach(w => { w.rotation.z = w.userData.k * (air ? Math.sin(t * 22) * .45 + .25 : Math.sin(t * 3) * .08); });
   // gems, flags, friends, fire
-  flags[0].visible = S.d < 11.5; uni.visible = !(S.safe > 0 && S.mode === 'run' && Math.sin(t * 34) > .35); obs.forEach(o => { if (!o.kick) o.m.visible = o.d - S.d > (['rope', 'tyre', 'root', 'vine', 'arch'].includes(o.kind) ? -2.5 : -14) && o.d - S.d < (NIGHT ? 76 : 130) && !(o.gone); });
+  flags[0].visible = S.d < 11.5; uni.visible = !(S.safe > 0 && S.mode === 'run' && Math.sin(t * 34) > .35); obs.forEach(o => { if (!o.kick) o.m.visible = o.d - S.d > (['rope', 'tyre', 'root', 'vine', 'arch', 'garland'].includes(o.kind) ? -2.5 : -14) && o.d - S.d < (NIGHT ? 76 : SEA ? 92 : 130) && !(o.gone); });
   gems.forEach((g, i) => { if (g.on && Math.abs(g.d - S.d) > 70) return; place(g.d, g.lat, g.y + Math.sin(t * 2.4 + g.d) * .09 - g.lat * rollAt(g.d), dummy.position); dummy.rotation.set(0, t * 2 + g.d, 0); dummy.scale.setScalar(g.on ? 1 : 0); dummy.updateMatrix(); gemMesh.setMatrixAt(i, dummy.matrix); }); gemMesh.instanceMatrix.needsUpdate = true;
   flags.forEach(b => b.children.forEach(c => { if (c.userData.flag !== undefined) c.rotation.x = Math.sin(t * 3 + c.userData.flag) * .3; }));
   Object.values(friends).forEach(f => { f.group.visible = Math.abs(f.d - S.d) < 110; if (!f.group.visible) return; const q = Math.sin(t * 2.6 + f.wob), j = S.joy > 0 ? Math.abs(Math.sin(S.joy * 7 + f.wob)) * .5 : 0, p = f.group.position; p.y = f.y + j; f.group.rotation.y = Math.atan2(p.x - cam.position.x, p.z - cam.position.z); f.body.scale.y = 1 + q * .014; f.head.rotation.z = Math.sin(t * .8 + f.wob) * .07; f.tail.rotation.y = Math.sin(t * 2.4 + f.wob) * .22; f.wings.forEach(w => { w.rotation.z = w.userData.k * (j ? .5 + Math.sin(t * 24) * .4 : .05 + q * .04); }); f.blink(t + f.wob); f.face(S.joy > 0 ? 'glad' : ''); });
@@ -512,9 +609,9 @@ function draw(dt) {
   items.forEach(p => { p.t += dt; const k = clamp(p.t / .7, 0, 1); p.m.position.lerpVectors(p.a, p.b, k); p.m.position.y += Math.sin(k * Math.PI) * 1.4; const s = 1.15 * (1 - k * .55); p.m.scale.set(s, s, 1); if (k >= 1) p.m.visible = false; }); pack.scale.setScalar(1 + (items.some(p => p.t > .6 && p.t < .85) ? .12 : 0));
   if (bar.userData.open) bar.rotation.z += (1.25 - bar.rotation.z) * Math.min(1, dt * 4);
   bits.forEach(m => { const u = m.userData; if (!m.visible) return; u.t += dt; u.v.y -= 9 * dt; m.position.addScaledVector(u.v, dt); m.scale.setScalar(Math.max(.01, 1 - u.t / .9)); if (u.t > .9) m.visible = false; });
-  drawRoutes(t, dt);
+  drawRoutes(t, dt); if (SEA) drawSea(t, dt);
   // evening comes as she nears the campfire
-  const e = NIGHT ? 1 : smooth(STOPS[2] + 10, STOPS[3] - 8, S.d); { const u = dome.userData.u; u.top.value.lerpColors(DAY.sky, DUSK.sky, e); u.low.value.lerpColors(DAY.low, DUSK.low, e); u.glow.value.lerpColors(DAY.sunGlow, DUSK.sunGlow, e); scene.fog.color.copy(mist.copy(u.low.value).lerp(u.top.value, NIGHT ? .35 : .12)); dome.position.copy(cam.position); scene.environmentIntensity = mix(DAY.air, DUSK.air, e); K.time.value = t; U.blink(t); U.face(S.joy > 0 ? 'glad' : ''); hornGlow.material.opacity = (NIGHT ? .75 : .15 + .5 * e) + .1 * Math.sin(t * 3); } hemi.intensity = mix(DAY.hemi, DUSK.hemi, e); if (NIGHT) hemi.color.setRGB(.62, .7, 1); else hemi.color.setRGB(1 - .22 * e, 1 - .3 * e, 1); sun.intensity = mix(DAY.sun, DUSK.sun, e); sun.color.lerpColors(DAY.sunC, DUSK.sunC, e); starMat.opacity = e; clouds.children.forEach(c => { c.material.opacity = NIGHT ? .1 : .92 - e * .3; c.material.color.setRGB(1, 1 - .3 * e, 1 - .22 * e); }); { const f = wayAt(S.d) === 'tunnel' && FORKS[0], k = f ? smooth(f.from - 3, f.from + 9, S.d) * (1 - smooth(f.to - 12, f.to, S.d)) : 0; if (!NIGHT) { hemi.intensity *= 1 - .55 * k; sun.intensity *= 1 - .9 * k; scene.environmentIntensity *= 1 - .6 * k; horn.intensity = 30 * k; } } glow.intensity = (S.d > STOPS[2] ? e : 0) * (7 + 9 * fireSize) * (1 + Math.sin(t * 11) * .06);
+  const e = SEA ? 0 : NIGHT ? 1 : smooth(STOPS[2] + 10, STOPS[3] - 8, S.d); { const u = dome.userData.u; u.top.value.lerpColors(DAY.sky, DUSK.sky, e); u.low.value.lerpColors(DAY.low, DUSK.low, e); u.glow.value.lerpColors(DAY.sunGlow, DUSK.sunGlow, e); scene.fog.color.copy(mist.copy(u.low.value).lerp(u.top.value, NIGHT ? .35 : .12)); dome.position.copy(cam.position); scene.environmentIntensity = mix(DAY.air, DUSK.air, e); K.time.value = t; U.blink(t); U.face(S.joy > 0 ? 'glad' : ''); hornGlow.material.opacity = (NIGHT ? .75 : .15 + .5 * e) + .1 * Math.sin(t * 3); } hemi.intensity = mix(DAY.hemi, DUSK.hemi, e); if (NIGHT) hemi.color.setRGB(.62, .7, 1); else hemi.color.setRGB(1 - .22 * e, 1 - .3 * e, 1); sun.intensity = mix(DAY.sun, DUSK.sun, e); sun.color.lerpColors(DAY.sunC, DUSK.sunC, e); starMat.opacity = e; clouds.children.forEach(c => { c.material.opacity = NIGHT ? .1 : .92 - e * .3; c.material.color.setRGB(1, 1 - .3 * e, 1 - .22 * e); }); { const f = wayAt(S.d) === 'tunnel' && FORKS[0], k = f ? smooth(f.from - 3, f.from + 9, S.d) * (1 - smooth(f.to - 12, f.to, S.d)) : 0; if (!NIGHT) { hemi.intensity *= 1 - .55 * k; sun.intensity *= 1 - .9 * k; scene.environmentIntensity *= 1 - .6 * k; horn.intensity = 30 * k; } } glow.intensity = (S.d > STOPS[2] ? e : 0) * (7 + 9 * fireSize) * (1 + Math.sin(t * 11) * .06);
   // camera: behind while running, to the front and side at a stop
   const s = STOPS[Math.min(3, S.next)], k = smooth(0, 1, S.stopK), end = S.next === 3;
   const roof = ['tunnel', 'falls'].includes(wayAt(S.d)) ? (f => smooth(f.from - 6, f.from + 5, S.d) * (1 - smooth(f.to + 2, f.to + 10, S.d)))(FORKS[0]) : 0;
@@ -539,7 +636,7 @@ function frame(now) { raf = requestAnimationFrame(frame); const ms = last ? now 
 function step(dt, n) { for (let i = 0; i < (n || 1); i++) update(dt); draw(dt); }
 
 const world = {
-  S, STOPS, obs, gems, forks: FORKS, get total() { return count() + bonus; }, speed: SPEED, input, step, upd: update, dr: draw, panel: false, panelShift: .2,
+  S, STOPS, scene, obs, gems, forks: FORKS, get total() { return count() + bonus; }, speed: SPEED, input, step, upd: update, dr: draw, panel: false, panelShift: .2,
   go() { if (S.mode === 'stop') { S.next++; } S.mode = 'run'; world.panel = false; S.think = 0; },
   choose(a) { const f = FORKS.find(q => !q.took); if (S.mode !== 'fork' || !f) return ''; const k = a === 'left' ? -1 : 1; f.took = side = k; obs.push(...f['obs' + k]); obs.sort((x, y) => x.d0 - y.d0); f['gems' + k].forEach(g => { g.on = true; }); S.mode = 'run'; world.panel = false; return f.way[k]; },
   think(v) { S.think = v ? 1 : 0; }, joy() { S.joy = 1.6; burst(v1.copy(uni.position).setY(2.4), ['#ffd84d', '#ff8fc8', '#a66bff', '#6be0a0'], 18, 4); },

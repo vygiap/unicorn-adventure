@@ -883,6 +883,13 @@ SCOUT.trails = {
       ['A raft slides from side to side. Wait for it, then step on.','Tall ferns keep this path cool and shady.','Pip stood on something that moved, but it was not an animal.','Pip was hot, so he chose the way with the most shade.']],
    3:[['What looks like a floating log in this swamp may have eyes and teeth.','Watch your step among the ferns, where furry sleepers block the track.','Pip thought he saw a log, until it blinked at him.','Pip stepped around something furry instead of jumping over something scaly.'],
       ['The boardwalk stops at the water, so you will need good timing to catch the raft.','Vines hang across this leafy track like green curtains.','Pip could not go on until the raft had drifted back to him.','Pip pushed through the leaves and never needed to cross any water.']]}],
+  reef: [{ways:['coral','current'],
+   1:[['Swim past the pink and red coral.','The water runs fast. Hang on!','Pip went slowly. He saw a fish pop up and say hello.','Whoosh! Pip did not have to kick his legs at all.'],
+      ['Clownfish hide in here.','Swim with the big green turtles.','Pip saw some orange and white stripes.','Pip saw shells, but they had legs and a head!']],
+   2:[['Swim under the coral arches and look for clownfish.','A fast stream of warm water flows along here.','Pip had to bend down, and then he saw something orange hide.','Pip stopped swimming, but he still moved very fast.'],
+      ['It is crowded here, so take care not to bump the coral.','Sea turtles use this stream to travel without getting tired.','Pip kept his paws close to his sides and swam slowly.','Pip overtook somebody who carries a house on its back.']],
+   3:[['Every colour of the rainbow grows in this quiet garden, although nobody planted it.','Turtles save their energy here, because the ocean does the work for them.','Pip thought he was looking at flowers, until one of them closed.','Pip lost his hat, and the water carried it away before he could turn around.'],
+      ['Look closely at the waving arms, because somebody small may be peeping out.','Stay in the middle, or the rushing water will sweep you to the side.','Pip played hide-and-seek with someone wearing orange and white.','Pip leaned hard to the left, but he was still pushed to the right.']]}],
   rocky: [{ways:['canyon','tunnel'],
    1:[['Run in the gap. The rocks go up and up!','It is black in the tunnel. Bats hang from the top.','Pip could see the sky, but the rocks on each side were very tall.','Pip could not see the sun or the sky.'],
       ['Big round rocks roll down this path.','Pink and blue rocks shine in the dark.','Pip had to jump out of the way. A big rock came at him!','Pip did not need a lamp. The rocks lit up the path.']],
@@ -897,6 +904,11 @@ SCOUT.trails = {
       ['Orange and blue pools bubble beside this path. They are too hot to touch.','The bridge swings when the wind blows.','Pip wanted a swim, but the water was much too hot.','Pip felt as if he was on a swing.']],
    3:[['Between each burst of steam there is just enough time to dash past.','Lean against the tilt, or this old bridge will slide you to the edge.','Pip counted slowly, waited for the hissing to stop, and then he ran.','Pip moved to the left each time the ropes on the right dipped.'],
       ['Deep under these colourful pools, hot rocks heat the water until it boils.','Only ropes and planks lie between you and the valley below.','Pip could have cooked an egg beside the track.','A bird flew past, and Pip was surprised that it was underneath him.']]}]},
+ // Reef Trail 1: who is hiding? [clue, [the animal, two others]]
+ sea: {
+  1:[['I have a hard shell on my back. I swim with my flippers.',['sea turtle','dolphin','crab']],['I am orange with white stripes. I live in soft, wavy arms.',['clownfish','stingray','sea turtle']],['I am as flat as a mat. I have a long, thin tail.',['stingray','whale','crab']],['I have two big claws. I run to the side, not to the front.',['crab','seahorse','dolphin']],['I am very, very big. I sing songs in the sea.',['whale','clownfish','crab']]],
+  2:[['People think I am a fish, but I must swim up to breathe. I leap out of the waves with my family.',['dolphin','stingray','clownfish']],['My body is as flat as a pancake, so I can hide under the sand.',['stingray','sea turtle','whale']],['When I am scared, I fill up with water like a balloon. Then I am too big to eat!',['pufferfish','crab','seahorse']],['I am a slow swimmer, so I hold on to the sea grass with my curly tail.',['seahorse','stingray','dolphin']],['I live in the sea, but I dig a nest on the beach for my eggs.',['sea turtle','whale','clownfish']]],
+  3:[['Stinging arms keep other fish away from my home, but they never hurt me.',['clownfish','pufferfish','sea turtle']],['In my family, the father carries the eggs in his pouch until they hatch.',['seahorse','stingray','whale']],['When my shell gets too tight, I climb out of it and wait for the new one to go hard.',['crab','sea turtle','seahorse']],['I travel thousands of kilometres every year, and my song carries far across the ocean.',['whale','dolphin','pufferfish']],['Although I seem to fly, I have never left the water. My wings carry me just above the sand.',['stingray','sea turtle','dolphin']]]},
  // tap the steps in order
  order: {
   1:[['First, get in the boat.','Next, pick up the paddle.','Last, row to the big rock.'],['The egg sat in the nest.','Crack! The egg split.','Out came a wet little chick.'],['Pip sat on a log.','The log went crack!','Pip fell in the mud.'],['Splash dug a hole.','She put a seed in the hole.','Then a green plant came up.']],
@@ -940,6 +952,9 @@ SCOUT.trails = {
   order:'The steps are all mixed up. Tap them in order to open the gate.', facts:'Read this page. Then say if each line is true or not true.', gap:'A word has blown away! Which word fits?', who:'Someone has the key to the hidden bridge. Read the clues. Who is it?', story:'Come and sit by the campfire. Read the story, then answer two questions.',
   orderNo:'Not yet. Look for what must come before it.', factsNo:'Look back at the page.', bridgeOut:'The hidden bridge is glowing! Over we go!', chest:'You read that so well! The treasure chest is open!',
   creekFire:'You made it to the campfire! You finished Creek Trail.', rockyFire:'You made it to the campfire! You finished Rocky Trail.', creekBadge:'You earned the Creek Trail badge!', rockyBadge:'You earned the Rocky Trail badge!',
+  reefStart:'Welcome to Reef Trail! Put on your bubble helmet. We are going under the sea!', reefWho:'Someone is hiding in the reef. Read the clue. Who am I?', reefBar:'You found me! The way is open!',
+  swimUp:'Tap to swim up!', diveDown:'Swipe down to dive!', goCoral:'Into the coral garden!', goCurrent:'Hold on! Into the turtle current!',
+  stingray:'A stingray! Swim up and over!', puffer:'Pufferfish! Swim around!', turtle:'Slow turtles! Swim around them!', clam:'Giant clams! Go when they shut!', crab:'A crab is going past!', push:'The water is pushing! Swim the other way!', ring:'Bubble rings! Swim through them!', dolphin:'Catch a ride on the dolphin!',
   goLily:'Hop onto the lily pads!', goSwamp:'Into the crocodile swamp!', goCanyon:'Into the windy canyon!', goSteam:'Off to the steamy springs!',
   croc:'A crocodile! Jump!', raft:'Get onto the raft!', pad:'Some lily pads are missing! Go around!', padj:'No lily pads! Jump!', boulder:'A boulder! Get out of its way!', stone:'Rocks are falling! Keep off the circles!', emu:'An emu is racing past!', geyser:'Hot steam! Go around!', wind:'A strong wind! Move the other way!' }
 };
@@ -1189,6 +1204,7 @@ function speechList(){
   Object.values(X.say).forEach(s => line(s, 'say')); T3.forEach(t => {
    X.order[t].flat().forEach(s => line(s, 'creek')); X.bridge[t].forEach(s => line(s, 'creek')); X.who[t].forEach(w => { line(w[0], 'rocky'); line(w[1][0], 'rocky'); });
    X.gap[t].forEach(g => { line(g[0].replace('___', g[1][0]), 'rocky'); g[1].forEach(w => add(wkey(w), wkey(w).slice(2), 'more-trail')); });
+   X.sea[t].forEach(w => { line(w[0], 'reef'); w[1].forEach(q => line(q, 'reef')); }); X.turns.reef.forEach(f => f[t].flat().forEach(s => line(s, 'reef')));
    ['creek', 'rocky'].forEach(c => { X.turns[c].forEach(f => f[t].flat().forEach(s => line(s, c))); X.facts[c][t].forEach(f => { line(f[0], c); f[1].forEach(q => line(q[0], c)); }); X.story[c][t].forEach(s => { line(s[0], c); [s[1], s[2]].forEach(q => { line(q[0], c); line(q[1][0], c); }); }); }); }); }
  const cp = s => { addT(s, 'more-camp'); addWords(s); };
  Object.values(CAMP.say).forEach(cp); Object.values(CAMP.things).forEach(t => { cp(t[0]); t[3].forEach(cp); }); cp(CAMP.stable[0]); CAMP.build.flat().forEach(cp); CAMP.tools.forEach(cp);
