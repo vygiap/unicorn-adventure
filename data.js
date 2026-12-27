@@ -300,7 +300,15 @@ const ORDERS = {
  'The brave Scouts climbed slowly over the slippery rocks.':['The brave Scouts slowly climbed over the slippery rocks.'],
  'We cooked damper on a stick at the campfire.':['We cooked damper on the stick at a campfire.'],
  'Always tell a grown-up before you leave the camp.':['Always tell the grown-up before you leave a camp.'],
- 'Hoot heard a possum climbing on the tent roof.':['Hoot heard the possum climbing on a tent roof.']};
+ 'Hoot heard a possum climbing on the tent roof.':['Hoot heard the possum climbing on a tent roof.'],
+ 'Put on your gloves before you go outside.':['Put your gloves on before you go outside.'],
+ 'Everyone cheered when I blew out the candles.':['Everyone cheered when I blew the candles out.'],
+ 'I read my book while Mum cooked dinner.':['I cooked dinner while Mum read my book.'],
+ 'I can see the moon and stars.':['I can see stars and the moon.'],
+ 'We played on the beach all day.':['We played all day on the beach.'],
+ 'Ember is small but she can fly very high.':['Ember can fly very high but she is small.'],
+ 'The tortoise was slow but he never gave up.':['The tortoise never gave up but he was slow.'],
+ 'The tent is big and green.':['The tent is green and big.']};
 // questions that were reworded, so that missed ones can still come back: old words, new words
 const REWORDED = {'The tents are by the big log.':'We want to find the tents. They are by the big log.','Pip left his red hat at the pond.':'We want to find Pip\'s hat. He left it at the pond.','Hoot is up in the tree. Pip is on the rock.':'Hoot and Clover are up in the tree. Pip is on the rock.','Pip cannot lift it. ___':'Mum cannot lift it. ___','I have pages, but I am not a tree.':'I have a spine, but I am not an animal.','He looks sad':'He still looks a bit sad'};
 
@@ -985,7 +993,7 @@ SCOUT.trails = {
  // the missing word: [sentence with ___, [the word that fits, look-alikes and near misses]]
  gap: {
   1:[['The rock is too ___ to pick up.',['big','bag','bit']],['We went up to the ___ of the hill.',['top','tap','stop']],['Ember ___ up the path.',['ran','run','rain']],['The emu has two long ___.',['legs','leg','logs']],['It is hot, so I will sit in the ___.',['shade','sheep','shape']],['Mum cannot lift it. ___ needs help.',['She','He','They']],['I got a ___ in my sock.',['stone','stand','store']],['We ___ see the camp from here.',['can','car','cat']]],
-  2:[['The path was so ___ that we held the rope.',['steep','steam','sleep']],['Blue ___ over the canyon yesterday.',['flew','flies','flower']],['Pip drank some water ___ he was thirsty.',['because','but','so']],['The Scouts carried ___ own bags.',['their','there','they']],['This rock is ___ than that one.',['smoother','smooth','smoothly']],['Drink some water ___ you start to climb.',['before','below','because']],['The boulder rolled down the hill very ___.',['quickly','quietest','quick']],['The wind is ___ through the gap.',['blowing','blew','blow']]],
+  2:[['The path was so ___ that we held the rope.',['steep','steam','sleep']],['Blue ___ over the canyon yesterday.',['flew','flies','flower']],['Pip drank some water ___ he was thirsty.',['because','but','so']],['The Scouts carried ___ own bags.',['their','there','they']],['This rock is ___ than that one.',['smoother','smooth','smoothly']],['Drink some water ___ you start to climb.',['before','below','behind']],['The boulder rolled down the hill very ___.',['quickly','quietest','quick']],['The wind is ___ through the gap.',['blowing','blew','blow']]],
   3:[['___ it was windy, Ember kept climbing.',['Although','But','So']],['The cliff was dangerous, so we walked ___.',['carefully','careless','careful']],['Hoot has never ___ such a deep canyon.',['seen','saw','sees']],['We will turn back ___ the storm gets closer.',['if','so','but']],['Neither Pip ___ Clover wanted to look down.',['nor','not','and']],['The echo was so clear that it ___ like a real voice.',['sounded','surrounded','shouted']],['Of all the rocks, this one is the ___.',['heaviest','heavier','heavy']],['The Scouts were proud of ___ for reaching the top.',['themselves','himself','itself']]]},
  // who has the key to the hidden bridge? [clues, [the answer, two others]]
  who: {
@@ -1470,6 +1478,6 @@ function speechList(){
  return items;
 }
 
-return {VERSION: 14, TORCH, DETECT, MATH, ORDERS, REWORDED, TALES, sents, nkey, SILLY2, SILLY3, OPPOSITES, FEED2, RHYME_WORDS, norm, wkey, tkey, SND, WORDS, TILE_POOL, SIGHT, RIDDLES, PATHS, BUILD, EXTRA_TILES, PLACE, READTEST, OWN, KNOWN, NAMES, SCENES, FRIENDS, TREASURES, CHAPTERS, P, PRAISE, FUNNY, HELPER, ISPY_CLUES, FOODS, FEED_CLUES, BRANCH, LOOK, RHYMES, SILLY, SCOUT, CAMP, HOUSE, speechList};
+return {VERSION: 15, TORCH, DETECT, MATH, ORDERS, REWORDED, TALES, sents, nkey, SILLY2, SILLY3, OPPOSITES, FEED2, RHYME_WORDS, norm, wkey, tkey, SND, WORDS, TILE_POOL, SIGHT, RIDDLES, PATHS, BUILD, EXTRA_TILES, PLACE, READTEST, OWN, KNOWN, NAMES, SCENES, FRIENDS, TREASURES, CHAPTERS, P, PRAISE, FUNNY, HELPER, ISPY_CLUES, FOODS, FEED_CLUES, BRANCH, LOOK, RHYMES, SILLY, SCOUT, CAMP, HOUSE, speechList};
 })();
 if (typeof module !== 'undefined') module.exports = D;

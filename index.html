@@ -466,7 +466,7 @@ button.w:active,button.w.hl{background:#ffe680}
 {
 // The same number is in data.js. Just after an update an iPad can hold the new page and an old data.js, so then all the
 // scripts are fetched again before the game starts. Raise both numbers with every release (see tools/README.md).
-const VERSION=14,SAME=D.VERSION===VERSION;
+const VERSION=15,SAME=D.VERSION===VERSION;
 if(!SAME){let again=false;try{again=sessionStorage.getItem('fresh')!==String(VERSION);sessionStorage.setItem('fresh',VERSION)}catch(e){}
 if(again){Promise.all(['./','data.js','characters.js','camp.js','log.js','scouts.js','sea3d.js','kit3d.js','story3d.js','three-2.min.js'].map(f=>fetch(f,{cache:'reload'}))).catch(()=>{}).then(()=>location.reload());throw new Error('Fetching the new version')}}
 // the play log (log.js); without that file the game plays on and keeps no log
@@ -1123,11 +1123,13 @@ if(found.size===pool.length){earn(2);flyStar(b);later(()=>sfx('fanfare'),300);pl
 else later(()=>{[x,y].forEach(j=>el(j).classList.remove('up'));open=[];busy=false},1400)}},'.card2:not(.up)',15000);
 play([Tx(line)])}
 const SPOTS=[[24,6],[47,3],[71,8],[31,40],[47,34],[63,41]];
+// pictures that have two names, such as jet and plane, are not fair when she has to hear the first sound
+const TWO_NAMES=['jet','king','cube','hen','rose'];
 function ispyGame(next){const L=lvl('stones');const easy=L<=2;let r=0;
 const firstOf=w=>toks(w).filter(Boolean)[0];
 const round=()=>{if(r>=3){earn(2);return next()}
 let target,items,voice,text;
-if(easy){const all=[...D.WORDS[1],...D.WORDS[2]].filter(w=>{const t=firstOf(w);return t&&t.g.length===1&&D.SND[t.k]});const w=pick(all),f=firstOf(w);const used=new Set([w[2]]),ds=[];
+if(easy){const all=[...D.WORDS[1],...D.WORDS[2]].filter(w=>{const t=firstOf(w);return !TWO_NAMES.includes(w[0])&&t&&t.g.length===1&&D.SND[t.k]});const w=pick(all),f=firstOf(w);const used=new Set([w[2]]),ds=[];
 shuffle(all).forEach(x=>{if(ds.length<5&&firstOf(x).g!==f.g&&D.SND[firstOf(x).k][0]!==D.SND[f.k][0]&&!used.has(x[2])){used.add(x[2]);ds.push(x[2])}});
 target=w[2];items=shuffle([w[2],...ds]);voice=[Tx(D.P.ispy),SN(f.k)];text=`<p class="say-t">${esc(D.P.ispy)}… <b class="bigl">${esc(f.g)}</b></p>`}
 else{const c=nextFrom('ispy',D.ISPY_CLUES);target=c[1];items=shuffle([c[1],...shuffle(D.ISPY_CLUES.filter(x=>x[1]!==c[1])).slice(0,5).map(x=>x[1])]);voice=[Tx(c[0])];text=`<div class="passage">${words(c[0])}</div>`}
@@ -1602,7 +1604,7 @@ hear:()=>{helped=true;play([Tx(it[0]),Tx(q[0])])},
 opt:b=>{if(done||b.disabled)return;if(b.dataset.v===q[1][0]){done=true;b.classList.add('right');sparkle(b);SW.think(false);armHint(null);n++;if(n<3){sfx('ok');const pr=pick(D.PRAISE);play([Tx(pr)]);feedback(true,pr,ask,1500)}else{SW.lightFire();scoutDone(!tries&&!helped&&!leaned(),'question',SAY[k+'Fire'],pick(D.PRAISE),'sstory'+k,it[0],!tries)}}
 else{tries++;miss++;b.disabled=true;sfx('no');SW.think(true);if(miss>=2){const g=[...document.querySelectorAll('.sc-panel .opt')].find(x=>x.dataset.v===q[1][0]);if(g)g.classList.add('glow')}play([Tx(miss>=2?q[1][0]:D.P.tryAgain)])}}});armHint('[data-a=hear]',22000)};
 ask();play([Tx(SAY.story)])}
-function scoutBag(){const t=tier(lvl('riddle')),n=t===1?3:4,CLASH=[['map','compass'],['socks','boots'],['coat','boots']];
+function scoutBag(){const t=tier(lvl('riddle')),n=t===1?3:4,CLASH=[['map','compass'],['socks','boots'],['coat','boots'],['map','torch']];
 const want=[];for(let i=0;i<n;i++){let g=0,b;do b=nextFrom('sbag',SCT.bag);while(want.includes(b)&&g++<9);if(!want.includes(b))want.push(b)}
 const bad=w=>CLASH.some(c=>c.includes(w)&&want.some(x=>x[0]!==w&&c.includes(x[0])));
 const others=shuffle([...shuffle(SCT.bag.filter(b=>!want.includes(b)&&!bad(b[0])).map(b=>b[1])).slice(0,t===1?2:3),...shuffle(SCT.notBag)]).slice(0,8-want.length);
