@@ -58,6 +58,10 @@ from the one behind the mystery. Run node tools/check_cases.js after any change:
 sums are right and that the proof words are in the text. The answers count in the statistics (detectNote in index.html) but move no level.
 Voice: more-detect.mp3 (shared lines and words), more-detect-a.mp3 (the first four cases) and more-detect-b.mp3 (the others), loaded only when needed.
 
-Under the sea: sea3d.js holds the sea animals, corals and water, and scouts.js uses it for the course "reef". So far Reef Trail has its
-first half only and shows on a private first-look page, where index.html is given window.FIRSTLOOK = 1 before data.js. Without that
-flag the course is not listed. The two-storey house (A.camp.home "house", myHouse() in index.html, drawings in camp.js) is hidden the same way.
+Under the sea: sea3d.js holds the sea animals, corals and water, and scouts.js uses it for the course "reef" (Reef Trail). It starts on a
+beach, goes under the water and comes up at a camp at sunset: shore(d) is the height of the sand and SURF the height of the water. Two
+forks (coral or current, sands or kelp) give four ways to camp. Stops: scoutSea, scoutBottle, scoutFacts, scoutStory2. Texts are in SCOUT
+in data.js (sea, trails.bottle, facts.reef, story.reef, turns.reef). Voice: more-trail-reef.mp3, more-trail-say2.mp3, more-trail2.mp3.
+Speeds: all trails have two, Explorer (2) and Star Ranger (4), in LEVELS in index.html. Older saves with 1 or 3 are moved to the nearest.
+Private try-out page: give index.html window.FIRSTLOOK = 1 before data.js. It opens on firstLook(), shows the pictures per second and
+keeps its own save. The two-storey house (A.camp.home "house", myHouse() in index.html, drawings in camp.js) shows only there.
