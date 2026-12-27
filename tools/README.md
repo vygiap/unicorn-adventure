@@ -65,11 +65,13 @@ in data.js (sea, trails.bottle, facts.reef, story.reef, turns.reef). Voice: more
 Speeds: all trails have two, Explorer (2) and Star Ranger (4), in LEVELS in index.html. Older saves with 1 or 3 are moved to the nearest.
 Private try-out page: give index.html window.FIRSTLOOK = 1 before data.js. It opens on firstLook(), shows the pictures per second and
 keeps its own save.
-Unicorn Builders (the two-storey house) shows only on that page so far. myHouse() in index.html, words and questions in HOUSE in data.js,
-drawings in camp.js (house, inside, plan, ruler, tiles, swab). A job is three questions of one kind (jobs) and earns one of three things
-from prizes. A room opens as soon as it has a list in prizes and a gift. The two levels are hread and hmaths. What she has is in A.camp.in:
-items and where they stand, and b (out = parts of the outside, jobs, left = things still to earn, own, two = second ones bought, job, offer).
-The lines are in speechList() for more-house.mp3, which is NOT recorded yet: until then the iPad's own voice reads them.
+Unicorn Builders (the two-storey house): Anna gets in with the house button in My camp. myHouse() in index.html, words and questions in
+HOUSE in data.js, drawings in camp.js (house, inside, plan, ruler, tiles, swab). She picks which of the four rooms to build next (open in b).
+A job is three questions of one kind (jobs) and earns one of three things from prizes[room]; six jobs finish the room (party, gift[room]).
+Question sets: 1 is the easiest and where everybody starts (levels hread and hmaths), 2 is end of Year 1, 3 is a step up; Challenge
+questions come from the next set. What she has is in A.camp.in: items and where they stand, and b (out = parts of the outside, open, jobs,
+left = things still to earn, own, two = second ones bought, job, offer, sea = presents from Reef Trail still to show).
+The voice is more-house.mp3, loaded with lazyAudio('house'). New or changed lines need a new file name (more-house2).
 
 Play log: log.js writes one line per answer, activity and trail into localStorage (ua-log:DATE, 60 days), and nothing leaves the iPad.
 The hooks in index.html start with PL. New questions that use pickMix, record() and scoutDone() are logged with no extra work; for
