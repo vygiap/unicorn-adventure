@@ -70,3 +70,10 @@ drawings in camp.js (house, inside, plan, ruler, tiles, swab). A job is three qu
 from prizes. A room opens as soon as it has a list in prizes and a gift. The two levels are hread and hmaths. What she has is in A.camp.in:
 items and where they stand, and b (out = parts of the outside, jobs, left = things still to earn, own, two = second ones bought, job, offer).
 The lines are in speechList() for more-house.mp3, which is NOT recorded yet: until then the iPad's own voice reads them.
+
+Play log: log.js writes one line per answer, activity and trail into localStorage (ua-log:DATE, 60 days), and nothing leaves the iPad.
+The hooks in index.html start with PL. New questions that use pickMix, record() and scoutDone() are logged with no extra work; for
+anything else worth knowing, such as a new thing in the house, call PL.note('house','sofa in the bedroom'). The Parents page shows a
+summary, and Copy report gives plain text to paste to Claude (made in report() in log.js, where each column is named).
+A line: k activity, l level, r 1 right first try / 0 miss / 'h' right with help, id the question, w wrong picks, a right answer if
+shown, s seconds to the first answer, h times she listened, n words tapped, c Challenge, o an old question that came back.
