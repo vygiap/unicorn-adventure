@@ -83,15 +83,15 @@ function blob(parts, size, res) {
   const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new T.BufferAttribute(nor, 3)); g.setAttribute('color', new T.BufferAttribute(rgb, 3)); g.setIndex(idx); g.userData.f = f; made.set(key, g); const copy = g.clone(); copy.userData = { f }; return copy;
 }
 // one lock of hair along a curve: thick in the middle, a point at the end, with fine grooves
-function lock(pts, r, colourOf, flat, sides, thin) {
-  const curve = new T.CatmullRomCurve3(pts.map(p => new T.Vector3(...p))), N = 18, M = sides || 10, fr = curve.computeFrenetFrames(N, false), pos = [], rgb = [], idx = [], v = new T.Vector3();
+function lock(pts, r, colourOf, flat, sides, thin, steps) {
+  const curve = new T.CatmullRomCurve3(pts.map(p => new T.Vector3(...p))), N = steps || 18, M = sides || 10, fr = curve.computeFrenetFrames(N, false), pos = [], rgb = [], idx = [], v = new T.Vector3();
   // thin: the direction in which a flat one, such as a feather, is thin
   if (thin) for (let i = 0; i <= N; i++) { const q = new T.Vector3(...thin); q.addScaledVector(fr.tangents[i], -q.dot(fr.tangents[i])).normalize(); fr.normals[i].copy(q); fr.binormals[i].crossVectors(fr.tangents[i], q); }
   for (let i = 0; i <= N; i++) { const t = i / N, c = colourOf(t), p = curve.getPoint(t), R = r * Math.pow(Math.sin(Math.PI * Math.min(1, .16 + t * .84)), .75) * (1 - .15 * t) + .002;
     for (let j = 0; j < M; j++) { const a = j / M * TAU + (thin ? 0 : t * 1.6), q = R * (1 + .1 * Math.cos(a * 4)); v.copy(p).addScaledVector(fr.normals[i], Math.cos(a) * q * (flat || .75)).addScaledVector(fr.binormals[i], Math.sin(a) * q); pos.push(v.x, v.y, v.z); const s = .93 + .1 * Math.cos(a * 4); rgb.push(c.r * s, c.g * s, c.b * s); if (i) { const b = (i - 1) * M, d = i * M, k = (j + 1) % M; idx.push(b + j, b + k, d + j, b + k, d + k, d + j); } } }
   const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new T.Float32BufferAttribute(rgb, 3)); g.setIndex(idx); g.computeVertexNormals();
   // the sides may come out inside out, depending on the curve: check with the first ring
-  const no = g.attributes.normal, mid = 9 * M, c0 = curve.getPoint(9 / N); v.set(pos[mid * 3], pos[mid * 3 + 1], pos[mid * 3 + 2]).sub(c0); if (v.x * no.getX(mid) + v.y * no.getY(mid) + v.z * no.getZ(mid) < 0) { for (let i = 0; i < idx.length; i += 3) { const s = idx[i]; idx[i] = idx[i + 1]; idx[i + 1] = s; } g.setIndex(idx); g.computeVertexNormals(); }
+  const no = g.attributes.normal, half = N >> 1, mid = half * M, c0 = curve.getPoint(half / N); v.set(pos[mid * 3], pos[mid * 3 + 1], pos[mid * 3 + 2]).sub(c0); if (v.x * no.getX(mid) + v.y * no.getY(mid) + v.z * no.getZ(mid) < 0) { for (let i = 0; i < idx.length; i += 3) { const s = idx[i]; idx[i] = idx[i + 1]; idx[i + 1] = s; } g.setIndex(idx); g.computeVertexNormals(); }
   return g;
 }
 const canvasTex = (w, h, draw) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = keep(new T.CanvasTexture(c)); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; return t; };
@@ -274,7 +274,7 @@ const groundTex = (marks, soften) => { const t = canvasTex(256, 256, (g, w) => {
 // what shiny things reflect: a small sky, made once for each renderer
 function surroundings(renderer, top, low, ground) { const s = new T.Scene(), g = new T.SphereGeometry(10, 24, 16); paint(g, (v, c) => { const y = v.y / 10; return y > 0 ? c.set(low).lerp(col(top), Math.pow(y, .6)) : c.set(low).lerp(col(ground), Math.pow(-y, .4)); }); const m = new T.MeshBasicMaterial({ vertexColors: true, side: T.BackSide }); s.add(new T.Mesh(g, m)); const p = new T.PMREMGenerator(renderer), r = p.fromScene(s, .03); p.dispose(); g.dispose(); m.dispose(); keep(r); return r.texture; }
 
-return { T, time, soft, onSkin, leafy, blob, lock, ball, tint, paint, merge, add, unicorn, FRIENDS, crown, tuft, bloom, toadstool, rock, leafMat, bladeMat, bloomMat, sky, puffTex, glowTex, halo, groundTex, canvasTex, surroundings, keep, grad, col, mix, smooth, clamp, pick, rnd,
+return { T, time, eyes, soft, onSkin, leafy, blob, lock, ball, tint, paint, merge, add, unicorn, FRIENDS, crown, tuft, bloom, toadstool, rock, leafMat, bladeMat, bloomMat, sky, puffTex, glowTex, halo, groundTex, canvasTex, surroundings, keep, grad, col, mix, smooth, clamp, pick, rnd,
   dispose() { trash.forEach(o => o.dispose()); trash.length = 0; } };
 }
 if (typeof module !== 'undefined') module.exports = createKit3D;

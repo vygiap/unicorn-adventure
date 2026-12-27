@@ -883,6 +883,20 @@ SCOUT.trails = {
       ['A raft slides from side to side. Wait for it, then step on.','Tall ferns keep this path cool and shady.','Pip stood on something that moved, but it was not an animal.','Pip was hot, so he chose the way with the most shade.']],
    3:[['What looks like a floating log in this swamp may have eyes and teeth.','Watch your step among the ferns, where furry sleepers block the track.','Pip thought he saw a log, until it blinked at him.','Pip stepped around something furry instead of jumping over something scaly.'],
       ['The boardwalk stops at the water, so you will need good timing to catch the raft.','Vines hang across this leafy track like green curtains.','Pip could not go on until the raft had drifted back to him.','Pip pushed through the leaves and never needed to cross any water.']]}],
+  reef: [{ways:['coral','current'],
+   1:[['Swim past the pink and red coral.','The water runs fast. Hang on!','Pip went slowly. He saw a fish pop up and say hello.','Whoosh! Pip did not have to kick his legs at all.'],
+      ['Clownfish hide in here.','Swim with the big green turtles.','Pip saw some orange and white stripes.','Pip saw shells, but they had legs and a head!']],
+   2:[['Swim under the coral arches and look for clownfish.','A fast stream of warm water flows along here.','Pip had to bend down, and then he saw something orange hide.','Pip stopped swimming, but he still moved very fast.'],
+      ['It is crowded here, so take care not to bump the coral.','Sea turtles use this stream to travel without getting tired.','Pip kept his paws close to his sides and swam slowly.','Pip overtook somebody who carries a house on its back.']],
+   3:[['Every colour of the rainbow grows in this quiet garden, although nobody planted it.','Turtles save their energy here, because the ocean does the work for them.','Pip thought he was looking at flowers, until one of them closed.','Pip lost his hat, and the water carried it away before he could turn around.'],
+      ['Look closely at the waving arms, because somebody small may be peeping out.','Stay in the middle, or the rushing water will sweep you to the side.','Pip played hide-and-seek with someone wearing orange and white.','Pip leaned hard to the left, but he was still pushed to the right.']]},
+   {ways:['sands','kelp'],
+   1:[['Rays nap in the sand here. Swim up!','The green kelp is tall. Go under it!','Pip saw flat things pop up from the sand.','Pip went in and out of long green plants.'],
+      ['Not much grows here. It is just sand.','Come and play with the seals.','Pip looked for a plant, but he did not see one.','Pip met a wet friend who can bark.']],
+   2:[['Stingrays hide under this sand, so look for their eyes.','Swim low, because the long leaves hang down.','Pip thought nobody was there, until the sand looked back at him.','Pip had to bend down again and again to get past the leaves.'],
+      ['This way is flat, wide and empty.','Seals play hide-and-seek between the tall plants.','Pip could see a long way, because nothing grew there.','Pip could not see far, but he heard somebody bark.']],
+   3:[['What looks like an empty desert may suddenly flap its wings.','Sunlight flickers through a forest that sways without any wind.','Pip was sure he was alone, until the ground beneath him moved.','Pip looked up at the treetops, although there was not a single tree.'],
+      ['Keep above the sea floor, where flat fish lie buried up to their eyes.','Sea dragons look so much like leaves that most swimmers never notice them.','Pip swam over something that was hiding under a blanket of sand.','Pip reached out to touch a leaf, and it swam away.']]}],
   rocky: [{ways:['canyon','tunnel'],
    1:[['Run in the gap. The rocks go up and up!','It is black in the tunnel. Bats hang from the top.','Pip could see the sky, but the rocks on each side were very tall.','Pip could not see the sun or the sky.'],
       ['Big round rocks roll down this path.','Pink and blue rocks shine in the dark.','Pip had to jump out of the way. A big rock came at him!','Pip did not need a lamp. The rocks lit up the path.']],
@@ -897,17 +911,31 @@ SCOUT.trails = {
       ['Orange and blue pools bubble beside this path. They are too hot to touch.','The bridge swings when the wind blows.','Pip wanted a swim, but the water was much too hot.','Pip felt as if he was on a swing.']],
    3:[['Between each burst of steam there is just enough time to dash past.','Lean against the tilt, or this old bridge will slide you to the edge.','Pip counted slowly, waited for the hissing to stop, and then he ran.','Pip moved to the left each time the ropes on the right dipped.'],
       ['Deep under these colourful pools, hot rocks heat the water until it boils.','Only ropes and planks lie between you and the valley below.','Pip could have cooked an egg beside the track.','A bird flew past, and Pip was surprised that it was underneath him.']]}]},
+ // Reef Trail 1: who is hiding? [clue, [the animal, two others]]
+ sea: {
+  1:[['I have a hard shell on my back. I swim with my flippers.',['sea turtle','dolphin','crab']],['I am orange with white stripes. I live in soft, wavy arms.',['clownfish','stingray','sea turtle']],['I am as flat as a mat. I have a long, thin tail.',['stingray','whale','crab']],['I have two big claws. I run to the side, not to the front.',['crab','seahorse','dolphin']],['I am very, very big. I sing songs in the sea.',['whale','clownfish','crab']]],
+  2:[['People think I am a fish, but I must swim up to breathe. I leap out of the waves with my family.',['dolphin','stingray','clownfish']],['My body is as flat as a pancake, so I can hide under the sand.',['stingray','sea turtle','whale']],['When I am scared, I fill up with water like a balloon. Then I am too big to eat!',['pufferfish','crab','seahorse']],['I am a slow swimmer, so I hold on to the sea grass with my curly tail.',['seahorse','stingray','dolphin']],['I live in the sea, but I dig a nest on the beach for my eggs.',['sea turtle','whale','clownfish']]],
+  3:[['Stinging arms keep other fish away from my home, but they never hurt me.',['clownfish','pufferfish','sea turtle']],['In my family, the father carries the eggs in his pouch until they hatch.',['seahorse','stingray','whale']],['When my shell gets too tight, I climb out of it and wait for the new one to go hard.',['crab','sea turtle','seahorse']],['I travel thousands of kilometres every year, and my song carries far across the ocean.',['whale','dolphin','pufferfish']],['Although I seem to fly, I have never left the water. My wings carry me just above the sand.',['stingray','sea turtle','dolphin']]]},
  // tap the steps in order
  order: {
   1:[['First, get in the boat.','Next, pick up the paddle.','Last, row to the big rock.'],['The egg sat in the nest.','Crack! The egg split.','Out came a wet little chick.'],['Pip sat on a log.','The log went crack!','Pip fell in the mud.'],['Splash dug a hole.','She put a seed in the hole.','Then a green plant came up.']],
   2:[['Find a flat place for the tent.','Lay the tent out on that flat place.','Push the poles in so the tent stands up.','Crawl inside your tent and have a rest.'],['A frog laid her eggs in the pond.','Tiny tadpoles wriggled out of the eggs.','The tadpoles grew legs.','Now they were frogs, and they hopped onto the land.'],['Splash dropped her paddle in the creek.','She called out for help.','Pip heard her and threw a rope.','Splash held the rope and Pip pulled her in.'],['Collect some dry sticks.','Put the sticks in a pile.','Ask a grown-up to light the pile.','Toast your marshmallow over the hot coals.']],
   3:[['Before you touch the canoe, put on your life jacket.','Once your jacket is done up, carry the canoe to the water.','Climb in slowly while a buddy holds the canoe still.','When everyone is sitting down, push away from the bank.'],['Rain fell on the mountains all night long.','By morning, the creek had begun to rise.','Soon the water was flowing right over the path.','The Scouts had to wait until the flood went down.'],['Mix flour and water to make a sticky dough.','Wrap the dough around the end of a long stick.','Hold the stick over the coals until the dough is golden.','Let it cool, then fill the hole with jam.'],['Clover noticed that her water bottle was missing.','She tried to remember where she had last used it.','She walked back to the lookout where she had stopped for a drink.','There was her bottle, sitting on the bench.']]},
+ // Reef Trail 2: a torn message from a bottle
+ bottle: {
+  1:[['Dear Scouts, I am Shelly the turtle.','I lost my red hat in the sand.','If you see it, please bring it to me.'],['Hello! I live on a small island.','On my island there is one tree.','In that tree there is a nest.'],['First, swim to the big rock.','Next, look under the rock.','You will see a box there. It is for you!'],['Help! My boat has a hole in it.','The hole let the water in.','Now the boat is full of water.']],
+  2:[['Dear finder of this bottle,','My name is Captain Finn and I am on an island.','It has plenty of coconuts, but no chocolate.','Please send some chocolate soon. From Captain Finn'],['Start at the beach and walk to the tallest palm tree.','From that tree, take ten steps to the sea.','Dig a hole where your ten steps end.','Inside the hole you will find my treasure.'],['Yesterday I saw a baby whale near my boat.','At first it was shy and stayed next to its mother.','Then it swam closer and splashed me.','I was so wet that I had to go home and get dry.'],['Dear Scouts, please come to my party.','It is on Saturday, when the sun goes down.','Bring something to eat and a torch.','When the party is over, your torch will help you get home.']],
+  3:[['To whoever finds this bottle, I need your help.','A storm broke my ship, and I swam to a tiny island.','For three days I have eaten nothing but coconuts.','If you can read this, please send a boat and a sandwich!'],['Long ago, my grandmother hid a box of pearls.','She drew a map so that nobody would forget where it was.','Unfortunately, a goat ate half of the map.','That is why I have searched only half of the island.'],['Every evening a dolphin visited our bay.','One night it did not come, so we took the boat out to look.','We found it tangled in an old fishing net.','As soon as we cut the net, it leapt out of the water with joy.'],['Before you dive, check that your helmet is closed.','Once you are under the water, follow the yellow fish.','They will lead you to a cave with two doors.','Knock on the smaller door, because a grumpy crab lives behind the other one.']]},
  bridge: {
   1:['Splash can jump from log to log.','I can see a crab in the sand.','Pip fell off the raft with a splash.','The frog is on top of the lily pad.','We had to run when it began to rain.'],
   2:['Splash dived under the raft to find her hat.','The turtle hid its head inside its shell.','Never swim in the creek without a grown-up.','Pip was wet because he fell off the log.','The ducklings followed their mother across the pond.'],
   3:['Although the water looked calm, a crocodile was hiding below.','Hoot waited patiently until everybody had crossed the creek.','If you hear thunder, get out of the water quickly.','The heron stood so still that the fish swam closer.','Splash could not paddle because her canoe was full of water.']},
  // read, then decide if each line is true: [passage, [line, true or not] three times]
- facts: { creek: {
+ facts: { reef: {
+  1:[['A crab has ten legs. The two at the front are claws. It runs to the side.',[['A crab has ten legs.',1],['The claws are at the back.',0],['A crab can run to the side.',1]]],['A clownfish lives in soft arms that can sting. The sting does not hurt the clownfish. It is safe in there.',[['The soft arms can sting.',1],['The clownfish gets hurt.',0],['It is a safe home for the clownfish.',1]]],['A baby turtle digs up out of the sand. It runs down to the sea. It has to be quick!',[['The baby turtle starts in the sand.',1],['It runs up a hill.',0],['It must be fast.',1]]]],
+  2:[['A whale is not a fish. It breathes air, so it must come up to the top of the water. It blows the old air out of a hole on its head.',[['A whale can breathe under the water.',0],['The hole is on its head.',1],['A whale is a kind of fish.',0]]],['A seahorse is a fish, but it is not a good swimmer. It holds on to sea grass with its tail so the water does not carry it away. The father looks after the eggs.',[['A seahorse is a very fast swimmer.',0],['Its tail helps it to stay in one place.',1],['The mother looks after the eggs.',0]]],['Clover made a sandcastle close to the water. She put six shells on it. A wave came and took half of the shells. The next wave took the castle.',[['Three shells were left after the first wave.',1],['The castle was far from the sea.',0],['The castle was washed away.',1]]]],
+  3:[['Coral looks like a plant, but it is made by tiny animals. Each one builds a hard cup around itself. Over hundreds of years the cups join up and become a reef.',[['Coral is a kind of plant.',0],['A reef takes a very long time to grow.',1],['The animals that build a reef are huge.',0]]],['A stingray has a flat body and hides under the sand. Its eyes are on top, but its mouth is underneath. It cannot see its food while it eats, so it uses smell and touch.',[['A stingray watches its food as it eats.',0],['Its mouth is on the side that faces the sand.',1],['Its shape helps it to hide.',1]]],['Weedy sea dragons live along the south coast of Australia and nowhere else. They have no teeth, so they suck in tiny shrimps through a long snout. The father carries the eggs under his tail.',[['You can find them in every ocean.',0],['They chew their food slowly.',0],['The father looks after the eggs.',1]]]]},
+  creek: {
   1:[['A frog can live in a pond and on the land. It has a long tongue. It gets bugs with its tongue. Yum!',[['A frog can live on the land.',1],['A frog has a short tongue.',0],['Frogs like to eat bugs.',1]]],['Splash has a red raft. She let Pip and Clover get on it. Then Hoot sat on it too. The raft sank!',[['The raft was red.',1],['Hoot was the first to get on.',0],['The raft went under the water.',1]]],['The sun was hot. The mud in the swamp was cool. A big crocodile had a nap in the mud all day.',[['The mud was hot.',0],['The crocodile was asleep.',1],['It was a cold day.',0]]]],
   2:[['The platypus lives in creeks. It has fur like an otter and a bill like a duck. It shuts its eyes under the water and uses its bill to find food.',[['A platypus has feathers.',0],['It finds food with its bill.',1],['It keeps its eyes open under the water.',0]]],['A crocodile looks slow when it rests on the bank. But it can move very fast to catch its lunch. That is why we stay well away from the water.',[['Crocodiles are always slow.',0],['We should not go close to the water.',1],['Crocodiles rest on the bank.',1]]],['Clover packed four sandwiches for the raft trip. A pelican took one, and one fell in the creek. She shared the rest with Splash.',[['The pelican took all the sandwiches.',0],['Two sandwiches were left to share.',1],['Clover ate her lunch alone.',0]]]],
   3:[['Most frogs lay their eggs in water, but not every tadpole becomes a frog. Fish, birds and insects eat many of them. That is why a frog lays hundreds of eggs at a time.',[['Every tadpole grows into a frog.',0],['Some birds eat tadpoles.',1],['Frogs lay many eggs because lots of tadpoles are eaten.',1]]],['Saltwater crocodiles have a confusing name. They often live in rivers and swamps where the water is fresh. Mother crocodiles guard their nests and may carry their babies in their mouths.',[['Saltwater crocodiles only live in the sea.',0],['Mothers look after their nests.',1],['A mother may carry her babies without eating them.',1]]],['The Scouts planned to paddle at nine, but fog covered the creek. Hoot made them wait until they could see the other bank. They set off at ten and were home before dark.',[['The fog made them start late.',1],['They paddled through thick fog.',0],['They got home at night.',0]]]]},
@@ -926,7 +954,11 @@ SCOUT.trails = {
   2:[['Pip is taller than Clover. Hoot is taller than Pip. The tallest one has the key.',['Hoot','Pip','Clover']],['The key is with someone who can fly. Splash cannot fly. Hoot can fly, but he lost his key last week. Blue can fly too.',['Blue','Hoot','Splash']],['Clover reached the top first. Ember came next, and Splash was last. The one in the middle has the key.',['Ember','Clover','Splash']],['Pip gave the key to Hoot. Hoot put it down, and Clover picked it up. She still has it.',['Clover','Hoot','Pip']]],
   3:[['Either Splash or Ember has the key. The one who has it is not wearing boots. Splash never takes her boots off.',['Ember','Splash','Pip']],['Hoot finished after Clover but before Pip. The key was given to whoever finished first.',['Clover','Hoot','Pip']],['Ember has more badges than Blue, but fewer than Clover. The Scout with the fewest badges looks after the key.',['Blue','Ember','Clover']],['Pip said, "Clover does not have it." Clover said, "It is not with Pip." Both were telling the truth, and it had to be Pip, Clover or Splash.',['Splash','Clover','Pip']]]},
  // campfire stories with two questions: [story, [question, [the answer, two others]] twice]
- story: { creek: {
+ story: { reef: {
+  1:[['A little fish was lost. A big whale came by. The fish hid from her. But the whale said, "Get on my back." She took him home to his mum.',['Why did the fish hide?',['The whale was so big.','It was a game.','He was asleep.']],['What did the whale do?',['She took him home.','She ate his lunch.','She hid in the sand.']]],['Pip got a shell and put it to his ear. "Go away!" said the shell. A crab was in it! Pip put the shell back on the sand.',['What was in the shell?',['a crab','a frog','a fish']],['Why did Pip put the shell back?',['It was the home of the crab.','It was too big for him.','It had a bad smell.']]],['Splash and Clover made a fort of sand next to the sea. Then a big wave came. No more fort! "Next time we will make it up on the grass," said Clover.',['What broke the fort?',['a wave','a dog','the wind']],['Why will they go up on the grass?',['The waves will not get there.','The grass is soft to sit on.','Clover wants to eat it.']]]],
+  2:[['The stingray wanted to play, but the little fish always hid when he came. "They think I am scary," he said. One day a net dropped into the water. The stingray spread his wings wide, and all the little fish hid under him until the net was gone. Now they play every day.',['Why did the fish hide from the stingray at first?',['They thought he was scary.','They were playing a game.','They did not like his colour.']],['How did the stingray help them?',['He hid them under his wings.','He cut a hole in the net.','He swam away to get help.']]],['Hoot wanted to see a whale. He sat on the beach all morning and looked at the sea. At lunch time he turned around to get his sandwich. Splash! "Wow!" yelled the other Scouts. "What did I miss?" asked Hoot.',['What did Hoot miss?',['a whale jumping','his lunch','a race on the beach']],['Why did he turn around?',['He was hungry.','Somebody called him.','The sun was in his eyes.']]],['Clover found a starfish on the hot sand. It was far from the water and it hardly moved. She filled her bucket with sea water, put the starfish in it and walked slowly to the rock pool. An hour later, the starfish was holding on to a rock.',['Why did the starfish need help?',['It was too hot and dry.','It was stuck in a bucket.','It had lost an arm.']],['Why did Clover walk slowly?',['So the water did not spill.','She had a sore foot.','She did not want to go home.']]]],
+  3:[['Every morning the clownfish called, "Good morning, Crab!" Every morning Crab marched past without a word. "How rude," they said. One day Seahorse swam right up to Crab and shouted it. Crab jumped. "Good morning to you too!" he said with a huge smile. "Nobody has spoken to me for years!"',['Why had Crab never answered?',['He could not hear them well.','He was angry with the clownfish.','He had lost his voice in a storm.']],['How did Crab feel at the end?',['delighted','annoyed','frightened']]],['The old lighthouse had been dark for years. On the night of the storm, Ember saw a small boat heading for the rocks. She climbed two hundred steps, stood at the top window and breathed the longest flame of her life. The boat turned. In the morning there was a basket of fish at the lighthouse door, and no note.',['Why did Ember breathe fire at the window?',['to warn the people in the boat','to keep herself warm at the top','to cook the basket of fish']],['Who most likely left the fish?',['the people from the boat','the builder of the lighthouse','a seagull that liked Ember']]],['Splash boasted that she could hold her breath longer than anyone. Turtle said nothing and sank to the sandy floor. Splash came up after two minutes, gasping. She waited. She ate an apple. She read a chapter of her book. At last a wrinkled head rose out of the water. "Sorry," said Turtle. "I fell asleep."',['What does "boasted" mean?',['talked proudly about herself','whispered a secret to a friend','asked a very polite question']],['What did Splash find out?',['Turtle could stay under far longer.','Turtle had gone home to bed.','Apples help you to swim.']]]]},
+  creek: {
   1:[['Splash and Pip had a race on the creek. Pip had a fast boat. But he went to sleep in the sun! Splash did not stop. She got to the end first.',['Who won the race?',['Splash','Pip','nobody']],['Why did Pip not win?',['He went to sleep.','His boat was slow.','He fell in.']]],['Clover lost her hat in the creek. A duck swam up. The hat was on the duck! Clover let the duck have it. She made a new hat from a lily pad.',['Where did Clover see her hat?',['on the duck','in the mud','on Pip']],['What was the new hat made from?',['a lily pad','a duck','an old red sock']]],['Hoot saw a log in the swamp. He sat on it to rest. The log had teeth! Hoot flew up as fast as he could.',['What was the log?',['a crocodile','a raft','a fish']],['How did Hoot get away?',['He flew up.','He swam.','He hid in the mud.']]]],
   2:[['A baby turtle was stuck in an old net. Splash wanted to pull, but Hoot said that might hurt it. Pip got the scissors and cut the net bit by bit. The turtle swam away, then lifted its head as if to say thank you.',['Why did they not pull the net?',['It might hurt the turtle.','The net was too heavy.','They wanted to keep it.']],['How did they free the turtle?',['They cut the net.','They called its mother.','They waited for rain.']]],['Ember was the only Scout who could not swim. She sat on the bank and said she was not hot. Splash saw her sad face. Every day after lunch, Splash gave her a lesson. By the end of camp, Ember could float.',['Why did Ember really stay on the bank?',['She could not swim.','She was not hot.','She was hungry.']],['Which word best describes Splash?',['kind','bossy','sleepy']]],['The Scouts made boats from bark. Clover made hers big, with lots of flowers on top. Pip made his small and flat. Clover\'s boat looked the best, but it tipped over. Pip\'s boat floated all the way to the bridge.',['Why did Clover\'s boat tip over?',['It had too much on top.','It was too small.','Pip pushed it with a long stick.']],['Whose boat went the furthest?',['Pip\'s boat','Clover\'s boat','Hoot\'s boat']]]],
   3:[['Every morning, somebody left muddy footprints on the canoe. Pip blamed Splash, because she was always muddy. That night Splash stayed awake to watch. At midnight a platypus climbed up, shook itself and slid back into the creek. The next day Pip made Splash a pancake.',['Why did Splash stay awake?',['to find out who made the prints','to clean the mud out of the canoe','to eat a pancake']],['Why did Pip make her a pancake?',['He was sorry that he had blamed her.','She had asked him for breakfast.','It was her birthday and she loved pancakes.']]],['Old Heron never joined the games. "I am too busy fishing," he said. One stormy evening, Clover\'s raft broke loose. Without a word, Heron grabbed the rope in his beak and held on until help came. The next day there was a chair by the fire with his name on it.',['What did Heron do in the storm?',['He stopped the raft from floating away.','He went fishing.','He flew home to his nest so he could stay dry.']],['What did the chair show?',['The Scouts wanted Heron to join them.','Heron had bought some furniture.','The Scouts were getting ready to move camp.']]],['Hoot told the Scouts to pack light for the canoe trip. Ember packed her drum, her books and her biggest pillow. At the first bend, her canoe sat so low that water began to trickle in. Ember looked at her drum, then at the bank. "Perhaps," she said, "I will collect it on the way home."',['What did "pack light" mean?',['Do not bring too much.','Bring a torch.','Only bring white things.']],['What was Ember going to do with the drum?',['leave it on the bank','play it in the canoe','throw it at Hoot']]]]},
@@ -940,6 +972,11 @@ SCOUT.trails = {
   order:'The steps are all mixed up. Tap them in order to open the gate.', facts:'Read this page. Then say if each line is true or not true.', gap:'A word has blown away! Which word fits?', who:'Someone has the key to the hidden bridge. Read the clues. Who is it?', story:'Come and sit by the campfire. Read the story, then answer two questions.',
   orderNo:'Not yet. Look for what must come before it.', factsNo:'Look back at the page.', bridgeOut:'The hidden bridge is glowing! Over we go!', chest:'You read that so well! The treasure chest is open!',
   creekFire:'You made it to the campfire! You finished Creek Trail.', rockyFire:'You made it to the campfire! You finished Rocky Trail.', creekBadge:'You earned the Creek Trail badge!', rockyBadge:'You earned the Rocky Trail badge!',
+  reefStart:'Welcome to Reef Trail! Put on your bubble helmet. We are going under the sea!', reefWho:'Someone is hiding in the reef. Read the clue. Who am I?', reefBar:'You found me! The way is open!',
+  bottle:'Look! A message in a bottle! But the paper is torn. Tap the lines in order.', bottleDone:'Now we can read the message! The way is open!', reefFire:'You made it to the campfire! You finished Reef Trail.', reefBadge:'You earned the Reef Trail badge!',
+  goSands:'Over the stingray sands!', goKelp:'Into the kelp forest!', sandray:'Stingrays pop out of the sand! Swim up!', seal:'A seal is playing here! Swim around it!',
+  swimUp:'Tap to swim up!', diveDown:'Swipe down to dive!', goCoral:'Into the coral garden!', goCurrent:'Hold on! Into the turtle current!',
+  stingray:'A stingray! Swim up and over!', puffer:'Pufferfish! Swim around!', turtle:'Slow turtles! Swim around them!', clam:'Giant clams! Go when they shut!', crab:'A crab is going past!', push:'The water is pushing! Swim the other way!', ring:'Bubble rings! Swim through them!', dolphin:'Catch a ride on the dolphin!',
   goLily:'Hop onto the lily pads!', goSwamp:'Into the crocodile swamp!', goCanyon:'Into the windy canyon!', goSteam:'Off to the steamy springs!',
   croc:'A crocodile! Jump!', raft:'Get onto the raft!', pad:'Some lily pads are missing! Go around!', padj:'No lily pads! Jump!', boulder:'A boulder! Get out of its way!', stone:'Rocks are falling! Keep off the circles!', emu:'An emu is racing past!', geyser:'Hot steam! Go around!', wind:'A strong wind! Move the other way!' }
 };
@@ -1145,6 +1182,174 @@ const DETECT = {
    end:'A turtle was caught in an old net on the far side of the lake. Splash rowed over, cut the net and set it free.'}]}]
 };
 
+// Unicorn Builders: the house Anna builds room by room (myHouse() in index.html, drawings in camp.js).
+// Six kinds of job, three questions in each. Giap wanted the questions easier (December 2026): set 1 is short sentences and small numbers,
+// set 2 is Year 1 and set 3 is the end of Year 1. Everybody starts on set 1. Every question starts with its own text, which is how a missed one is remembered.
+const HOUSE = {
+ // the lines for building the outside, in order: floor, downstairs walls, upstairs, roof, door and windows
+ build: {
+  1: ['First, put down the floor.', 'Next, put the walls on the floor.', 'Then put the top rooms on the walls.', 'After that, put on the roof.', 'Last, put in the door.'],
+  2: ['Start with a strong floor on the ground.', 'Build the downstairs walls on the floor.', 'When those walls are up, build the upstairs rooms.', 'Put the roof on top to keep out the rain.', 'Finish with the door, the windows and some flowers.'],
+  3: ['Before anything else, the ground needs a strong, flat floor.', 'The downstairs walls stand on that floor.', 'Once those walls are dry, the upstairs rooms can sit on them.', 'Only when both storeys are up can the roof go on.', 'Finally, hang the door, fit the windows and plant some flowers.']
+ },
+ rooms: ['Bedroom', 'Playroom', 'Living room', 'Kitchen'],
+ // the things she can earn in each room, and the gift for a finished room
+ prizes: {
+  0: ['bunk', 'canopy', 'wardrobe', 'dresser', 'nightstand', 'moonlamp', 'bath', 'pillows'], 1: ['rocker', 'dollhouse', 'train', 'blocks', 'teepee', 'drum', 'easel', 'trampoline'],
+  2: ['sofa', 'lamp', 'table', 'fireplace', 'piano', 'clock', 'armchair', 'plant', 'mirror', 'beanbag'], 3: ['kitchen', 'fridge', 'dining', 'stool', 'cake', 'teaset', 'fruit', 'popcorn']
+ },
+ gift: { 0: 'mobile', 1: 'swing', 2: 'chandelier', 3: 'icecream' },
+ // found on Reef Trail: they are in the house once she has its badge
+ sea: ['shelllamp', 'fishtank'],
+ names: { sofa: 'sofa', table: 'table', bunk: 'bunk bed', bath: 'bath', lamp: 'lamp', kitchen: 'cooker', fireplace: 'fireplace', piano: 'piano', clock: 'tall clock', armchair: 'armchair', plant: 'plant', mirror: 'mirror', beanbag: 'beanbag', chandelier: 'chandelier', canopy: 'princess bed', wardrobe: 'wardrobe', dresser: 'dressing table', nightstand: 'bedside table', moonlamp: 'moon lamp', pillows: 'pillows', mobile: 'star mobile', rocker: 'rocking horse', dollhouse: 'doll house', train: 'train', blocks: 'blocks', teepee: 'play tent', drum: 'drum', easel: 'easel', trampoline: 'trampoline', swing: 'swing', fridge: 'fridge', dining: 'dinner table', stool: 'stool', cake: 'cake', teaset: 'tea set', fruit: 'fruit bowl', popcorn: 'popcorn machine', icecream: 'ice cream cart', shelllamp: 'shell lamp', fishtank: 'clownfish tank' },
+ // kind: [name on the card, picture, reading or maths, the line at the top]
+ jobs: {
+  hplan: ['Read the plan', '📐', 'hread', 'Read the note. Which plan is right?'], hmeas: ['Measure it', '📏', 'hmaths', 'Use the ruler.'],
+  htool: ['Find the right tool', '🧰', 'hread', 'Read the riddle. Which tool is it?'], htile: ['Tile the floor', '🟫', 'hmaths', 'Count the tiles.'],
+  htorch: ['Look in the dark cupboard', '🔦', 'hread', 'Somebody left a note in here. Shine your torch on every word.'], hpat: ['Paint the pattern', '🎨', 'hmaths', 'Look at the pattern.']
+ },
+ say: {
+  site: 'Let us build a house! Read the lines. Tap them in the right order.', siteNo: 'Not yet. Something else comes first.', siteDone: 'The house is up! Come inside.',
+  pick: 'Which job is next?', stop: 'Your hammers are safe. Come back any time.', look: 'Look at these words.', tapIt: 'Tap the right answer.',
+  choose: 'Well done, builder! Choose one thing for the house.', back: 'The other two will come back later.', place: 'Put it anywhere you like.', clean: 'All three right the first time! Ten extra gems!',
+  room: 'Which room do you want to build?', whole: 'You built the whole house! You are a master builder!', paint: 'Finish all six jobs in this room. Then you can choose the walls and the floor.', all: 'You have earned everything in this room!', sea: 'The sea gave you two presents: a shell lamp and a clownfish tank!'
+ },
+ done: ['The bedroom is finished! Time for a party!', 'The playroom is finished! Time for a party!', 'The living room is finished! Time for a party!', 'The kitchen is finished! Time for a party!'],
+ gifts: ['Here is a special gift: a star mobile!', 'Here is a special gift: a swing!', 'Here is a special gift: a chandelier!', 'Here is a special gift: an ice cream cart!'],
+ tools: { hammer: '🔨', saw: '🪚', brush: '🖌️', ladder: '🪜', broom: '🧹', torch: '🔦', ruler: '📏', bucket: '🪣', scissors: '✂️', gloves: '🧤', screwdriver: '🪛', helmet: '⛑️', needle: '🪡', spanner: '🔧', rope: '🪢', magnet: '🧲' },
+ q: {
+  // [the note, the right plan, two wrong plans, the words that tell]. A plan lists thing:place. Places: 1 2 3 on the floor from left to right,
+  // w on the wall above, t on top of what stands there, u under it, r on the floor in front of it.
+  hplan: {
+   1: [
+    ['I see a sofa and a lamp.', 'sofa:1 lamp:3', 'sofa:1 plant:3', 'table:1 lamp:3', 'a sofa and a lamp'],
+    ['The teddy is on the bed.', 'bed:1 teddy:t1', 'bed:1 teddy:3', 'bed:1 ball:t1', 'on the bed'],
+    ['The ball is on the bed.', 'bed:1 ball:t1', 'bed:1 ball:3', 'bed:1 teddy:t1', 'The ball is on the bed'],
+    ['There are two lamps.', 'lamp:1 lamp:3', 'lamp:2', 'lamp:1 plant:3', 'two lamps'],
+    ['There are three plants.', 'plant:1 plant:2 plant:3', 'plant:1 plant:3', 'plant:2', 'three plants'],
+    ['I see a clock and a plant.', 'clock:1 plant:3', 'clock:1 lamp:3', 'sofa:1 plant:3', 'a clock and a plant'],
+    ['There is a picture on the wall.', 'sofa:2 picture:w2', 'sofa:2', 'sofa:2 rug:r2', 'a picture on the wall'],
+    ['Ted is in the big chair.', 'armchair:1 teddy:t1', 'armchair:1 teddy:3', 'sofa:1 teddy:t1', 'in the big chair'],
+    ['There is a bed and a rug.', 'bed:2 rug:r2', 'bed:2', 'sofa:2 rug:r2', 'a bed and a rug'],
+    ['There is one ball.', 'sofa:1 ball:2', 'sofa:1 ball:2 ball:3', 'sofa:1 teddy:2', 'one ball'],
+    ['I see a fire and a sofa.', 'fireplace:1 sofa:3', 'fireplace:1 table:3', 'lamp:1 sofa:3', 'a fire and a sofa'],
+    ['There is no teddy in the room.', 'bed:1 ball:3', 'bed:1 teddy:3', 'bed:1 teddy:t1', 'no teddy']
+   ],
+   2: [
+    ['The lamp is next to the sofa.', 'sofa:1 lamp:2 table:3', 'sofa:1 table:2 lamp:3', 'lamp:1 table:2 sofa:3', 'next to'],
+    ['The teddy is on the sofa.', 'sofa:1 armchair:3 teddy:t1', 'sofa:1 armchair:3 teddy:t3', 'sofa:1 armchair:3 teddy:2', 'on the sofa'],
+    ['The ball is under the table.', 'table:1 plant:3 ball:u1', 'table:1 plant:3 ball:t1', 'table:1 plant:3 ball:2', 'under'],
+    ['The picture is above the sofa.', 'sofa:1 table:3 picture:w1', 'sofa:1 table:3 picture:w3', 'sofa:1 table:3 picture:w2', 'above the sofa'],
+    ['The clock is between the lamp and the plant.', 'lamp:1 clock:2 plant:3', 'clock:1 lamp:2 plant:3', 'lamp:1 plant:2 clock:3', 'between'],
+    ['The rug is in front of the fireplace.', 'fireplace:1 sofa:3 rug:r1', 'fireplace:1 sofa:3 rug:r3', 'fireplace:3 sofa:1 rug:r1', 'in front of the fireplace'],
+    ['There is no rug in the room.', 'sofa:1 lamp:2 plant:3', 'sofa:1 lamp:2 plant:3 rug:r1', 'sofa:1 lamp:2 plant:3 rug:r3', 'no rug'],
+    ['The mirror is above the table.', 'table:3 piano:1 mirror:w3', 'table:3 piano:1 mirror:w1', 'table:1 piano:3 mirror:w3', 'above the table']
+   ],
+   3: [
+    ['The lamp is next to the sofa, and the clock is on the other side of the lamp.', 'sofa:1 lamp:2 clock:3', 'lamp:1 sofa:2 clock:3', 'sofa:1 clock:2 lamp:3', 'on the other side of the lamp'],
+    ['Put the teddy on the armchair and the ball under the table.', 'armchair:1 table:3 teddy:t1 ball:u3', 'armchair:1 table:3 ball:t1 teddy:u3', 'armchair:1 table:3 teddy:t1 ball:t3', 'the ball under the table'],
+    ['The picture is above the piano, not above the sofa.', 'piano:1 sofa:3 picture:w1', 'piano:1 sofa:3 picture:w3', 'sofa:1 piano:3 picture:w1', 'above the piano'],
+    ['The plant is on the left of the fireplace, and the clock is on the right.', 'plant:1 fireplace:2 clock:3', 'clock:1 fireplace:2 plant:3', 'plant:1 clock:2 fireplace:3', 'on the left'],
+    ['The rug is in front of the sofa, and the teddy is on the sofa.', 'sofa:1 armchair:3 rug:r1 teddy:t1', 'sofa:1 armchair:3 rug:r1 teddy:t3', 'sofa:1 armchair:3 rug:r3 teddy:t1', 'the teddy is on the sofa'],
+    ['The mirror hangs between the two lamps.', 'lamp:1 lamp:3 mirror:w2', 'lamp:1 lamp:2 mirror:w3', 'lamp:2 lamp:3 mirror:w1', 'between the two lamps'],
+    ['Nothing is on the table. The ball is on the floor next to it.', 'table:1 ball:2 plant:3', 'table:1 ball:t1 plant:3', 'table:1 teddy:t1 ball:2 plant:3', 'Nothing is on the table'],
+    ['The sofa is in the middle, with a plant on each side.', 'plant:1 sofa:2 plant:3', 'sofa:1 plant:2 plant:3', 'plant:1 sofa:2 lamp:3', 'a plant on each side']
+   ]
+  },
+  // [the riddle, [the right tool, two others], the words that tell]
+  htool: {
+   1: [
+    ['I cut wood.', ['saw', 'bucket', 'torch'], 'cut wood'],
+    ['I hit nails.', ['hammer', 'brush', 'bucket'], 'hit nails'],
+    ['Dip me in the paint.', ['brush', 'saw', 'ladder'], 'in the paint'],
+    ['You can go up me.', ['ladder', 'torch', 'hammer'], 'go up me'],
+    ['I am a light for the dark.', ['torch', 'broom', 'saw'], 'a light'],
+    ['I can sweep the floor.', ['broom', 'hammer', 'ruler'], 'sweep the floor'],
+    ['Fill me up with water.', ['bucket', 'ladder', 'ruler'], 'with water'],
+    ['I can cut paper.', ['scissors', 'bucket', 'broom'], 'cut paper'],
+    ['Put us on your hands.', ['gloves', 'ladder', 'brush'], 'on your hands'],
+    ['Put me on your head.', ['helmet', 'saw', 'broom'], 'on your head'],
+    ['I am long and I have numbers on me.', ['ruler', 'gloves', 'bucket'], 'numbers on me'],
+    ['I am long and soft. You can tie me.', ['rope', 'hammer', 'torch'], 'You can tie me']
+   ],
+   2: [
+    ['I have teeth, but I do not bite. I cut wood.', ['saw', 'hammer', 'brush'], 'I cut wood'],
+    ['I hit the nails. Bang, bang, bang!', ['hammer', 'ladder', 'broom'], 'I hit the nails'],
+    ['You go up me, step by step.', ['ladder', 'rope', 'bucket'], 'step by step'],
+    ['Dip me in the red paint. Then I make the wall red.', ['brush', 'broom', 'saw'], 'Dip me in the red paint'],
+    ['I light up the dark.', ['torch', 'hammer', 'ruler'], 'light up'],
+    ['I sweep the dust off the floor.', ['broom', 'brush', 'gloves'], 'sweep the dust'],
+    ['Fill me up. I can hold a lot of water.', ['bucket', 'broom', 'torch'], 'hold a lot of water'],
+    ['I have numbers on me. I tell you how long it is.', ['ruler', 'saw', 'rope'], 'how long it is']
+   ],
+   3: [
+    ['The picture needs a nail in the wall, and the nail needs something to hit it.', ['hammer', 'saw', 'brush'], 'something to hit it'],
+    ['The light is too high for you to reach. Stand on me, but ask a friend to hold me still.', ['ladder', 'broom', 'bucket'], 'too high for you to reach'],
+    ['I have two sharp arms that open and shut. I cut paper and string.', ['scissors', 'saw', 'spanner'], 'open and shut'],
+    ['Rough wood can hurt your hands, so put us on before you start.', ['gloves', 'scissors', 'helmet'], 'hurt your hands'],
+    ['Turn me round and round, and the screw goes in.', ['screwdriver', 'hammer', 'ruler'], 'the screw goes in'],
+    ['Check me twice before you cut, or the plank will be too short.', ['ruler', 'ladder', 'gloves'], 'too short'],
+    ['Rain is dripping through the roof. Put me under the drip.', ['bucket', 'broom', 'brush'], 'under the drip'],
+    ['Somebody dropped sawdust all over the floor. I am just what you need.', ['broom', 'saw', 'bucket'], 'all over the floor']
+   ]
+  },
+  // [the note in the dark cupboard, the question, [the right answer, two others], the words that tell]
+  htorch: {
+   1: [
+    ['The key is in the red box.', 'Where is the key?', ['In the red box', 'In the bath', 'On the bed'], 'in the red box'],
+    ['Pip is in the tent.', 'Where is Pip?', ['In the tent', 'In the pond', 'Up the tree'], 'in the tent'],
+    ['Do not run. The floor is wet!', 'What is wet?', ['The floor', 'The dog', 'The hat'], 'The floor is wet'],
+    ['Hoot has a big green hat.', 'What does Hoot have?', ['A green hat', 'A red cup', 'A blue bed'], 'a big green hat'],
+    ['The cake is for Clover.', 'Who is the cake for?', ['Clover', 'Hoot', 'Pip'], 'for Clover'],
+    ['Please shut the door.', 'What must you shut?', ['The door', 'The box', 'The book'], 'shut the door'],
+    ['Splash lost a red sock.', 'What did Splash lose?', ['A red sock', 'A big ball', 'A toy fish'], 'a red sock'],
+    ['We have ten eggs but no milk.', 'What do we need?', ['Milk', 'Eggs', 'Jam'], 'no milk'],
+    ['A frog sat in my cup!', 'Who sat in the cup?', ['A frog', 'A cat', 'A duck'], 'A frog sat'],
+    ['Ember went to bed at six.', 'Where did Ember go?', ['To bed', 'To the shop', 'To the pond'], 'went to bed'],
+    ['Put the lamp on the desk.', 'Where does the lamp go?', ['On the desk', 'On the rug', 'In the bath'], 'on the desk'],
+    ['The paint is pink, not blue.', 'What colour is the paint?', ['Pink', 'Blue', 'Green'], 'pink']
+   ],
+   2: [
+    ['Hoot hid the key in a pot. The pot is red.', 'Where is the key?', ['In the red pot', 'In the blue pot', 'Under the red mat'], 'in a pot'],
+    ['Do not sit on the big chair yet. The paint is wet!', 'What is wrong with the chair?', ['It has wet paint', 'It is too small', 'It has a bad leg'], 'The paint is wet'],
+    ['Splash put the lamp by the bed. Then Splash took it to the sofa.', 'Where is the lamp now?', ['By the sofa', 'By the bed', 'By the bath'], 'took it to the sofa'],
+    ['Clover made six buns. Pip ate them all!', 'Who ate the buns?', ['Pip', 'Clover', 'Hoot'], 'Pip ate them all'],
+    ['The rug got wet, so I hung it in the sun.', 'What happened to the rug?', ['It got wet', 'It got lost', 'It got a hole'], 'The rug got wet'],
+    ['A little mouse sleeps in here. Please be quiet!', 'What must you do?', ['Be quiet', 'Wake the mouse', 'Bring some cheese'], 'Please be quiet']
+   ],
+   3: [
+    ['Dear builder, the blue paint is for the door. The pink paint is for the walls. Please do not mix them up!', 'What colour will the door be?', ['Blue', 'Pink', 'Purple'], 'the blue paint is for the door'],
+    ['I looked for the hammer in the shed, in the kitchen and even in the bath. It was on the roof all the time.', 'Where was the hammer?', ['On the roof', 'In the shed', 'In the bath'], 'It was on the roof'],
+    ['Leave the window open tonight. Blue the bird comes home late and has no key.', 'How will Blue get in?', ['Through the window', 'Through the front door', 'Down the chimney'], 'Leave the window open'],
+    ['The cake on the table is for the party. If you eat it now, there will be nothing for the guests.', 'When can we eat the cake?', ['At the party', 'Right now', 'Before the guests come'], 'for the party'],
+    ['Grumble moved in first. Then came Clover, and Hoot was the last.', 'Who moved in second?', ['Clover', 'Hoot', 'Grumble'], 'Then came Clover'],
+    ['Please feed the fish in the morning, not at night. One small spoon is enough.', 'When do the fish eat?', ['In the morning', 'In the evening', 'In the night'], 'in the morning, not at night']
+   ]
+  },
+  // [the text, the question, the numbers for the picture, the answer, a likely mistake, why]
+  hmeas: { 1: [], 2: [], 3: [] },
+  htile: { 1: [], 2: [], 3: [] },
+  // [the text, the question, the pattern (? is the gap), the answer, two others, why]. h heart, s star, m moon, f flower
+  hpat: {
+   1: ['h s h s ?|h|m f|heart, star', 'm f m f ?|m|s h|moon, flower', 'h f h f h ?|f|s m|heart, flower', 's m s m s ?|m|h f|star, moon', 'h m h m ?|h|s f|heart, moon', 's f s f ?|s|h m|star, flower', 's s h s s ?|h|m f|star, star, heart', 'f f m f f ?|m|h s|flower, flower, moon', '1 2 3 4 ?|5|3 8|1 more', '4 5 6 7 ?|8|5 10|1 more', '2 3 4 5 ?|6|4 9|1 more', '6 7 8 9 ?|10|7 12|1 more'],
+   2: ['h s h s h ?|s|h m|heart, star', 'h s s h s ?|s|h f|heart, star, star', 'm m f m m ?|f|m h|moon, moon, flower', 'h s m h s ?|m|h s|heart, star, moon', 'f f h f f ?|h|f s|flower, flower, heart', 's m m s m m ?|s|m f|star, moon, moon', 'f m f m f ?|m|f s|flower, moon', 'h h s s h h ?|s|h m|heart, heart, star, star'],
+   3: ['h s ? h s m|m|h s|heart, star, moon', 'm f f ? f f|m|f h|moon, flower, flower', 's ? m s h m|h|s m|star, heart, moon', 'h h f ? h f|h|f s|heart, heart, flower', '2 4 6 8 ?|10|9 12|2 more', '5 10 15 ?|20|16 25|5 more', '10 20 30 ?|40|31 50|10 more', '10 9 8 7 ?|6|5 8|1 less']
+  }
+ }
+};
+{ const M = HOUSE.q.hmeas, T = HOUSE.q.htile, K = HOUSE.q.hpat, add = (o, t, r) => o[t].push(r), thing = ['plank', 'shelf', 'plank', 'pipe'];
+ const runs = (r, c) => `Count the rows: ${Array.from({ length: r }, (_, i) => (i + 1) * c).join(', ')}.`;
+ // a seventh part lists the answers to choose from, when they are not numbers
+ [2, 3, 4, 5, 6, 7, 8, 9].forEach((n, i) => add(M, 1, [`A short one: ${n} cm`, `How long is the ${thing[i % 4]}?`, [[0, n, i % 4]], n, 0, `It ends at ${n}.`]));
+ [['pink', 8, 'blue', 5, 'yellow', 3], ['blue', 9, 'yellow', 6, 'pink', 4], ['yellow', 7, 'pink', 4, 'blue', 2], ['pink', 10, 'blue', 7, 'yellow', 5]].forEach(x => add(M, 1, [`Which is the longest? (${x[0]}, ${x[1]} cm)`, 'Which plank is the longest?', [[0, x[3], x[2]], [0, x[1], x[0]], [0, x[5], x[4]]], x[0], 0, `The ${x[0]} plank is the longest.`, [x[0], x[2], x[4]]]));
+ [3, 4, 5, 6, 7, 8, 9, 10].forEach((n, i) => add(M, 2, [`How long is it? (${n} cm)`, `How long is the ${thing[i % 4]}?`, [[0, n, i % 4]], n, 0, `It starts at 0 and ends at ${n}.`]));
+ [12, 15, 18].forEach((n, i) => add(M, 3, [`How long is it? (${n} cm)`, `How long is the ${thing[i]}?`, [[0, n, i]], n, 0, `It starts at 0 and ends at ${n}.`]));
+ [[9, 6], [10, 4], [8, 5], [12, 7], [11, 3]].forEach(([a, b]) => add(M, 3, [`How much longer? (${a} and ${b} cm)`, 'How much longer is the pink plank than the blue one?', [[0, a, 'pink'], [0, b, 'blue']], a - b, a, `${a} take away ${b} is ${a - b}.`]));
+ [[1, 5], [1, 6], [1, 7], [1, 8], [2, 2], [2, 3], [2, 4], [2, 5], [3, 2], [3, 3], [4, 2], [5, 2]].forEach(([r, c]) => add(T, 1, [`Count the tiles: ${r} by ${c}`, 'How many tiles are there?', [r, c, ''], r * c, 0, r === 1 ? `There are ${c} tiles.` : runs(r, c)]));
+ [[2, 3], [2, 4], [2, 5], [3, 3], [3, 4], [4, 2], [3, 5], [2, 6]].forEach(([r, c]) => add(T, 2, [`${r} rows with ${c} tiles in each`, `There are ${r} rows with ${c} tiles in each row. How many tiles?`, [r, c, ''], r * c, r + c, runs(r, c)]));
+ [[4, 5], [3, 6], [4, 4], [5, 2], [3, 10], [5, 5], [4, 3]].forEach(([r, c]) => add(T, 3, [`${r} rows of ${c}, some hidden`, `The rug hides some tiles. There are ${r} rows with ${c} tiles in each row. How many tiles?`, [r, c, 'rug'], r * c, r + c, runs(r, c)]));
+ [1, 2, 3].forEach(t => { K[t] = K[t].map(s => { const [seq, a, o, why] = s.split('|'), num = /\d/.test(seq), gap = seq.endsWith('?'); return [seq.replace(/[hsmf]/g, x => ({ h: 'heart', s: 'star', m: 'moon', f: 'flower' })[x]), gap ? num ? 'What number comes next?' : 'What comes next?' : 'What is missing?', seq.split(' '), a, o.split(' '), num ? `It is ${why} each time.` : `It goes: ${why}. Then it starts again.`]; }); }); }
+
 // Everything the voice should say, for the audio builder.
 function speechList(){
  const items = []; const seen = new Set(); const isMore = (k, r) => Object.values(MORE[k]).some(a => a.includes(r));
@@ -1189,7 +1394,8 @@ function speechList(){
   Object.values(X.say).forEach(s => line(s, 'say')); T3.forEach(t => {
    X.order[t].flat().forEach(s => line(s, 'creek')); X.bridge[t].forEach(s => line(s, 'creek')); X.who[t].forEach(w => { line(w[0], 'rocky'); line(w[1][0], 'rocky'); });
    X.gap[t].forEach(g => { line(g[0].replace('___', g[1][0]), 'rocky'); g[1].forEach(w => add(wkey(w), wkey(w).slice(2), 'more-trail')); });
-   ['creek', 'rocky'].forEach(c => { X.turns[c].forEach(f => f[t].flat().forEach(s => line(s, c))); X.facts[c][t].forEach(f => { line(f[0], c); f[1].forEach(q => line(q[0], c)); }); X.story[c][t].forEach(s => { line(s[0], c); [s[1], s[2]].forEach(q => { line(q[0], c); line(q[1][0], c); }); }); }); }); }
+   X.bottle[t].flat().forEach(s => line(s, 'reef')); X.sea[t].forEach(w => { line(w[0], 'reef'); w[1].forEach(q => line(q, 'reef')); });
+   ['creek', 'rocky', 'reef'].forEach(c => { X.turns[c].forEach(f => f[t].flat().forEach(s => line(s, c))); X.facts[c][t].forEach(f => { line(f[0], c); f[1].forEach(q => line(q[0], c)); }); X.story[c][t].forEach(s => { line(s[0], c); [s[1], s[2]].forEach(q => { line(q[0], c); line(q[1][0], c); }); }); }); }); }
  const cp = s => { addT(s, 'more-camp'); addWords(s); };
  Object.values(CAMP.say).forEach(cp); Object.values(CAMP.things).forEach(t => { cp(t[0]); t[3].forEach(cp); }); cp(CAMP.stable[0]); CAMP.build.flat().forEach(cp); CAMP.tools.forEach(cp);
  [CAMP.feed, CAMP.brush, CAMP.bed, CAMP.sleepy].forEach(o => Object.values(o).flat().forEach(x => cp(Array.isArray(x) ? x[0] : x)));
@@ -1203,6 +1409,11 @@ function speechList(){
  Object.values(MATH.say).forEach(s => { addT(s, 'more-maths'); addWords(s); }); Object.values(MATH.torch).flat().forEach(x => { addT(x[0], 'more-maths'); addT(x[1], 'more-maths'); addWords(x[0]); addWords(x[1]); });
  [...Object.values(MATH.shop).flat(), ...MATH.day.map(d => d[0]), ...MATH.times].forEach(s => addT(s, 'more-shop'));
  MATH.numbers.forEach(n => add('m:' + n, String(n), 'more-maths'));
+ // Unicorn Builders: every note, question and right answer, and why it is right
+ const hq = s => { addT(s, 'more-house'); addWords(s); };
+ [HOUSE.say, HOUSE.names, HOUSE.rooms, HOUSE.done, HOUSE.gifts].forEach(o => Object.values(o).forEach(hq)); Object.values(HOUSE.build).flat().forEach(hq); Object.values(HOUSE.jobs).forEach(j => { hq(j[0]); hq(j[3]); });
+ Object.values(HOUSE.q.hplan).flat().forEach(x => hq(x[0])); Object.values(HOUSE.q.htool).flat().forEach(x => { hq(x[0]); x[1].forEach(hq); }); Object.values(HOUSE.q.htorch).flat().forEach(x => { hq(x[0]); hq(x[1]); hq(x[2][0]); x[2].forEach(addWords); });
+ ['hmeas', 'htile', 'hpat'].forEach(k => Object.values(HOUSE.q[k]).flat().forEach(x => { hq(x[1]); hq(x[5]); }));
  // Torch Detective: more-detect holds the shared lines and the words, -a the first four cases, -b the others
  const dw = s => String(s).split(/\s+/).forEach(w => { const k = wkey(w); if (k.length > 2) add(k, k.slice(2), 'more-detect'); });
  [...Object.values(DETECT.names), ...Object.values(DETECT.say)].forEach(s => { addT(s, 'more-detect'); dw(s); });
@@ -1210,6 +1421,6 @@ function speechList(){
  return items;
 }
 
-return {VERSION: 13, TORCH, DETECT, MATH, ORDERS, REWORDED, TALES, sents, nkey, SILLY2, SILLY3, OPPOSITES, FEED2, RHYME_WORDS, norm, wkey, tkey, SND, WORDS, TILE_POOL, SIGHT, RIDDLES, PATHS, BUILD, EXTRA_TILES, PLACE, READTEST, OWN, KNOWN, NAMES, SCENES, FRIENDS, TREASURES, CHAPTERS, P, PRAISE, FUNNY, HELPER, ISPY_CLUES, FOODS, FEED_CLUES, BRANCH, LOOK, RHYMES, SILLY, SCOUT, CAMP, speechList};
+return {VERSION: 14, TORCH, DETECT, MATH, ORDERS, REWORDED, TALES, sents, nkey, SILLY2, SILLY3, OPPOSITES, FEED2, RHYME_WORDS, norm, wkey, tkey, SND, WORDS, TILE_POOL, SIGHT, RIDDLES, PATHS, BUILD, EXTRA_TILES, PLACE, READTEST, OWN, KNOWN, NAMES, SCENES, FRIENDS, TREASURES, CHAPTERS, P, PRAISE, FUNNY, HELPER, ISPY_CLUES, FOODS, FEED_CLUES, BRANCH, LOOK, RHYMES, SILLY, SCOUT, CAMP, HOUSE, speechList};
 })();
 if (typeof module !== 'undefined') module.exports = D;
