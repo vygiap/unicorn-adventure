@@ -3,6 +3,7 @@
 // createSea3D(kit) -> sea
 //   sea.clownfish(), turtle(), stingray(), manta(), dolphin(), whale(), whaleShark(), seal(), seaDragon(), puffer(), crab(), clam(), seahorse()
 //                       -> {group, anim(t)}; each looks towards -z, like the unicorn, with the middle of its body at y = 0
+//   sea.octopus(), jelly(colour), submarine()   for the deep sea; a jellyfish and the lamp of the submarine shine
 //   sea.corals          shapes for scatter(): [geometry, how high it is]; white, so every copy can have its own colour
 //   sea.bubbleMat, sea.caustics(material)   the skin of a bubble, and light that dances over a material
 function createSea3D(K) {
@@ -126,6 +127,31 @@ function seahorse() {
   return { group: g, anim(t) { back.rotation.y = Math.sin(t * 16) * .5; g.rotation.x = Math.sin(t * 1.6) * .06; E.blink(t); } };
 }
 
+// a friendly octopus. The arms are one shape each, so they can wave
+function octopus() {
+  const g = new T.Group(), O = '#ff7f8f', P = '#ffd0c4', b = blob([{ c: [0, .55, .08], r: [.62, .68, .62], col: O }, { c: [0, .02, 0], r: [.48, .32, .46], col: O, k: .22 }, ...[[.3, 1, .1], [-.32, .92, .2], [0, 1.15, .25], [.12, .8, .55]].map(p => ({ c: p, r: [.14, .14, .14], col: '#e0567a', paint: true, soft: .05 }))], [[-.85, -.45, -.8], [.85, 1.4, .9]], 38); add(g, b, skin);
+  const E = K.eyes(g, b.userData.f, .23, .42, -.5, .12, .155, .4, INK, '#7a3fc4'); smile(g, b, .12, -.45, .12);
+  const arms = Array.from({ length: 8 }, (_, i) => { const a = (i + .5) / 8 * TAU, w = group(g, Math.cos(a) * .3, -.1, Math.sin(a) * .3); w.rotation.order = 'YXZ'; w.rotation.y = -a; w.userData.i = i; add(w, merge([lock([[0, .05, 0], [.38, -.16, 0], [.78, -.3, 0], [1.08, -.08, 0], [1.02, .16, 0]], .15, () => col(O), 1, 8, null, 14), ...[.3, .52, .74].map((x, j) => ball(.065, .03, .065, x, -.24 - j * .07, 0, P, 7))]), skin, i % 2 === 0); return w; });
+  return { group: g, anim(t) { arms.forEach(w => { w.rotation.z = Math.sin(t * 2.6 + w.userData.i * 1.7) * .22; w.rotation.x = Math.sin(t * 1.9 + w.userData.i) * .18; }); b.scale.y = 1 + Math.sin(t * 2.6) * .03; E.blink(t); } };
+}
+// a jellyfish: a bell that opens and shuts, a bright heart in the middle and long soft arms
+const jellyMat = {}; function jelly(c) {
+  c = c || '#ff9ad8'; const M = jellyMat[c] || (jellyMat[c] = { bell: keep(new T.MeshBasicMaterial({ color: c, transparent: true, opacity: .62, side: T.DoubleSide, depthWrite: false })), heart: keep(new T.MeshBasicMaterial({ color: col(c).lerp(col('#ffffff'), .65) })), arm: keep(new T.MeshBasicMaterial({ color: col(c).lerp(col('#ffffff'), .3), transparent: true, opacity: .75, side: T.DoubleSide })) });
+  const g = new T.Group(), bell = group(g), hem = []; for (let i = 0; i <= 10; i++) { const a = i / 10 * 1.75; hem.push(new T.Vector2(Math.sin(a) * .72, Math.cos(a) * .62)); } const sheet = add(bell, new T.LatheGeometry(hem, 22), M.bell, false); sheet.renderOrder = 2;
+  add(bell, new T.SphereGeometry(.34, 14, 10).scale(1, .7, 1).translate(0, .2, 0), M.heart, false); [0, 1, 2, 3, 4, 5, 6, 7].forEach(i => { const a = i / 8 * TAU; add(bell, new T.SphereGeometry(.07, 7, 6).translate(Math.cos(a) * .7, -.1, Math.sin(a) * .7), M.heart, false); });
+  const arms = [0, 1, 2, 3, 4, 5].map(i => { const a = i / 6 * TAU, w = group(g, Math.cos(a) * .36, -.05, Math.sin(a) * .36); w.userData.i = i; add(w, lock([[0, 0, 0], [.09, -.4, .04], [-.07, -.8, 0], [.06, -1.25, .05]], .065, () => col('#ffffff'), .5, 5, null, 8), M.arm, false); return w; });
+  const h = K.halo(c, 2.7, .5); h.position.y = .2; g.add(h);
+  return { group: g, anim(t) { const q = Math.sin(t * 2.4); bell.scale.set(1 + q * .1, 1 - q * .13, 1 + q * .1); arms.forEach(w => { w.rotation.x = Math.sin(t * 2 + w.userData.i) * .22; w.rotation.z = Math.cos(t * 1.7 + w.userData.i * 2) * .2; }); } };
+}
+function submarine() { // small, round and yellow; it looks along -z
+  const g = new T.Group(), Y = '#ffd23d', b = blob([{ c: [0, 0, 0], r: [.78, .74, 1.25], col: Y }, { a: [0, .6, .1], b: [0, 1, .1], ra: .34, rb: .32, col: '#ff8a3d', k: .1 }, { c: [0, -.62, 0], r: [.75, .3, 1.2], col: '#ff8a3d', paint: true, soft: .05 }], [[-1, -.95, -1.45], [1, 1.45, 1.45]], 36); add(g, b, skin);
+  const glass = keep(new T.MeshBasicMaterial({ color: '#d9fbff' })), rim = soft({ color: '#8a5a3a' }), win = (x, y, z, ry, s) => { const w = group(g, x, y, z); w.rotation.y = ry; w.scale.setScalar(s); add(w, new T.CircleGeometry(.24, 22), glass, false).position.z = .03; add(w, new T.TorusGeometry(.26, .06, 8, 22), rim, false); };
+  [-1, 1].forEach(k => { win(k * .76, .1, -.45, k * Math.PI / 2 + k * .16, 1); win(k * .78, .1, .3, k * Math.PI / 2, 1); }); win(0, .08, -1.24, Math.PI, 1.5);
+  add(g, merge([lock([[0, 1.1, .1], [0, 1.5, .1], [0, 1.62, 0], [0, 1.62, -.22]], .07, () => col('#8a5a3a'), 1, 7), fin([[0, .1, 1.05], [0, .5, 1.3], [0, .7, 1.55]], .22, '#ff8a3d', [1, 0, 0]), fin([[0, -.1, 1.05], [0, -.45, 1.3], [0, -.62, 1.55]], .22, '#ff8a3d', [1, 0, 0])]), flat);
+  const prop = group(g, 0, 0, 1.35); add(prop, merge([0, 1, 2].map(i => { const a = i / 3 * TAU; return fin([[0, 0, 0], [Math.cos(a) * .22, Math.sin(a) * .22, 0], [Math.cos(a) * .42, Math.sin(a) * .42, 0]], .13, '#c9c3da', [0, 0, 1]); })), flat); const lamp = K.halo('#fff3a8', 1.8, .8); lamp.position.set(0, -.35, -1.35); g.add(lamp);
+  return { group: g, anim(t, fast) { prop.rotation.z = t * (fast ? 22 : 4); g.rotation.z = Math.sin(t * 1.1) * .05; } };
+}
+
 // ---------- corals and plants: white shapes, coloured copy by copy ----------
 const pale = g => paint(g, (v, c) => c.setScalar(.78 + .22 * smooth(0, 1.4, v.y)));
 const branch = (() => { const l = [], grow = (x, y, z, dx, dy, dz, r, h, n) => { const a = new T.Vector3(x, y, z), b = new T.Vector3(x + dx * h, y + dy * h, z + dz * h); l.push(lock([[a.x, a.y, a.z], [(a.x + b.x) / 2, (a.y + b.y) / 2 + .03, (a.z + b.z) / 2], [b.x, b.y, b.z]], r * 1.25, () => col('#ffffff'), 1, 5, null, 3), ball(r * 1.05, r * 1.05, r * 1.05, b.x, b.y, b.z, '#ffffff', 5)); if (n) for (let i = 0; i < 3; i++) { const q = i / 3 * TAU + n * 1.3, v = new T.Vector3(dx * .6 + Math.cos(q) * .62, dy * .8 + .35, dz * .6 + Math.sin(q) * .62).normalize(); grow(b.x, b.y, b.z, v.x, v.y, v.z, r * .74, h * .8, n - 1); } }; grow(0, -.1, 0, 0, 1, 0, .16, .55, 2); return pale(merge(l)); })();
@@ -154,7 +180,10 @@ function bottle() {
   const cork = add(g, new T.CylinderGeometry(.11, .09, .24, 12), soft({ color: '#c08a5a' })); cork.position.y = .96; return { group: g, cork };
 }
 const ringMat = keep(bubbleMat.clone()); ringMat.uniforms.tone.value = col('#ff9fe0'); ringMat.fragmentShader = ringMat.fragmentShader.replace('.05 + .7 * e', '.42 + .5 * e');
+// the big bubble of the deep camp: bright at the edge and near the sea floor, and thin at the top; seen from the inside as well
+const domeMat = keep(new T.ShaderMaterial({ transparent: true, depthWrite: false, side: T.DoubleSide, vertexShader: 'varying vec3 vN, vV; varying float vY; void main(){ vec4 p = modelViewMatrix * vec4(position, 1.); vN = normalize(normalMatrix * normal); vV = normalize(-p.xyz); vY = normalize(position).y; gl_Position = projectionMatrix * p; }',
+  fragmentShader: 'varying vec3 vN, vV; varying float vY; void main(){ float d = abs(dot(vN, vV)), e = pow(1. - d, 2.2), low = 1. - smoothstep(0., .3, vY), s = smoothstep(.93, .97, dot(vN, normalize(vec3(-.45, .62, .64)))); gl_FragColor = vec4(mix(vec3(.62, .86, 1.), vec3(1., .86, .97), vY), .06 + .6 * e + .28 * low + .3 * s); }' }));
 const bubbleTex = K.canvasTex(64, 64, g => { g.strokeStyle = 'rgba(255,255,255,.9)'; g.lineWidth = 4; g.beginPath(); g.arc(32, 32, 26, 0, TAU); g.stroke(); g.fillStyle = 'rgba(255,255,255,.14)'; g.fill(); g.fillStyle = '#fff'; g.beginPath(); g.ellipse(23, 22, 7, 5, -.7, 0, TAU); g.fill(); });
-return { clownfish, turtle, stingray, manta, dolphin, whale, whaleShark, seal, seaDragon, bottle, puffer, crab, clam, seahorse, corals: { branch, brain, tubes, plate, fan, star, anemone, kelp, smallFish, palm }, bubbleMat, ringMat, bubbleTex, caustics };
+return { octopus, jelly, submarine, domeMat, clownfish, turtle, stingray, manta, dolphin, whale, whaleShark, seal, seaDragon, bottle, puffer, crab, clam, seahorse, corals: { branch, brain, tubes, plate, fan, star, anemone, kelp, smallFish, palm }, bubbleMat, ringMat, bubbleTex, caustics };
 }
 if (typeof module !== 'undefined') module.exports = createSea3D;
