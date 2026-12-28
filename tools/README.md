@@ -122,3 +122,11 @@ the monkey bridge and coconut candy in rice paper that can be eaten (Wikipedia: 
 Facts, Hà Nội: phở and star anise (vietnam.travel); streets named after what they sold, and tube houses (localvietnam.com/hanoi/hanoi-36-streets); the last old gate
 (vietnamdiscovery.com, Old East Gate); the sword, the turtle and the red bridge called morning sunlight (vietnamtourism.com, Ngọc Sơn temple); the train street,
 bánh rán that rattles, water puppets with the people behind a screen in the water, bún chả from Hà Nội (Wikipedia).
+
+Quảng Ngãi Ride (quangngai3d.js, more-quangngai.mp3), presents in more-house7.mp3. An open buggy. Stops: don soup, the harbour; left kẹo gương and the salt fields
+(world.salt() makes the hill grow), right the ferry, seaweed salad and the lava gate with fishing boats (world.boats() lights one more). The river bank with the flat
+hill and the island stand in nearly the same place, so only one of them is shown at a time (home, left and isle in the file). hull() for boats is now in ride3d.js.
+Facts: don, tiny clams under the sand, size of a fingernail, eaten with rice crackers (vnexpress.net, "Don, đặc sản của Quảng Ngãi"); kẹo gương, clear as glass, from sugar and
+peanuts (vinwonders.com, dienmayxanh.com); bamboo water wheels on the Trà Khúc and Vệ rivers, 110 rows of them in 1960 (znews.vn); Thiên Ấn, "Heaven's Seal", round with a flat
+top (originvietnam.com); Lý Sơn, Garlic Island, volcanoes that sleep, the Tò Vò gate made by lava (e.vnexpress.net); the ferry from Sa Kỳ and seaweed dishes
+(vietnamtourism.com); Sa Huỳnh salt, dried by sun and wind (vietnamnews.vn). In the game the ferry trip is only a few metres long.

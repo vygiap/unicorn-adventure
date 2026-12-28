@@ -17,13 +17,7 @@ world.bugs = () => { wake.t = 0; };
 return world;
 
 // ---------- boats ----------
-// the body of a boat along z, the bow at -z: L long, W wide, D from the water to the edge
-function hull({ T, tint, bar, ball }, L, W, D, c, rim, eyes) { const N = 16, at = i => { const t = i / N * 2 - 1, a = Math.abs(t), w = W / 2 * (.03 + .97 * (1 - Math.pow(a, 2.6))), top = D * (1 + .7 * Math.pow(a, 2.6)); return { z: t * L / 2, w, top, low: D * (-.4 + .6 * Math.pow(a, 3)), deck: D * (.3 + .75 * Math.pow(a, 3)) }; };
-  const skin = (f, turn) => { const pos = [], idx = []; let n = 0; for (let i = 0; i <= N; i++) { const q = f(at(i)); n = q.length; q.forEach(p => pos.push(...p)); if (i) for (let k = 1; k < n; k++) { const a = (i - 1) * n + k - 1, b = i * n + k - 1; idx.push(...(turn ? [a, a + 1, b, a + 1, b + 1, b] : [a, b, a + 1, a + 1, b, b + 1])); } } const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(new Float32Array(pos.length / 3 * 2), 2)); g.setIndex(idx); g.computeVertexNormals(); return g; };
-  const l = [tint(skin(s => [[-s.w, s.top, s.z], [-s.w * .82, (s.top + s.low) / 2, s.z], [0, s.low, s.z], [s.w * .82, (s.top + s.low) / 2, s.z], [s.w, s.top, s.z]], true), c), tint(skin(s => [[-s.w * .94, s.top, s.z * .96], [-s.w * .8, s.deck, s.z * .96], [s.w * .8, s.deck, s.z * .96], [s.w * .94, s.top, s.z * .96]]), '#b98a5a')];
-  for (let i = 1; i <= N; i++) { const a = at(i - 1), b = at(i); [-1, 1].forEach(k => l.push(bar([k * a.w, a.top, a.z], [k * b.w, b.top, b.z], .035 + D * .035, rim, 6))); }
-  if (eyes !== false) { const s = at(2.5), s2 = at(1.5), y = (s.top * 1.5 + s.low * .5) / 2, r = .1 + D * .13, a = Math.atan2(s.w - s2.w, s.z - s2.z); [-1, 1].forEach(k => [[r * 1.5, r * .95, '#ffffff', 0], [r * .75, r * .75, '#1d1518', .035]].forEach(([x, h, col, o]) => { const g = ball(.05, h, x, 0, 0, 0, col, 12); g.rotateY(k * a); g.translate(k * (s.w * .95 + o), y, s.z); l.push(g); })); }
-  return l; }
+function hull(R, ...a) { return R.hull(...a); }
 function sampan(R, c) { return hull(R, 4.4, 1.15, .42, c, '#ffe9c2', false); }
 // somebody who stands at the back and rows
 function rower(R, shirt, z) { const p = R.person({ shirt, hat: 'leaf', legs: '#4a4258' }); p.translate(0, .16, z); return R.merge([p, R.bar([.25, 1.2, z - .35], [.95, -.2, z + .5], .03, '#b98a4a'), R.box(.24, .5, .04, 1, -.25, z + .55, '#a8743a')]); }
