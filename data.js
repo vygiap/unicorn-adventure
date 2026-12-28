@@ -1426,14 +1426,29 @@ const SAIGON = {name: 'Sài Gòn Food Ride',
  fork: {tell: ["This is", vi('Chợ Bến Thành.'), "It is a big market. It is more than one hundred years old!"], ask: "Which way should we go?",
   left: "Turn left to see the big red church.", right: "Turn right to see the city lights."},
  hello: [vi('Xin chào!'), "That means hello. Can you say it too?"],
- bao: {what: ["This cart sells", vi('bánh bao.', 'Bánh bao, bánh bao.'), "It is a soft, round bun. Let's make one!"],
-  steps: [['Put in the meat.', 'meat'], ['Put in a tiny egg.', 'egg'], ['Close the bun.', 'bun'], ['Cook it in hot steam.', 'steam']],
-  fact: ["Did you know? The tiny egg comes from a quail. That is a very small bird."],
-  yum: [vi('Ngon quá!'), "That means so yummy!"]},
+ // the stops where she makes something: read one line, tap what goes in next
+ make: {
+  bao: {what: ["This cart sells", vi('bánh bao.', 'Bánh bao, bánh bao.'), "It is a soft, round bun. Let's make one!"],
+   steps: [['Put in the meat.', 'meat'], ['Put in a tiny egg.', 'egg'], ['Close the bun.', 'bun'], ['Cook it in hot steam.', 'steam']],
+   fact: ["Did you know? The tiny egg comes from a quail. That is a very small bird."],
+   yum: [vi('Ồ, ngon quá!'), "That means so yummy!"]},
+  com: {what: ["Lunch time! This is", vi('cơm sườn.'), "It is rice with grilled pork. Let's fill a plate!"],
+   steps: [['Put the rice on the plate.', 'rice'], ['Add the hot pork.', 'pork'], ['Put a fried egg on top.', 'egg'], ['Add some red tomato.', 'tomato']],
+   fact: ["Did you know? This rice is broken into tiny bits. Long ago, farmers kept it to eat at home."],
+   yum: [vi('Cảm ơn!'), "That means thank you!"]},
+  bunbo: {what: ["Mmm, soup! This is", vi('bún bò Huế.', 'Món bún bò Huế.'), "Let's make a big bowl!"],
+   steps: [['Put the noodles in the bowl.', 'noodles'], ['Add the beef.', 'beef'], ['Pour in the hot soup.', 'soup'], ['Put green leaves on top.', 'leaves']],
+   fact: ["Did you know? This soup comes from", vi('thành phố Huế.'), "That is a city where kings lived long ago!"],
+   yum: [vi('Nóng quá!'), "That means it is so hot! Blow on it."]}},
+ drinks: {what: ["I am so thirsty! Let's make", vi('nước mía.', 'Ly nước mía.'), "It is juice from a tall, sweet plant."], press: "Tap the big wheel to squeeze out the juice!",
+  now: "Now give our friends a drink.", ask: [['Cat wants the orange juice.', 'orange', '🐱'], ['Dog wants the green juice.', 'green', '🐶'], ['Rabbit wants a coconut.', 'coconut', '🐰']],
+  fact: ["You can drink coconut water right out of the coconut!"], yum: [vi('Bao nhiêu tiền?'), "That means how much is it?"]},
+ dinner: {what: [vi('Mời cả nhà ăn cơm!'), "That means enjoy the meal, everyone!"], tap: "Tap the food to eat it.", sushi: "Surprise! Sushi! It comes from Japan.",
+  foods: [['bao', vi('Bánh bao.', 'Bánh bao, bánh bao.')], ['com', vi('Cơm sườn.')], ['bunbo', vi('Bún bò Huế.', 'Món bún bò Huế.')], ['green', vi('Nước mía.', 'Ly nước mía.')], ['orange', vi('Nước cam.')], ['coconut', vi('Nước dừa.')], ['sushi', null]], full: "I am so full! That was yummy."},
  look: "Have another look. Which one is it?",
  ends: {left: ["We made it to Book Street! There is a book here for everyone."],
   right: ["This is the river,", vi('sông Sài Gòn.'), "The tall tower far away is the tallest in", vi('Việt Nam!')]},
- other: "Shall we go the other way too?", end: ["What a fun ride! Next time, we will find more food."]};
+ other: "Shall we go the other way too?", end: ["What a fun ride! You are a real food explorer!"]};
 
 // Everything the voice should say, for the audio builder.
 function speechList(){
@@ -1506,7 +1521,7 @@ function speechList(){
  DETECT.cases.forEach((c, i) => [c.n, c.intro, ...Object.values(c.who).flat(), ...c.ends.flatMap(e => [...e.clues.flatMap(x => [x[0], x[2], ...(x[3] || []).slice(0, 1)]), e.say[0], e.say[1], e.end])].forEach(s => { addT(s, 'more-detect-' + (i < 4 ? 'a' : 'b')); dw(s); }));
  // Sài Gòn Food Ride: the Vietnamese pieces have their own voice (mode 'vi')
  { const G = SAIGON, sp = 'more-saigon', say = l => l.forEach(p => { if (p.vi) return add('v:' + p.vi, p.said || p.vi, sp, 'vi'); if (p.length < 2) return; addT(p, sp); p.split(/\s+/).forEach(w => { const k = wkey(w); if (k.length > 2) add(k, k.slice(2), sp); }); });
-  [G.start, ...Object.values(G.talk).flat(), G.fork.tell, [G.fork.ask, G.fork.left, G.fork.right, G.other], ...Object.values(G.ends), G.hello, G.bao.what, G.bao.fact, G.bao.yum, ...G.bao.steps.map(x => [x[0], x[1]]), [G.look], G.end].forEach(say); }
+  [G.start, ...Object.values(G.talk).flat(), G.fork.tell, [G.fork.ask, G.fork.left, G.fork.right, G.other], ...Object.values(G.ends), G.hello, ...Object.values(G.make).flatMap(m => [m.what, m.fact, m.yum, ...m.steps]), G.drinks.what, [G.drinks.press, G.drinks.now], ...G.drinks.ask.map(x => x.slice(0, 2)), G.drinks.fact, G.drinks.yum, G.dinner.what, [G.dinner.tap, G.dinner.sushi, G.dinner.full, ...G.dinner.foods.map(f => f[1] || 'sushi')], [G.look], G.end].forEach(say); }
  return items;
 }
 
