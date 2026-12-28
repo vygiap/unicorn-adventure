@@ -471,7 +471,7 @@ button.w:active,button.w.hl{background:#ffe680}
 {
 // The same number is in data.js. Just after an update an iPad can hold the new page and an old data.js, so then all the
 // scripts are fetched again before the game starts. Raise both numbers with every release (see tools/README.md).
-const VERSION=19,SAME=D.VERSION===VERSION;
+const VERSION=20,SAME=D.VERSION===VERSION;
 if(!SAME){let again=false;try{again=sessionStorage.getItem('fresh')!==String(VERSION);sessionStorage.setItem('fresh',VERSION)}catch(e){}
 if(again){Promise.all(['./','data.js','characters.js','camp.js','log.js','scouts.js','sea3d.js','kit3d.js','story3d.js','three-2.min.js'].map(f=>fetch(f,{cache:'reload'}))).catch(()=>{}).then(()=>location.reload());throw new Error('Fetching the new version')}}
 // the play log (log.js); without that file the game plays on and keeps no log
