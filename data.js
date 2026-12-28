@@ -1256,8 +1256,8 @@ const HOUSE = {
  },
  gift: { 0: 'mobile', 1: 'swing', 2: 'chandelier', 3: 'icecream' },
  // found on Reef Trail: they are in the house once she has its badge
- sea: ['shelllamp', 'fishtank'], deep: ['whalepic', 'treasure'], saigon: ['paperlamp', 'motorbike'], // from Reef Trail, Deep Sea Trail and the Sài Gòn Ride
- names: { paperlamp: 'paper lantern', motorbike: 'toy motorbike', whalepic: 'whale picture', treasure: 'treasure chest', sofa: 'sofa', table: 'table', bunk: 'bunk bed', bath: 'bath', lamp: 'lamp', kitchen: 'cooker', fireplace: 'fireplace', piano: 'piano', clock: 'tall clock', armchair: 'armchair', plant: 'plant', mirror: 'mirror', beanbag: 'beanbag', chandelier: 'chandelier', canopy: 'princess bed', wardrobe: 'wardrobe', dresser: 'dressing table', nightstand: 'bedside table', moonlamp: 'moon lamp', pillows: 'pillows', mobile: 'star mobile', rocker: 'rocking horse', dollhouse: 'doll house', train: 'train', blocks: 'blocks', teepee: 'play tent', drum: 'drum', easel: 'easel', trampoline: 'trampoline', swing: 'swing', fridge: 'fridge', dining: 'dinner table', stool: 'stool', cake: 'cake', teaset: 'tea set', fruit: 'fruit bowl', popcorn: 'popcorn machine', icecream: 'ice cream cart', shelllamp: 'shell lamp', fishtank: 'clownfish tank' },
+ sea: ['shelllamp', 'fishtank'], deep: ['whalepic', 'treasure'], saigon: ['paperlamp', 'motorbike'], hoian: ['toybike', 'roundboat'], cholon: ['lionhead', 'giraffe'], // from Reef Trail, Deep Sea Trail and the Vietnam rides
+ names: { toybike: 'toy bike', roundboat: 'round boat', lionhead: 'lion head', giraffe: 'toy giraffe', paperlamp: 'paper lantern', motorbike: 'toy motorbike', whalepic: 'whale picture', treasure: 'treasure chest', sofa: 'sofa', table: 'table', bunk: 'bunk bed', bath: 'bath', lamp: 'lamp', kitchen: 'cooker', fireplace: 'fireplace', piano: 'piano', clock: 'tall clock', armchair: 'armchair', plant: 'plant', mirror: 'mirror', beanbag: 'beanbag', chandelier: 'chandelier', canopy: 'princess bed', wardrobe: 'wardrobe', dresser: 'dressing table', nightstand: 'bedside table', moonlamp: 'moon lamp', pillows: 'pillows', mobile: 'star mobile', rocker: 'rocking horse', dollhouse: 'doll house', train: 'train', blocks: 'blocks', teepee: 'play tent', drum: 'drum', easel: 'easel', trampoline: 'trampoline', swing: 'swing', fridge: 'fridge', dining: 'dinner table', stool: 'stool', cake: 'cake', teaset: 'tea set', fruit: 'fruit bowl', popcorn: 'popcorn machine', icecream: 'ice cream cart', shelllamp: 'shell lamp', fishtank: 'clownfish tank' },
  // kind: [name on the card, picture, reading or maths, the line at the top]
  jobs: {
   hplan: ['Read the plan', '📐', 'hread', 'Read the note. Which plan is right?'], hmeas: ['Measure it', '📏', 'hmaths', 'Use the ruler.'],
@@ -1268,7 +1268,7 @@ const HOUSE = {
   site: 'Let us build a house! Read the lines. Tap them in the right order.', siteNo: 'Not yet. Something else comes first.', siteDone: 'The house is up! Come inside.',
   pick: 'Which job is next?', stop: 'Your hammers are safe. Come back any time.', look: 'Look at these words.', tapIt: 'Tap the right answer.',
   choose: 'Well done, builder! Choose one thing for the house.', back: 'The other two will come back later.', place: 'Put it anywhere you like.', clean: 'All three right the first time! Ten extra gems!',
-  room: 'Which room do you want to build?', whole: 'You built the whole house! You are a master builder!', paint: 'Finish all six jobs in this room. Then you can choose the walls and the floor.', all: 'You have earned everything in this room!', sea: 'The sea gave you two presents: a shell lamp and a clownfish tank!', deep: 'You have two new presents from the deep sea: a whale picture and a treasure chest!', saigon: 'You have two new presents from Sai Gon: a paper lantern and a toy motorbike!'
+  room: 'Which room do you want to build?', whole: 'You built the whole house! You are a master builder!', paint: 'Finish all six jobs in this room. Then you can choose the walls and the floor.', all: 'You have earned everything in this room!', sea: 'The sea gave you two presents: a shell lamp and a clownfish tank!', deep: 'You have two new presents from the deep sea: a whale picture and a treasure chest!', saigon: 'You have two new presents from Sai Gon: a paper lantern and a toy motorbike!', hoian: 'You have two new presents from the lantern town: a toy bike and a round boat!', cholon: 'You have two new presents from the big city: a lion head and a toy giraffe!'
  },
  done: ['The bedroom is finished! Time for a party!', 'The playroom is finished! Time for a party!', 'The living room is finished! Time for a party!', 'The kitchen is finished! Time for a party!'],
  gifts: ['Here is a special gift: a star mobile!', 'Here is a special gift: a swing!', 'Here is a special gift: a chandelier!', 'Here is a special gift: an ice cream cart!'],
@@ -1490,6 +1490,45 @@ const HOIAN = {name: 'Hội An Lantern Ride',
  badge: "Hooray! You earned the lantern badge!",
  other: SAIGON.other, end: ["What a lovely ride! You found so many lanterns!"]};
 
+// ---------- Sài Gòn Ride 2: other streets of the same city (3D world in cholon3d.js) ----------
+const CHOLON = {name: 'Sài Gòn Ride 2',
+ start: ["Helmets on! Today we find new streets in this big city."],
+ talk: {main: [["Look up! A train rides over the street. This is the first metro in the city."],
+   ["See the tall trees? They keep the street nice and cool."],
+   ["Are you hungry? I can see a snack cart!"],
+   ["I can see something very pink. Can you guess what it is?"]],
+  left: [["Off to the zoo! What will we see there?"],
+   ["This zoo is one of the oldest in the world."],
+   ["Look, giraffes! They eat leaves from the tall trees."]],
+  right: [["This part of the city is called", vi('Chợ Lớn.'), "That means big market."],
+   ["This is a very old temple. See the tiny people on the roof?"],
+   ["The sun is going down. The red lanterns are on!"]]},
+ fork: {tell: ["Wow, a pink church! It is pink on the inside too."], ask: "Which way should we go?",
+  left: "Turn left to see the zoo.", right: "Turn right to see the lion dance."},
+ hello: [vi('Bạn khỏe không?', 'Bạn có khỏe không?'), "That means how are you? Can you say it too?"],
+ make: {
+  goicuon: {what: ["This is", vi('gỏi cuốn.', 'Món gỏi cuốn.'), "It is a fresh spring roll. Let's make one!"],
+   steps: [['Take the thin rice paper.', 'paper'], ['Put in the pink prawns.', 'prawns'], ['Add the soft noodles.', 'noodles'], ['Add some green leaves.', 'leaves']],
+   fact: ["You do not need to cook this roll. Just roll it up and dip it!"],
+   yum: [vi('Tươi ngon quá!'), "That means so fresh and yummy!"]},
+  banhtrang: {what: ["This is", vi('bánh tráng nướng.', 'Món bánh tráng nướng.'), "Some people call it pizza!"],
+   steps: [['Put the rice paper on the grill.', 'paper'], ['Add the egg.', 'egg'], ['Add the green onion.', 'onion'], ['Put the red sauce on top.', 'sauce']],
+   fact: ["This pizza is made with rice paper, not bread. Hear it crunch!"],
+   yum: [vi('Giòn quá!', 'Ồ, giòn quá!'), "That means it is so crunchy!"]},
+  hacao: {what: ["This is", vi('há cảo.', 'Món há cảo.'), "It is a little dumpling with a prawn inside."],
+   steps: [['Take the round white dough.', 'dough'], ['Put in the pink prawn.', 'prawn'], ['Close the dumpling.', 'dumpling'], ['Cook it in hot steam.', 'steam']],
+   fact: ["The basket is made of bamboo. The hot steam goes up and cooks the dumplings."],
+   yum: [vi('Thơm quá!', 'Ồ, thơm quá!'), "That means it smells so good!"]}},
+ feed: {now: "It is lunch time at the zoo!", ask: [['The elephant wants the yellow banana.', 'banana', '🐘'], ['The giraffe wants the green leaves.', 'leaves', '🦒'], ['The monkey wants the red apple.', 'apple', '🐒']],
+  fact: ["An elephant picks up food with its long nose."], yum: [vi('Dễ thương quá!'), "That means they are so cute!"]},
+ lion: {what: ["Look, a lion dance! It is called", vi('múa lân.', 'Đi xem múa lân.')], press: "Tap the drum to make the lion jump!",
+  fact: ["Two people hide inside the lion. The dance brings good luck."], yum: [vi('Hay quá!'), "That means that was great!"]},
+ look: SAIGON.look,
+ ends: {left: ["What a fun day at the zoo! Goodbye, elephant! Goodbye, giraffe!"],
+  right: ["This is the big old market. The lion danced just for us!"]},
+ badge: "Hooray! You earned the lion badge!",
+ other: SAIGON.other, end: ["What a great ride! You saw so much of this big city!"]};
+
 // Everything the voice should say, for the audio builder.
 function speechList(){
  const items = []; const seen = new Set(); const isMore = (k, r) => Object.values(MORE[k]).some(a => a.includes(r));
@@ -1560,12 +1599,12 @@ function speechList(){
  [...Object.values(DETECT.names), ...Object.values(DETECT.say)].forEach(s => { addT(s, 'more-detect'); dw(s); });
  DETECT.cases.forEach((c, i) => [c.n, c.intro, ...Object.values(c.who).flat(), ...c.ends.flatMap(e => [...e.clues.flatMap(x => [x[0], x[2], ...(x[3] || []).slice(0, 1)]), e.say[0], e.say[1], e.end])].forEach(s => { addT(s, 'more-detect-' + (i < 4 ? 'a' : 'b')); dw(s); }));
  // Sài Gòn Food Ride: the Vietnamese pieces have their own voice (mode 'vi')
- [[SAIGON, 'more-saigon'], [HOIAN, 'more-hoian']].forEach(([G, sp]) => { const say = l => l.forEach(p => { if (p.vi) return add('v:' + p.vi, p.said || p.vi, sp, 'vi'); if (p.length < 2) return; addT(p, sp); p.split(/\s+/).forEach(w => { const k = wkey(w); if (k.length > 2) add(k, k.slice(2), sp); }); });
+ [[SAIGON, 'more-saigon'], [HOIAN, 'more-hoian'], [CHOLON, 'more-cholon']].forEach(([G, sp]) => { const say = l => l.forEach(p => { if (p.vi) return add('v:' + p.vi, p.said || p.vi, sp, 'vi'); if (p.length < 2) return; addT(p, sp); p.split(/\s+/).forEach(w => { const k = wkey(w); if (k.length > 2) add(k, k.slice(2), sp); }); });
   [G.start, ...Object.values(G.talk).flat(), G.fork.tell, [G.fork.ask, G.fork.left, G.fork.right, G.other], ...Object.values(G.ends), G.hello, ...Object.values(G.make).flatMap(m => [m.what, m.fact, m.yum, ...m.steps]), ...(G.drinks ? [G.drinks.what, [G.drinks.press, G.drinks.now], ...G.drinks.ask.map(x => x.slice(0, 2)), G.drinks.fact, G.drinks.yum] : []), ...(G.dinner ? [G.dinner.what, [G.dinner.tap, G.dinner.sushi, G.dinner.full, ...G.dinner.foods.map(f => f[1] || 'sushi')]] : []),
-   ...(G.boat ? [G.boat.what, [G.boat.press], G.boat.fact, G.boat.yum] : []), ...(G.lamps ? [[G.lamps.now], ...G.lamps.ask.map(x => x.slice(0, 2)), G.lamps.fact, G.lamps.yum] : []), [G.look, G.badge], G.end].forEach(say); });
+   ...[G.boat, G.lion].filter(Boolean).flatMap(b => [b.what, [b.press], b.fact, b.yum]), ...[G.lamps, G.feed].filter(Boolean).flatMap(b => [[b.now], ...b.ask.map(x => x.slice(0, 2)), b.fact, b.yum]), [G.look, G.badge], G.end].forEach(say); });
  return items;
 }
 
-return {VERSION: 18, TORCH, DETECT, MATH, ORDERS, REWORDED, TALES, sents, nkey, SILLY2, SILLY3, OPPOSITES, FEED2, RHYME_WORDS, norm, wkey, tkey, SND, WORDS, TILE_POOL, SIGHT, RIDDLES, PATHS, BUILD, EXTRA_TILES, PLACE, READTEST, OWN, KNOWN, NAMES, SCENES, FRIENDS, TREASURES, CHAPTERS, P, PRAISE, FUNNY, HELPER, ISPY_CLUES, FOODS, FEED_CLUES, BRANCH, LOOK, RHYMES, SILLY, SCOUT, SAIGON, HOIAN, CAMP, HOUSE, speechList};
+return {VERSION: 19, TORCH, DETECT, MATH, ORDERS, REWORDED, TALES, sents, nkey, SILLY2, SILLY3, OPPOSITES, FEED2, RHYME_WORDS, norm, wkey, tkey, SND, WORDS, TILE_POOL, SIGHT, RIDDLES, PATHS, BUILD, EXTRA_TILES, PLACE, READTEST, OWN, KNOWN, NAMES, SCENES, FRIENDS, TREASURES, CHAPTERS, P, PRAISE, FUNNY, HELPER, ISPY_CLUES, FOODS, FEED_CLUES, BRANCH, LOOK, RHYMES, SILLY, SCOUT, SAIGON, HOIAN, CHOLON, CAMP, HOUSE, speechList};
 })();
 if (typeof module !== 'undefined') module.exports = D;

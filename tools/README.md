@@ -101,7 +101,13 @@ the cathedral's red bricks from Toulouse, the Bitexco tower shaped after a lotus
 The Vietnam rides share one engine: ride3d.js has the ride, the camera, the street, the people, the food carts and the evening. A city file (saigon3d.js,
 hoian3d.js) has only its streets and places and hands them over in createRide3D(holder, opts, city). RIDES in index.html joins a ride to its words, files,
 steps and signs. A new ride is a city file, its words in data.js (like HOIAN), one line in RIDES, a badge, and its files in SHELL in sw.js.
-Hội An ride (hoian3d.js, more-hoian.mp3): not in COURSES yet, so only the private try-out page (window.FIRSTLOOK=['hoian']) shows it. Stops: bánh mì, the
+window.FIRSTLOOK=['hoian'] (names from RIDES) makes a private try-out page that shows only those rides.
+Hội An ride (hoian3d.js, more-hoian.mp3), presents in more-house5.mp3. Stops: bánh mì, the
 square; left chè bắp and a round boat to spin, right cao lầu and lanterns to give. Hang nothing lower than 4.7 over the road: the camera rides at 4.2.
 Facts: trading port from the 15th to the 19th century, UNESCO 1999, the Japanese Bridge about 400 years old with a dog and a monkey (Wikipedia, localvietnam.com);
 lanterns on the 14th lunar day (vinpearl.com); round boats of woven bamboo (saigoneer.com); corn chè is a Hội An sweet (vinwonders.com).
+
+Sài Gòn Ride 2 (cholon3d.js, more-cholon.mp3) uses the houses and riders of saigon3d.js (saigonStreets). Stops: gỏi cuốn, the pink church; left bánh tráng nướng
+and the zoo (give the animals their lunch), right há cảo and the big market with a lion dance (world.lion() makes it jump). The train passes when she comes near.
+Facts: the first metro line opened in December 2024 (Bloomberg, JICA); Tân Định church, pink since 1957, also inside (Wikipedia); the zoo is one of the oldest
+still open, since the 1860s (Wikipedia); Bình Tây market 1928-1930, the Thiên Hậu temple from about 1760 with porcelain figures on the roof (both Wikipedia); bánh tráng nướng is called Vietnamese pizza (vietnamtourism.com, localvietnam.com).

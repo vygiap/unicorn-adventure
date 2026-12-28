@@ -17,38 +17,8 @@ street(D0, J + 2, 17.4); zebra(BAO + 19); zebra(J - .6); const RIVER = WAYS.righ
 
 const SIGNS = [['PHỞ', '#c8322b', '#fff3c9'], ['CÀ PHÊ', '#5b3a24', '#ffe6b0'], ['BÁNH MÌ', '#f2a61f', '#7a1f12'], ['CƠM TẤM', '#1f7a4c', '#fff7cf'], ['TRÁI CÂY', '#ff7f3d', '#ffffff'], ['TIỆM HOA', '#e0559a', '#ffffff'], ['TẠP HÓA', '#2a63b8', '#ffffff'], ['BÚN BÒ HUẾ', '#a3252f', '#ffe27a'], ['NƯỚC MÍA', '#4f9a2f', '#ffffff'], ['BÁNH BAO', '#ffffff', '#c8322b'], ['SÁCH', '#6a49b0', '#ffffff'], ['CHÈ', '#17a39a', '#ffffff'],
   ['LÊ LỢI', '#1f55b5', '#ffffff'], ['ĐỒNG KHỞI', '#1f55b5', '#ffffff'], ['ĐƯỜNG SÁCH', '#b5472f', '#fff3c9']];
-const { signMat, signOf } = R.signs(SIGNS);
+const { signMat, signOf } = R.signs(SIGNS), { CLOTH, row0, wires, towers, riders } = saigonStreets(R, SIGNS, { FRONT, J, FIRST: BAO });
 
-// ---------- houses: tall, thin and in many colours, with a shop downstairs ----------
-const WALLS = ['#ffd97a', '#ffb59a', '#a9e0cf', '#ffe9b8', '#f6a7b8', '#a8d3f2', '#fff0d9', '#c9e59a', '#ffc98a', '#d6c2f2'], CLOTH = ['#e8483f', '#2f9e78', '#2f79c9', '#ff9a2e', '#d7519a'];
-const OLD = ['#ffd27a', '#ffe2a6', '#ffdcae', '#fff0d4'];
-// l: things in one colour, fr: painted fronts, signs, tl: red tiles. An old one is a wide yellow house from a hundred years ago
-function house(l, fr, signs, tl, d, side, w, old) {
-  const lat = side * (FRONT + .05), turn = toRoad(side), floors = old ? 2 : 2 + Math.floor(rnd() * 4), H = 3.1, h2 = 2.8, wall = pick(old ? OLD : WALLS), trim = pick(['#ffffff', '#fff6e0', '#f3e2c4']), top = H + floors * h2, cloth = pick(CLOTH), q = [], f = [], put = (a, g) => a.push(stand(g, d, lat, .16, turn));
-  q.push(box(w, top, 7, 0, top / 2, -3.52, wall), box(w + .12, .24, 7.2, 0, top + .08, -3.5, trim));
-  const n = old ? 2 : 1, cw = w / n, paint = (g, x, y) => { g.translate(x, y, 0); f.push(tint(g, wall)); }; for (let i = 0; i < n; i++) paint(P.shop(Math.floor(rnd() * 8), cw, H), -w / 2 + cw * (i + .5), 0);
-  // the cloth roof over the shop
-  { const m = Math.round(w / .8), aw = w * .96 / m; for (let i = 0; i < m; i++) { const g = new T.BoxGeometry(aw, .07, 1.5); g.rotateX(.33); g.translate(-w * .48 + aw * (i + .5), 2.72, .72); q.push(tint(g, i % 2 ? '#fff8ea' : cloth)); const e = new T.CircleGeometry(aw / 2, 5, Math.PI, Math.PI); e.translate(-w * .48 + aw * (i + .5), 2.46, 1.44); q.push(tint(e, i % 2 ? '#fff8ea' : cloth)); } }
-  for (let k = 1; k <= floors; k++) [-1, 1].forEach(r => { const g = P.floor(Math.floor(rnd() * 16), 6.9, h2); g.rotateY(r * Math.PI / 2); g.translate(r * (w / 2 + .012), H + (k - 1) * h2, -3.52); f.push(tint(g, wall)); });
-  const style = Math.floor(rnd() * 8); for (let k = 0; k < floors; k++) { const y = H + k * h2, a = old ? (k % 2 ? 4 : 5) + (rnd() < .5 ? 8 : 0) : rnd() < .6 ? style : Math.floor(rnd() * 16); for (let i = 0; i < n; i++) paint(P.floor(a, cw, h2), -w / 2 + cw * (i + .5), y); q.push(box(w + .04, .12, .14, 0, y + .04, .05, trim));
-    if (rnd() < (old ? .3 : .6)) { const c = pick(['#3f4a5c', '#ffffff', '#2f7a6a', '#7a4a3a']); q.push(box(w * .86, .13, .9, 0, y + .1, .45, trim), box(w * .86, .06, .06, 0, y + .92, .86, c)); const m = Math.round(w * 2); for (let i = 0; i <= m; i++) q.push(box(.045, .8, .045, -w * .43 + i * w * .86 / m, y + .52, .86, c)); for (let i = 0; i < 4; i++) if (rnd() < .75) { const x = -w * .32 + i * w * .21, s = .8 + rnd() * .5; q.push(box(.34, .22, .24, x, y + .28, .62, '#b5623c'), ball(.27 * s, .28 * s, .22 * s, x, y + .55, .66, pick(['#4fae4a', '#6cc258', '#3f9440', '#e85fa0', '#ff8f3d']), 7)); } }
-    else if (rnd() < .5) q.push(box(.8, .5, .34, w * (rnd() < .5 ? .3 : -.3), y + .42, .2, '#eef1f3'), box(.5, .36, .02, w * .3, y + .42, .39, '#b9c2c9')); }
-  if (old) put(tl, P.hip(w + .7, 7.6, 1.9, 0, top + .18, -3.5, .3)); else { const r = rnd(); if (r < .4) q.push(tube(.6, .6, 1, w * .1, top + .85, -2.5, '#cdd6df', 10), box(1.4, .3, 1.4, w * .1, top + .3, -2.5, '#a9a2a0')); else if (r < .7) q.push(ball(.9, .5, .7, -w * .2, top + .4, -.8, '#5cb552', 8), ball(.6, .45, .5, w * .25, top + .4, -.7, '#e85fa0', 7)); else q.push(box(w * .6, 1.9, 3, 0, top + 1.1, -3.6, wall), box(w * .7, .14, 3.4, 0, top + 2.1, -3.6, '#d9604a')); }
-  q.forEach(g => put(l, g)); f.forEach(g => put(fr, g));
-  if (!old || rnd() < .4) { const name = () => pick(SIGNS.slice(0, 12).filter(s => s[0] !== 'BÁNH BAO'))[0], g = signOf(name(), Math.min(w * .82, 4.2), .95); g.translate(0, 3.32, .2); put(signs, g);
-    // and one that sticks out, so it can be read from the street
-    if (rnd() < .6) { const a = name(), x = w * (rnd() < .5 ? .4 : -.4), y = 4.7 + rnd() * 1.6; [-1, 1].forEach(k => { const e = signOf(a, 1.7, .95); e.rotateY(k * Math.PI / 2); e.translate(x + k * .06, y, 1.05); put(signs, e); }); put(l, box(.1, 1.03, 1.78, x, y, 1.05, '#4a4450')); } }
-}
-// tiny tables and stools on the pavement, with people having a snack
-const snackers = (l, d, side) => { const lat = side * 8.6; l.push(stand(merge([tube(.38, .38, .06, 0, .55, 0, '#3f7fd0', 14), tube(.05, .05, .52, 0, .28, 0, '#2f5f9f', 6), tube(.13, .09, .09, -.14, .62, .05, '#ffffff', 10), tube(.13, .09, .09, .14, .62, -.04, '#ffffff', 10)]), d, lat, .16)); [-1, 1].forEach(k => { l.push(stand(tube(.17, .2, .34, 0, .17, 0, pick(['#e8483f', '#3f7fd0', '#ffb52e']), 10), d + k * .75, lat, .16)); const p = person({ sit: true, shirt: pick(['#ffd23d', '#ff8fb0', '#8fd3ff', '#ffffff', '#9ad67a']), hat: rnd() < .4 ? 'leaf' : '' }); p.translate(0, -.12, 0); l.push(stand(p, d + k * .75, lat, .16, k > 0 ? Math.PI : 0)); }); };
-// fills the way that is being built with houses, trees and people, in pieces of 36 m. gaps: [side, from, to] stays free of houses
-function row0(d0, d1, o) { const free = (side, a, b) => !(o.gaps || []).some(g => g[0] === side && b > g[1] && a < g[2]);
-  for (let a = d0; a < d1 - 1; a += 36) { const l = [], fr = [], signs = [], tl = [], z = Math.min(a + 36, d1);
-    [-1, 1].forEach(side => { let d = a; while (d < z - .1) { const left = z - d, old = rnd() < (o.old || 0) && left > 13, w = old ? 7.6 + rnd() * 1.4 : left < 8.8 ? (left > 5.6 ? left / 2 : left) : 3.8 + rnd() * 1.4; if (free(side, d, d + w)) house(l, fr, signs, tl, d + w / 2, side, w - .06, old); d += w; }
-      [a + 9, a + 27].forEach((q, i) => { if (q > z - 2) return; const t = q + (side > 0 ? 5 : 0); if (t < z && !(o.bare && o.bare(t, side))) o.tall ? tree(t, side * 8.2, 11 + rnd() * 3, 1.9 + rnd() * .4) : tree(t, side * 7.9, 6 + rnd() * 1.6, 1.15 + rnd() * .3);
-        const u = q + 9; if (u > z - 3 || Math.abs(u - BAO) < 13 || o.quiet && o.quiet(u, side)) return; const r = (i + (side > 0) + Math.round(a / 36)) % 3;
-        if (r === 0) snackers(l, u, side); else if (r === 1) { const g = seller(); l.push(stand(g, u, side * 8.7, .16, rnd() < .5 ? 0 : Math.PI)); } else for (let k = 0; k < 5; k++) l.push(stand(parked(pick(['#e8483f', '#2f79c9', '#f4f1ea', '#3a3a48', '#2f9e78', '#ffb52e'])), u - 2 + k * .95, side * 8.7, .16, side * (Math.PI / 2 + .25))); }); });
-    if (l.length) { const m = meshOf(l, paintMat); show(m); } if (fr.length) show(meshOf(fr, P.frontMat, false)); if (signs.length) show(meshOf(signs, signMat, false)); if (tl.length) show(meshOf(tl, P.tiles)); } }
 row0(-108, J, {});
 const EL = WAYS.left.e, ER = WAYS.right.e; let river;
 
@@ -92,15 +62,11 @@ const boats = [];
 { const l = [], bed = (d, lat, r) => { l.push(stand(tube(r, r + .1, .3, 0, .06, 0, '#efe6d6', 22), d, lat)); for (let i = 0; i < r * 9; i++) { const a = rnd() * 6.283, q = Math.sqrt(rnd()) * (r - .4); l.push(stand(ball(.38, .34, .38, Math.cos(a) * q, .36, Math.sin(a) * q, pick(['#ff6f9f', '#ffd23d', '#ff9a4d', '#ffffff', '#6cc258']), 6), d, lat)); } }; use(WAYS.left); [[52, 21, 2.2], [100, 21, 2], [110, 22, 1.7]].forEach(q => bed(EL + q[0], q[1], q[2])); use(WAYS.right); [[54, -20, 2.2], [98, -20, 1.8], [124, 20, 1.9], [180, 20, 2]].forEach(q => bed(ER + q[0], q[1], q[2])); show(meshOf(l, paintMat)); }
 use(WAYS.left);
 R.growTrees();
-{ // poles and all their wires
-  // a wire is a thin strip that hangs down a little, seen from both sides
-  const l = [], pts = [], A = new T.Vector3(), B = new T.Vector3(); for (let d = -90; d < J - 32; d += 30) { l.push(stand(merge([tube(.12, .16, 7.6, 0, 3.8, 0, '#a7a2a0', 8), box(1.5, .12, .12, 0, 7, 0, '#8a8584')]), d, 7.25, .1)); for (let w = 0; w < 7; w++) { const la = 6.6 + w * .2, y = 7.1 - (w % 3) * .28, sag = .7 + (w * 37 % 5) * .17, at = (t, v) => place(d + 30 * t, la, y - sag * 4 * t * (1 - t), v); for (let i = 0; i < 8; i++) { at(i / 8, A); at((i + 1) / 8, B); const r = .028; pts.push(A.x, A.y - r, A.z, B.x, B.y - r, B.z, B.x, B.y + r, B.z, A.x, A.y - r, A.z, B.x, B.y + r, B.z, A.x, A.y + r, A.z); } } }
-  const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pts, 3)); scene.add(new T.Mesh(g, keep(new T.MeshBasicMaterial({ color: '#3a3540', side: T.DoubleSide }))), new T.Mesh(merge(l), paintMat)); }
-// the tall towers of the city, far away
-{ const l = []; for (let i = 0; i < 64; i++) { const a = i / 64 * 6.283 + rnd() * .05, h = 16 + rnd() * rnd() * 46, g = box(7 + rnd() * 9, h, 6, 0, h / 2, -184, pick(['#c3dbe6', '#cfe2e8', '#dbe6e4'])); g.rotateY(a); l.push(g); } for (let i = 0; i < 90; i++) { const a = i / 90 * 6.283; l.push(ball(10, 7 + rnd() * 6, 5, Math.cos(a) * 176, 1, Math.sin(a) * 176, pick(['#c3dfae', '#b5d6a4', '#cfe4b8']), 8)); } R.faraway(l); }
+wires();
+towers();
 
 // ---------- other riders ----------
-const traffic = [['#e8483f', '#8fd3ff', 'helmet', '#ffffff'], ['#2f79c9', '#ffd23d', 'helmet', '#e8483f'], ['#ffffff', '#ff8fb0', 'helmet', '#ff9ad0'], ['#2f9e78', '#fff1d0', 'helmet', '#ffb52e']].map((c, v) => { const N = 5, p = person({ sit: true, ride: true, shirt: c[1], hat: c[2], lid: c[3] }); p.translate(0, .32, .14); const m = new T.InstancedMesh(merge([moto(c[0]), p]), paintMat, N); m.castShadow = true; m.frustumCulled = false; scene.add(m); return { m, list: Array.from({ length: N }, (_, i) => ({ k: i % 3 ? -1 : 1, d: rnd() * 160, lat: i % 3 ? -4.7 - rnd() * 1.4 : 5.4 + rnd() * .5, v: i % 3 ? 5 + rnd() * 2.5 : 4 + rnd() * 1.2 })) }; });
+const traffic = riders();
 
 // two three-wheeled taxi bikes, and the riders who go round and round the roundabout
 { const p = person({ sit: true, ride: true, shirt: '#8fd3ff', hat: 'leaf' }); p.translate(0, .5, .45); const q = person({ sit: true, shirt: '#ff8fb0' }); q.translate(0, .32, -.7); const m = new T.InstancedMesh(P.cyclo(merge([p, q])), paintMat, 2); m.castShadow = true; m.frustumCulled = false; scene.add(m); traffic.push({ m, list: [{ k: -1, d: 40, lat: -5.9, v: 2.4 }, { k: 1, d: 110, lat: 6, v: 2.2 }] }); }
@@ -127,4 +93,46 @@ stall(ER + 80, 'BÚN BÒ HUẾ', '#ff9a2e', '#e8483f', l => { l.push(tube(.46, .
 use(WAYS.left);
 return { traffic, ring, hide: (r, S) => S.side === 'right' && r.d > ER + LONG - 14, tick(t, S) { river.visible = S.side === 'right' && S.d > ER + 20; if (river.visible) { river.userData.tex.offset.x = t * .012; boats.forEach(b => { b.position.x = b.userData.x + b.userData.k * ((t * 1.4) % 60) - b.userData.k * 20; b.position.y = .05 + Math.sin(t * 1.3 + b.userData.x) * .08; }); } } };
 } }
+// ---------- what every ride through Sài Gòn needs: the houses and the people on the pavement, poles and wires, far towers, other riders ----------
+// SIGNS: the first 12 are names for shops. FIRST: where the first food cart stands. row0(from, to, o) fills the way that is being built.
+function saigonStreets(R, SIGNS, { FRONT, J, FIRST }) {
+const { T, P, tint, merge, ball, keep, rnd, pick, box, tube, bar, place, stand, toRoad, show, meshOf, scene, paintMat, person, moto, parked, seller, tree } = R, signMat = R.signs.mat, signOf = R.signs.of;
+// ---------- houses: tall, thin and in many colours, with a shop downstairs ----------
+const WALLS = ['#ffd97a', '#ffb59a', '#a9e0cf', '#ffe9b8', '#f6a7b8', '#a8d3f2', '#fff0d9', '#c9e59a', '#ffc98a', '#d6c2f2'], CLOTH = ['#e8483f', '#2f9e78', '#2f79c9', '#ff9a2e', '#d7519a'];
+const OLD = ['#ffd27a', '#ffe2a6', '#ffdcae', '#fff0d4'];
+// l: things in one colour, fr: painted fronts, signs, tl: red tiles. An old one is a wide yellow house from a hundred years ago
+function house(l, fr, signs, tl, d, side, w, old) {
+  const lat = side * (FRONT + .05), turn = toRoad(side), floors = old ? 2 : 2 + Math.floor(rnd() * 4), H = 3.1, h2 = 2.8, wall = pick(old ? OLD : WALLS), trim = pick(['#ffffff', '#fff6e0', '#f3e2c4']), top = H + floors * h2, cloth = pick(CLOTH), q = [], f = [], put = (a, g) => a.push(stand(g, d, lat, .16, turn));
+  q.push(box(w, top, 7, 0, top / 2, -3.52, wall), box(w + .12, .24, 7.2, 0, top + .08, -3.5, trim));
+  const n = old ? 2 : 1, cw = w / n, paint = (g, x, y) => { g.translate(x, y, 0); f.push(tint(g, wall)); }; for (let i = 0; i < n; i++) paint(P.shop(Math.floor(rnd() * 8), cw, H), -w / 2 + cw * (i + .5), 0);
+  // the cloth roof over the shop
+  { const m = Math.round(w / .8), aw = w * .96 / m; for (let i = 0; i < m; i++) { const g = new T.BoxGeometry(aw, .07, 1.5); g.rotateX(.33); g.translate(-w * .48 + aw * (i + .5), 2.72, .72); q.push(tint(g, i % 2 ? '#fff8ea' : cloth)); const e = new T.CircleGeometry(aw / 2, 5, Math.PI, Math.PI); e.translate(-w * .48 + aw * (i + .5), 2.46, 1.44); q.push(tint(e, i % 2 ? '#fff8ea' : cloth)); } }
+  for (let k = 1; k <= floors; k++) [-1, 1].forEach(r => { const g = P.floor(Math.floor(rnd() * 16), 6.9, h2); g.rotateY(r * Math.PI / 2); g.translate(r * (w / 2 + .012), H + (k - 1) * h2, -3.52); f.push(tint(g, wall)); });
+  const style = Math.floor(rnd() * 8); for (let k = 0; k < floors; k++) { const y = H + k * h2, a = old ? (k % 2 ? 4 : 5) + (rnd() < .5 ? 8 : 0) : rnd() < .6 ? style : Math.floor(rnd() * 16); for (let i = 0; i < n; i++) paint(P.floor(a, cw, h2), -w / 2 + cw * (i + .5), y); q.push(box(w + .04, .12, .14, 0, y + .04, .05, trim));
+    if (rnd() < (old ? .3 : .6)) { const c = pick(['#3f4a5c', '#ffffff', '#2f7a6a', '#7a4a3a']); q.push(box(w * .86, .13, .9, 0, y + .1, .45, trim), box(w * .86, .06, .06, 0, y + .92, .86, c)); const m = Math.round(w * 2); for (let i = 0; i <= m; i++) q.push(box(.045, .8, .045, -w * .43 + i * w * .86 / m, y + .52, .86, c)); for (let i = 0; i < 4; i++) if (rnd() < .75) { const x = -w * .32 + i * w * .21, s = .8 + rnd() * .5; q.push(box(.34, .22, .24, x, y + .28, .62, '#b5623c'), ball(.27 * s, .28 * s, .22 * s, x, y + .55, .66, pick(['#4fae4a', '#6cc258', '#3f9440', '#e85fa0', '#ff8f3d']), 7)); } }
+    else if (rnd() < .5) q.push(box(.8, .5, .34, w * (rnd() < .5 ? .3 : -.3), y + .42, .2, '#eef1f3'), box(.5, .36, .02, w * .3, y + .42, .39, '#b9c2c9')); }
+  if (old) put(tl, P.hip(w + .7, 7.6, 1.9, 0, top + .18, -3.5, .3)); else { const r = rnd(); if (r < .4) q.push(tube(.6, .6, 1, w * .1, top + .85, -2.5, '#cdd6df', 10), box(1.4, .3, 1.4, w * .1, top + .3, -2.5, '#a9a2a0')); else if (r < .7) q.push(ball(.9, .5, .7, -w * .2, top + .4, -.8, '#5cb552', 8), ball(.6, .45, .5, w * .25, top + .4, -.7, '#e85fa0', 7)); else q.push(box(w * .6, 1.9, 3, 0, top + 1.1, -3.6, wall), box(w * .7, .14, 3.4, 0, top + 2.1, -3.6, '#d9604a')); }
+  q.forEach(g => put(l, g)); f.forEach(g => put(fr, g));
+  if (!old || rnd() < .4) { const name = () => pick(SIGNS.slice(0, 12).filter(s => s[0] !== 'BÁNH BAO'))[0], g = signOf(name(), Math.min(w * .82, 4.2), .95); g.translate(0, 3.32, .2); put(signs, g);
+    // and one that sticks out, so it can be read from the street
+    if (rnd() < .6) { const a = name(), x = w * (rnd() < .5 ? .4 : -.4), y = 4.7 + rnd() * 1.6; [-1, 1].forEach(k => { const e = signOf(a, 1.7, .95); e.rotateY(k * Math.PI / 2); e.translate(x + k * .06, y, 1.05); put(signs, e); }); put(l, box(.1, 1.03, 1.78, x, y, 1.05, '#4a4450')); } }
+}
+// tiny tables and stools on the pavement, with people having a snack
+const snackers = (l, d, side) => { const lat = side * 8.6; l.push(stand(merge([tube(.38, .38, .06, 0, .55, 0, '#3f7fd0', 14), tube(.05, .05, .52, 0, .28, 0, '#2f5f9f', 6), tube(.13, .09, .09, -.14, .62, .05, '#ffffff', 10), tube(.13, .09, .09, .14, .62, -.04, '#ffffff', 10)]), d, lat, .16)); [-1, 1].forEach(k => { l.push(stand(tube(.17, .2, .34, 0, .17, 0, pick(['#e8483f', '#3f7fd0', '#ffb52e']), 10), d + k * .75, lat, .16)); const p = person({ sit: true, shirt: pick(['#ffd23d', '#ff8fb0', '#8fd3ff', '#ffffff', '#9ad67a']), hat: rnd() < .4 ? 'leaf' : '' }); p.translate(0, -.12, 0); l.push(stand(p, d + k * .75, lat, .16, k > 0 ? Math.PI : 0)); }); };
+// fills the way that is being built with houses, trees and people, in pieces of 36 m. gaps: [side, from, to] stays free of houses
+function row0(d0, d1, o) { const free = (side, a, b) => !(o.gaps || []).some(g => g[0] === side && b > g[1] && a < g[2]);
+  for (let a = d0; a < d1 - 1; a += 36) { const l = [], fr = [], signs = [], tl = [], z = Math.min(a + 36, d1);
+    [-1, 1].forEach(side => { let d = a; while (d < z - .1) { const left = z - d, old = rnd() < (o.old || 0) && left > 13, w = old ? 7.6 + rnd() * 1.4 : left < 8.8 ? (left > 5.6 ? left / 2 : left) : 3.8 + rnd() * 1.4; if (free(side, d, d + w)) house(l, fr, signs, tl, d + w / 2, side, w - .06, old); d += w; }
+      [a + 9, a + 27].forEach((q, i) => { if (q > z - 2) return; const t = q + (side > 0 ? 5 : 0); if (t < z && !(o.bare && o.bare(t, side))) o.tall ? tree(t, side * 8.2, 11 + rnd() * 3, 1.9 + rnd() * .4) : tree(t, side * 7.9, 6 + rnd() * 1.6, 1.15 + rnd() * .3);
+        const u = q + 9; if (u > z - 3 || Math.abs(u - FIRST) < 13 || o.quiet && o.quiet(u, side)) return; const r = (i + (side > 0) + Math.round(a / 36)) % 3;
+        if (r === 0) snackers(l, u, side); else if (r === 1) { const g = seller(); l.push(stand(g, u, side * 8.7, .16, rnd() < .5 ? 0 : Math.PI)); } else for (let k = 0; k < 5; k++) l.push(stand(parked(pick(['#e8483f', '#2f79c9', '#f4f1ea', '#3a3a48', '#2f9e78', '#ffb52e'])), u - 2 + k * .95, side * 8.7, .16, side * (Math.PI / 2 + .25))); }); });
+    if (l.length) { const m = meshOf(l, paintMat); show(m); } if (fr.length) show(meshOf(fr, P.frontMat, false)); if (signs.length) show(meshOf(signs, signMat, false)); if (tl.length) show(meshOf(tl, P.tiles)); } }
+const wires = () => { // poles and all their wires
+  // a wire is a thin strip that hangs down a little, seen from both sides
+  const l = [], pts = [], A = new T.Vector3(), B = new T.Vector3(); for (let d = -90; d < J - 32; d += 30) { l.push(stand(merge([tube(.12, .16, 7.6, 0, 3.8, 0, '#a7a2a0', 8), box(1.5, .12, .12, 0, 7, 0, '#8a8584')]), d, 7.25, .1)); for (let w = 0; w < 7; w++) { const la = 6.6 + w * .2, y = 7.1 - (w % 3) * .28, sag = .7 + (w * 37 % 5) * .17, at = (t, v) => place(d + 30 * t, la, y - sag * 4 * t * (1 - t), v); for (let i = 0; i < 8; i++) { at(i / 8, A); at((i + 1) / 8, B); const r = .028; pts.push(A.x, A.y - r, A.z, B.x, B.y - r, B.z, B.x, B.y + r, B.z, A.x, A.y - r, A.z, B.x, B.y + r, B.z, A.x, A.y + r, A.z); } } }
+  const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pts, 3)); scene.add(new T.Mesh(g, keep(new T.MeshBasicMaterial({ color: '#3a3540', side: T.DoubleSide }))), new T.Mesh(merge(l), paintMat)); };
+// the tall towers of the city, far away
+const towers = () => { const l = []; for (let i = 0; i < 64; i++) { const a = i / 64 * 6.283 + rnd() * .05, h = 16 + rnd() * rnd() * 46, g = box(7 + rnd() * 9, h, 6, 0, h / 2, -184, pick(['#c3dbe6', '#cfe2e8', '#dbe6e4'])); g.rotateY(a); l.push(g); } for (let i = 0; i < 90; i++) { const a = i / 90 * 6.283; l.push(ball(10, 7 + rnd() * 6, 5, Math.cos(a) * 176, 1, Math.sin(a) * 176, pick(['#c3dfae', '#b5d6a4', '#cfe4b8']), 8)); } R.faraway(l); };
+const riders = () => [['#e8483f', '#8fd3ff', 'helmet', '#ffffff'], ['#2f79c9', '#ffd23d', 'helmet', '#e8483f'], ['#ffffff', '#ff8fb0', 'helmet', '#ff9ad0'], ['#2f9e78', '#fff1d0', 'helmet', '#ffb52e']].map((c, v) => { const N = 5, p = person({ sit: true, ride: true, shirt: c[1], hat: c[2], lid: c[3] }); p.translate(0, .32, .14); const m = new T.InstancedMesh(merge([moto(c[0]), p]), paintMat, N); m.castShadow = true; m.frustumCulled = false; scene.add(m); return { m, list: Array.from({ length: N }, (_, i) => ({ k: i % 3 ? -1 : 1, d: rnd() * 160, lat: i % 3 ? -4.7 - rnd() * 1.4 : 5.4 + rnd() * .5, v: i % 3 ? 5 + rnd() * 2.5 : 4 + rnd() * 1.2 })) }; });
+return { CLOTH, house, row0, wires, towers, riders }; }
 if (typeof module !== 'undefined') module.exports = createSaigonWorld;
