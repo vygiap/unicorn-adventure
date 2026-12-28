@@ -91,9 +91,17 @@ motorbike and the stops, saigon-places3d.js the famous places and the painted ho
 there world.choose('left' or 'right') picks one of the two WAYS, lists of points made from straight pieces and bends. A new way is one more list,
 a row0() with houses and the places beside it. TALKS says where the unicorn tells something. ROUTE lists the stops on each way; stall() draws
 a food cart, SAIGON.make in data.js holds the ones where she makes a dish (sgMake), the drinks (sgDrinks) and the dinner (sgDinner) have their own steps. The right way slowly turns to evening (evening(), P.glow()).
-The city is made smaller: the places are real, but not as far apart and not in the true order. saigonPlay() and the sg... functions in index.html run it; the words are
+The city is made smaller: the places are real, but not as far apart and not in the true order. ridePlay() and the sg... functions in index.html run it; the words are
 in SAIGON in data.js. It is a trail for fun: nothing is marked, no level moves, no hearts are lost. Voice: more-saigon.mp3, made with
 gen_audio_vi.py. A piece {vi} is said by a Vietnamese voice; {said} is what that voice reads when one short word alone sounds unclear.
 The Vietnamese voice is Piper vi_VN-vais1000-medium, from the VAIS-1000 recordings, CC BY 4.0: https://ieee-dataport.org/documents/vais-1000-vietnamese-speech-synthesis-corpus
 Facts: more than 8 million motorbikes (VnExpress, 2025: 8.4 million), quail egg in a bánh bao (vietnamtourism.com), Bến Thành Market's building from 1912-1914,
 the cathedral's red bricks from Toulouse, the Bitexco tower shaped after a lotus, Landmark 81 the tallest in Viet Nam (all four Wikipedia).
+
+The Vietnam rides share one engine: ride3d.js has the ride, the camera, the street, the people, the food carts and the evening. A city file (saigon3d.js,
+hoian3d.js) has only its streets and places and hands them over in createRide3D(holder, opts, city). RIDES in index.html joins a ride to its words, files,
+steps and signs. A new ride is a city file, its words in data.js (like HOIAN), one line in RIDES, a badge, and its files in SHELL in sw.js.
+Hội An ride (hoian3d.js, more-hoian.mp3): not in COURSES yet, so only the private try-out page (window.FIRSTLOOK=['hoian']) shows it. Stops: bánh mì, the
+square; left chè bắp and a round boat to spin, right cao lầu and lanterns to give. Hang nothing lower than 4.7 over the road: the camera rides at 4.2.
+Facts: trading port from the 15th to the 19th century, UNESCO 1999, the Japanese Bridge about 400 years old with a dog and a monkey (Wikipedia, localvietnam.com);
+lanterns on the 14th lunar day (vinpearl.com); round boats of woven bamboo (saigoneer.com); corn chè is a Hội An sweet (vinwonders.com).

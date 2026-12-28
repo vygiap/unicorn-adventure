@@ -1451,6 +1451,45 @@ const SAIGON = {name: 'Sài Gòn Food Ride',
  badge: "Hooray! You earned the food badge!",
  other: "Shall we go the other way too?", end: ["What a fun ride! You are a real food explorer!"]};
 
+// ---------- Hội An Lantern Ride: the same kind of ride, on a bicycle (3D world in hoian3d.js) ----------
+const HOIAN = {name: 'Hội An Lantern Ride',
+ start: ["Hop on the bicycle! Today we ride through a town full of lanterns."],
+ talk: {main: [["This old town is called", vi('Hội An.'), "Look at all the yellow houses!"],
+   ["Long ago, big ships came here from far away. People came to buy silk and cups."],
+   ["Mmm, I can smell warm bread! Let's stop."],
+   ["The big gate is close now. Which way will we go?"]],
+  left: [["Ding ding! Let's ride to the beach!"],
+   ["These are rice fields. The little green plants will give us rice to eat."],
+   ["Look, a water buffalo! It sits in the mud to stay cool."]],
+  right: [["People here make lanterns from silk and bamboo."],
+   ["See the bridge with a roof? It is about four hundred years old. A dog and a monkey look after it."],
+   ["The sun is going down. Now the lanterns shine!"]]},
+ fork: {tell: ["Look at this pretty gate! Long ago, sailors met in the hall behind it."], ask: "Which way should we go?",
+  left: "Turn left to see the beach.", right: "Turn right to see the lantern river."},
+ hello: [vi('Chào bạn!'), "That means hello, friend. Can you say it too?"],
+ make: {
+  banhmi: {what: ["This is", vi('bánh mì.', 'Ổ bánh mì.'), "It is bread with yummy things inside. Let's make one!"],
+   steps: [['Take the long bread.', 'bread'], ['Put in the meat.', 'meat'], ['Add the green cucumber.', 'cucumber'], ['Add the orange carrot.', 'carrot']],
+   fact: ["Did you know? This long bread first came from France. Then people here made it their own."],
+   yum: [vi('Ngon tuyệt!'), "That means it tastes great!"]},
+  che: {what: ["Time for something sweet! This is", vi('chè bắp.', 'Ly chè bắp.'), "We make it with corn."],
+   steps: [['Put the yellow corn in the cup.', 'corn'], ['Pour in the coconut milk.', 'milk'], ['Add some cold ice.', 'ice'], ['Now put in a spoon.', 'spoon']],
+   fact: ["Did you know? Sweet corn can be a dessert here!"],
+   yum: [vi('Ngọt quá!'), "That means it is so sweet!"]},
+  caolau: {what: ["I am hungry! This is", vi('cao lầu.', 'Món cao lầu.'), "It comes from this town."],
+   steps: [['Put the thick noodles in the bowl.', 'noodles'], ['Add the pork.', 'pork'], ['Put in some green leaves.', 'leaves'], ['Put the crunchy bits on top.', 'crisps']],
+   fact: ["People tell a story that the noodles need water from one very old well!"],
+   yum: [vi('No quá!'), "That means I am so full!"]}},
+ boat: {what: ["Look at this round boat! It is called", vi('thúng chai.', 'Cái thúng chai.')], press: "Tap the boat to make it spin!",
+  fact: ["Fishermen use these boats. They are made of bamboo, like a big basket."], yum: [vi('Vui quá!'), "That means this is so much fun!"]},
+ lamps: {now: "Let's give our friends a lantern.", ask: [['Cat wants the red lantern.', 'red', '🐱'], ['Dog wants the long yellow lantern.', 'yellow', '🐶'], ['Rabbit wants the blue lantern.', 'blue', '🐰']],
+  fact: ["When the moon is full, people turn off the lights here. Then only the lanterns shine."], yum: [vi('Đẹp quá!'), "That means it is so pretty!"]},
+ look: SAIGON.look,
+ ends: {left: ["We made it to the beach! Can you see the round boats on the sea?"],
+  right: ["Paper lanterns float on the river. You can make a wish!"]},
+ badge: "Hooray! You earned the lantern badge!",
+ other: SAIGON.other, end: ["What a lovely ride! You found so many lanterns!"]};
+
 // Everything the voice should say, for the audio builder.
 function speechList(){
  const items = []; const seen = new Set(); const isMore = (k, r) => Object.values(MORE[k]).some(a => a.includes(r));
@@ -1521,11 +1560,12 @@ function speechList(){
  [...Object.values(DETECT.names), ...Object.values(DETECT.say)].forEach(s => { addT(s, 'more-detect'); dw(s); });
  DETECT.cases.forEach((c, i) => [c.n, c.intro, ...Object.values(c.who).flat(), ...c.ends.flatMap(e => [...e.clues.flatMap(x => [x[0], x[2], ...(x[3] || []).slice(0, 1)]), e.say[0], e.say[1], e.end])].forEach(s => { addT(s, 'more-detect-' + (i < 4 ? 'a' : 'b')); dw(s); }));
  // Sài Gòn Food Ride: the Vietnamese pieces have their own voice (mode 'vi')
- { const G = SAIGON, sp = 'more-saigon', say = l => l.forEach(p => { if (p.vi) return add('v:' + p.vi, p.said || p.vi, sp, 'vi'); if (p.length < 2) return; addT(p, sp); p.split(/\s+/).forEach(w => { const k = wkey(w); if (k.length > 2) add(k, k.slice(2), sp); }); });
-  [G.start, ...Object.values(G.talk).flat(), G.fork.tell, [G.fork.ask, G.fork.left, G.fork.right, G.other], ...Object.values(G.ends), G.hello, ...Object.values(G.make).flatMap(m => [m.what, m.fact, m.yum, ...m.steps]), G.drinks.what, [G.drinks.press, G.drinks.now], ...G.drinks.ask.map(x => x.slice(0, 2)), G.drinks.fact, G.drinks.yum, G.dinner.what, [G.dinner.tap, G.dinner.sushi, G.dinner.full, ...G.dinner.foods.map(f => f[1] || 'sushi')], [G.look, G.badge], G.end].forEach(say); }
+ [[SAIGON, 'more-saigon'], [HOIAN, 'more-hoian']].forEach(([G, sp]) => { const say = l => l.forEach(p => { if (p.vi) return add('v:' + p.vi, p.said || p.vi, sp, 'vi'); if (p.length < 2) return; addT(p, sp); p.split(/\s+/).forEach(w => { const k = wkey(w); if (k.length > 2) add(k, k.slice(2), sp); }); });
+  [G.start, ...Object.values(G.talk).flat(), G.fork.tell, [G.fork.ask, G.fork.left, G.fork.right, G.other], ...Object.values(G.ends), G.hello, ...Object.values(G.make).flatMap(m => [m.what, m.fact, m.yum, ...m.steps]), ...(G.drinks ? [G.drinks.what, [G.drinks.press, G.drinks.now], ...G.drinks.ask.map(x => x.slice(0, 2)), G.drinks.fact, G.drinks.yum] : []), ...(G.dinner ? [G.dinner.what, [G.dinner.tap, G.dinner.sushi, G.dinner.full, ...G.dinner.foods.map(f => f[1] || 'sushi')]] : []),
+   ...(G.boat ? [G.boat.what, [G.boat.press], G.boat.fact, G.boat.yum] : []), ...(G.lamps ? [[G.lamps.now], ...G.lamps.ask.map(x => x.slice(0, 2)), G.lamps.fact, G.lamps.yum] : []), [G.look, G.badge], G.end].forEach(say); });
  return items;
 }
 
-return {VERSION: 18, TORCH, DETECT, MATH, ORDERS, REWORDED, TALES, sents, nkey, SILLY2, SILLY3, OPPOSITES, FEED2, RHYME_WORDS, norm, wkey, tkey, SND, WORDS, TILE_POOL, SIGHT, RIDDLES, PATHS, BUILD, EXTRA_TILES, PLACE, READTEST, OWN, KNOWN, NAMES, SCENES, FRIENDS, TREASURES, CHAPTERS, P, PRAISE, FUNNY, HELPER, ISPY_CLUES, FOODS, FEED_CLUES, BRANCH, LOOK, RHYMES, SILLY, SCOUT, SAIGON, CAMP, HOUSE, speechList};
+return {VERSION: 18, TORCH, DETECT, MATH, ORDERS, REWORDED, TALES, sents, nkey, SILLY2, SILLY3, OPPOSITES, FEED2, RHYME_WORDS, norm, wkey, tkey, SND, WORDS, TILE_POOL, SIGHT, RIDDLES, PATHS, BUILD, EXTRA_TILES, PLACE, READTEST, OWN, KNOWN, NAMES, SCENES, FRIENDS, TREASURES, CHAPTERS, P, PRAISE, FUNNY, HELPER, ISPY_CLUES, FOODS, FEED_CLUES, BRANCH, LOOK, RHYMES, SILLY, SCOUT, SAIGON, HOIAN, CAMP, HOUSE, speechList};
 })();
 if (typeof module !== 'undefined') module.exports = D;
