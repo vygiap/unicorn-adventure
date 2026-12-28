@@ -76,8 +76,9 @@ pictures). Words, prices and questions: HOUSE in data.js. State: A.camp.in. The 
 the yard starts at PLACE.YARD and the playground at PLACE.PLAY, so things already placed never move. houseMove() brings a house from version 21 or
 older over once and keeps a copy of the old state in A.camp.in.before.
 Shop: HOUSE.price is 0 to 3 questions, HOUSE.shop says on which shelf. A new thing needs a drawing in PLACE (add), a name, a price and a shelf, and a
-place in SEAT if small things can sit on it. A room costs 3 and the playground 2 (price() in index.html). About two in three first questions show
-the thing itself: hfind (which picture does the note mean) for things that can change colour, else hcount; the rest take turns, reading and maths.
+place in SEAT if small things can sit on it. A room costs 3 and the playground 2 (price() in index.html). Many first questions show
+the thing itself: hfind (which picture does the note mean) only for things with one clear colour (ONECOLOUR in index.html), and hcount; the rest
+take turns, reading and maths.
 Everybody starts on the easiest set. Answers given are kept when she stops (b.pay). window.houseTest(kind, question, index of the right answer)
 helps tests. window.FIRSTLOOK=['house'] makes a try-out page of it.
 The voice is more-house.mp3 to more-house8.mp3, loaded with lazyAudio('house'). New or changed lines need a new file name (more-house9). New script files also
