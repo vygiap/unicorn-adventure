@@ -1256,8 +1256,8 @@ const HOUSE = {
  },
  gift: { 0: 'mobile', 1: 'swing', 2: 'chandelier', 3: 'icecream' },
  // found on Reef Trail: they are in the house once she has its badge
- sea: ['shelllamp', 'fishtank'], deep: ['whalepic', 'treasure'], // from Reef Trail and Deep Sea Trail
- names: { whalepic: 'whale picture', treasure: 'treasure chest', sofa: 'sofa', table: 'table', bunk: 'bunk bed', bath: 'bath', lamp: 'lamp', kitchen: 'cooker', fireplace: 'fireplace', piano: 'piano', clock: 'tall clock', armchair: 'armchair', plant: 'plant', mirror: 'mirror', beanbag: 'beanbag', chandelier: 'chandelier', canopy: 'princess bed', wardrobe: 'wardrobe', dresser: 'dressing table', nightstand: 'bedside table', moonlamp: 'moon lamp', pillows: 'pillows', mobile: 'star mobile', rocker: 'rocking horse', dollhouse: 'doll house', train: 'train', blocks: 'blocks', teepee: 'play tent', drum: 'drum', easel: 'easel', trampoline: 'trampoline', swing: 'swing', fridge: 'fridge', dining: 'dinner table', stool: 'stool', cake: 'cake', teaset: 'tea set', fruit: 'fruit bowl', popcorn: 'popcorn machine', icecream: 'ice cream cart', shelllamp: 'shell lamp', fishtank: 'clownfish tank' },
+ sea: ['shelllamp', 'fishtank'], deep: ['whalepic', 'treasure'], saigon: ['paperlamp', 'motorbike'], // from Reef Trail, Deep Sea Trail and the Sài Gòn Ride
+ names: { paperlamp: 'paper lantern', motorbike: 'toy motorbike', whalepic: 'whale picture', treasure: 'treasure chest', sofa: 'sofa', table: 'table', bunk: 'bunk bed', bath: 'bath', lamp: 'lamp', kitchen: 'cooker', fireplace: 'fireplace', piano: 'piano', clock: 'tall clock', armchair: 'armchair', plant: 'plant', mirror: 'mirror', beanbag: 'beanbag', chandelier: 'chandelier', canopy: 'princess bed', wardrobe: 'wardrobe', dresser: 'dressing table', nightstand: 'bedside table', moonlamp: 'moon lamp', pillows: 'pillows', mobile: 'star mobile', rocker: 'rocking horse', dollhouse: 'doll house', train: 'train', blocks: 'blocks', teepee: 'play tent', drum: 'drum', easel: 'easel', trampoline: 'trampoline', swing: 'swing', fridge: 'fridge', dining: 'dinner table', stool: 'stool', cake: 'cake', teaset: 'tea set', fruit: 'fruit bowl', popcorn: 'popcorn machine', icecream: 'ice cream cart', shelllamp: 'shell lamp', fishtank: 'clownfish tank' },
  // kind: [name on the card, picture, reading or maths, the line at the top]
  jobs: {
   hplan: ['Read the plan', '📐', 'hread', 'Read the note. Which plan is right?'], hmeas: ['Measure it', '📏', 'hmaths', 'Use the ruler.'],
@@ -1268,7 +1268,7 @@ const HOUSE = {
   site: 'Let us build a house! Read the lines. Tap them in the right order.', siteNo: 'Not yet. Something else comes first.', siteDone: 'The house is up! Come inside.',
   pick: 'Which job is next?', stop: 'Your hammers are safe. Come back any time.', look: 'Look at these words.', tapIt: 'Tap the right answer.',
   choose: 'Well done, builder! Choose one thing for the house.', back: 'The other two will come back later.', place: 'Put it anywhere you like.', clean: 'All three right the first time! Ten extra gems!',
-  room: 'Which room do you want to build?', whole: 'You built the whole house! You are a master builder!', paint: 'Finish all six jobs in this room. Then you can choose the walls and the floor.', all: 'You have earned everything in this room!', sea: 'The sea gave you two presents: a shell lamp and a clownfish tank!', deep: 'You have two new presents from the deep sea: a whale picture and a treasure chest!'
+  room: 'Which room do you want to build?', whole: 'You built the whole house! You are a master builder!', paint: 'Finish all six jobs in this room. Then you can choose the walls and the floor.', all: 'You have earned everything in this room!', sea: 'The sea gave you two presents: a shell lamp and a clownfish tank!', deep: 'You have two new presents from the deep sea: a whale picture and a treasure chest!', saigon: 'You have two new presents from Sai Gon: a paper lantern and a toy motorbike!'
  },
  done: ['The bedroom is finished! Time for a party!', 'The playroom is finished! Time for a party!', 'The living room is finished! Time for a party!', 'The kitchen is finished! Time for a party!'],
  gifts: ['Here is a special gift: a star mobile!', 'Here is a special gift: a swing!', 'Here is a special gift: a chandelier!', 'Here is a special gift: an ice cream cart!'],
@@ -1406,6 +1406,51 @@ const HOUSE = {
  [[4, 5], [3, 6], [4, 4], [5, 2], [3, 10], [5, 5], [4, 3]].forEach(([r, c]) => add(T, 3, [`${r} rows of ${c}, some hidden`, `The rug hides some tiles. There are ${r} rows with ${c} tiles in each row. How many tiles?`, [r, c, 'rug'], r * c, r + c, runs(r, c)]));
  [1, 2, 3].forEach(t => { K[t] = K[t].map(s => { const [seq, a, o, why] = s.split('|'), num = /\d/.test(seq), gap = seq.endsWith('?'); return [seq.replace(/[hsmf]/g, x => ({ h: 'heart', s: 'star', m: 'moon', f: 'flower' })[x]), gap ? num ? 'What number comes next?' : 'What comes next?' : 'What is missing?', seq.split(' '), a, o.split(' '), num ? `It is ${why} each time.` : `It goes: ${why}. Then it starts again.`]; }); }); }
 
+// ---------- Sài Gòn Food Ride: the unicorn is the guide (3D world in saigon3d.js) ----------
+// A line is a list of pieces: English text, or {vi} for words that the Vietnamese voice says. This trail is for fun: nothing here
+// is marked and nothing moves a level. talk[i] is told at TALKS[i] in saigon3d.js. Where the facts come from is in tools/README.md.
+const vi = (s, said) => ({vi: s, said}); // said: what the voice reads when that sounds clearer
+const SAIGON = {name: 'Sài Gòn Food Ride',
+ start: ["Hop on! I am your guide today. Let's look for yummy food!"],
+ // what she tells before the roundabout, then on the left and on the right way
+ talk: {main: [["Look at all the motorbikes! This city has more than eight million of them."],
+   ["This city has two names. One is Ho Chi Minh City. The other is", vi('Sài Gòn.')],
+   ["Sniff, sniff! I can smell something warm. Let's stop!"],
+   ["See the tall, thin houses? Many families have a shop downstairs and live upstairs."]],
+  left: [["Look up at the two tall towers! The red bricks of this church came from France."],
+   ["See the big yellow building? It is the post office. People send cards from here."],
+   ["This street is just for books! I could read here all day."]],
+  right: [["This is the Opera House. People come here for music and shows."],
+   ["This is City Hall. The sun is going down, so the lights come on!"],
+   ["Look at that tall glass tower! It has the shape of a lotus flower."]]},
+ fork: {tell: ["This is", vi('Chợ Bến Thành.'), "It is a big market. It is more than one hundred years old!"], ask: "Which way should we go?",
+  left: "Turn left to see the big red church.", right: "Turn right to see the city lights."},
+ hello: [vi('Xin chào!'), "That means hello. Can you say it too?"],
+ // the stops where she makes something: read one line, tap what goes in next
+ make: {
+  bao: {what: ["This cart sells", vi('bánh bao.', 'Bánh bao, bánh bao.'), "It is a soft, round bun. Let's make one!"],
+   steps: [['Put in the meat.', 'meat'], ['Put in a tiny egg.', 'egg'], ['Close the bun.', 'bun'], ['Cook it in hot steam.', 'steam']],
+   fact: ["Did you know? The tiny egg comes from a quail. That is a very small bird."],
+   yum: [vi('Ồ, ngon quá!'), "That means so yummy!"]},
+  com: {what: ["Lunch time! This is", vi('cơm sườn.'), "It is rice with grilled pork. Let's fill a plate!"],
+   steps: [['Put the rice on the plate.', 'rice'], ['Add the hot pork.', 'pork'], ['Put a fried egg on top.', 'egg'], ['Add some red tomato.', 'tomato']],
+   fact: ["Did you know? This rice is broken into tiny bits. Long ago, farmers kept it to eat at home."],
+   yum: [vi('Cảm ơn!'), "That means thank you!"]},
+  bunbo: {what: ["Mmm, soup! This is", vi('bún bò Huế.', 'Món bún bò Huế.'), "Let's make a big bowl!"],
+   steps: [['Put the noodles in the bowl.', 'noodles'], ['Add the beef.', 'beef'], ['Pour in the hot soup.', 'soup'], ['Put green leaves on top.', 'leaves']],
+   fact: ["Did you know? This soup comes from", vi('thành phố Huế.'), "That is a city where kings lived long ago!"],
+   yum: [vi('Nóng quá!'), "That means it is so hot! Blow on it."]}},
+ drinks: {what: ["I am so thirsty! Let's make", vi('nước mía.', 'Ly nước mía.'), "It is juice from a tall, sweet plant."], press: "Tap the big wheel to squeeze out the juice!",
+  now: "Now give our friends a drink.", ask: [['Cat wants the orange juice.', 'orange', '🐱'], ['Dog wants the green juice.', 'green', '🐶'], ['Rabbit wants a coconut.', 'coconut', '🐰']],
+  fact: ["You can drink coconut water right out of the coconut!"], yum: [vi('Bao nhiêu tiền?'), "That means how much is it?"]},
+ dinner: {what: [vi('Mời cả nhà ăn cơm!'), "That means enjoy the meal, everyone!"], tap: "Tap the food to eat it.", sushi: "Surprise! Sushi! It comes from Japan.",
+  foods: [['bao', vi('Bánh bao.', 'Bánh bao, bánh bao.')], ['com', vi('Cơm sườn.')], ['bunbo', vi('Bún bò Huế.', 'Món bún bò Huế.')], ['green', vi('Nước mía.', 'Ly nước mía.')], ['orange', vi('Nước cam.')], ['coconut', vi('Nước dừa.')], ['sushi', null]], full: "I am so full! That was yummy."},
+ look: "Have another look. Which one is it?",
+ ends: {left: ["We made it to Book Street! There is a book here for everyone."],
+  right: ["This is the river,", vi('sông Sài Gòn.'), "The tall tower far away is the tallest in", vi('Việt Nam!')]},
+ badge: "Hooray! You earned the food badge!",
+ other: "Shall we go the other way too?", end: ["What a fun ride! You are a real food explorer!"]};
+
 // Everything the voice should say, for the audio builder.
 function speechList(){
  const items = []; const seen = new Set(); const isMore = (k, r) => Object.values(MORE[k]).some(a => a.includes(r));
@@ -1475,9 +1520,12 @@ function speechList(){
  const dw = s => String(s).split(/\s+/).forEach(w => { const k = wkey(w); if (k.length > 2) add(k, k.slice(2), 'more-detect'); });
  [...Object.values(DETECT.names), ...Object.values(DETECT.say)].forEach(s => { addT(s, 'more-detect'); dw(s); });
  DETECT.cases.forEach((c, i) => [c.n, c.intro, ...Object.values(c.who).flat(), ...c.ends.flatMap(e => [...e.clues.flatMap(x => [x[0], x[2], ...(x[3] || []).slice(0, 1)]), e.say[0], e.say[1], e.end])].forEach(s => { addT(s, 'more-detect-' + (i < 4 ? 'a' : 'b')); dw(s); }));
+ // Sài Gòn Food Ride: the Vietnamese pieces have their own voice (mode 'vi')
+ { const G = SAIGON, sp = 'more-saigon', say = l => l.forEach(p => { if (p.vi) return add('v:' + p.vi, p.said || p.vi, sp, 'vi'); if (p.length < 2) return; addT(p, sp); p.split(/\s+/).forEach(w => { const k = wkey(w); if (k.length > 2) add(k, k.slice(2), sp); }); });
+  [G.start, ...Object.values(G.talk).flat(), G.fork.tell, [G.fork.ask, G.fork.left, G.fork.right, G.other], ...Object.values(G.ends), G.hello, ...Object.values(G.make).flatMap(m => [m.what, m.fact, m.yum, ...m.steps]), G.drinks.what, [G.drinks.press, G.drinks.now], ...G.drinks.ask.map(x => x.slice(0, 2)), G.drinks.fact, G.drinks.yum, G.dinner.what, [G.dinner.tap, G.dinner.sushi, G.dinner.full, ...G.dinner.foods.map(f => f[1] || 'sushi')], [G.look, G.badge], G.end].forEach(say); }
  return items;
 }
 
-return {VERSION: 17, TORCH, DETECT, MATH, ORDERS, REWORDED, TALES, sents, nkey, SILLY2, SILLY3, OPPOSITES, FEED2, RHYME_WORDS, norm, wkey, tkey, SND, WORDS, TILE_POOL, SIGHT, RIDDLES, PATHS, BUILD, EXTRA_TILES, PLACE, READTEST, OWN, KNOWN, NAMES, SCENES, FRIENDS, TREASURES, CHAPTERS, P, PRAISE, FUNNY, HELPER, ISPY_CLUES, FOODS, FEED_CLUES, BRANCH, LOOK, RHYMES, SILLY, SCOUT, CAMP, HOUSE, speechList};
+return {VERSION: 18, TORCH, DETECT, MATH, ORDERS, REWORDED, TALES, sents, nkey, SILLY2, SILLY3, OPPOSITES, FEED2, RHYME_WORDS, norm, wkey, tkey, SND, WORDS, TILE_POOL, SIGHT, RIDDLES, PATHS, BUILD, EXTRA_TILES, PLACE, READTEST, OWN, KNOWN, NAMES, SCENES, FRIENDS, TREASURES, CHAPTERS, P, PRAISE, FUNNY, HELPER, ISPY_CLUES, FOODS, FEED_CLUES, BRANCH, LOOK, RHYMES, SILLY, SCOUT, SAIGON, CAMP, HOUSE, speechList};
 })();
 if (typeof module !== 'undefined') module.exports = D;

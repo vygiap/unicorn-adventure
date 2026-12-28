@@ -84,3 +84,16 @@ anything else worth knowing, such as a new thing in the house, call PL.note('hou
 summary, and Copy report gives plain text to paste to Claude (made in report() in log.js, where each column is named).
 A line: k activity, l level, r 1 right first try / 0 miss / 'h' right with help, id the question, w wrong picks, a right answer if
 shown, s seconds to the first answer, h times she listened, n words tapped, c Challenge, o an old question that came back.
+
+Sài Gòn Food Ride: the course "saigon" in Unicorn Scouts (COURSES), but with its own world and its own steps. The badge comes after both ways
+(A.scout.routes.saigon) and gives HOUSE.saigon to the house (more-house3.mp3, more-house4.mp3). saigon3d.js draws the streets, the
+motorbike and the stops, saigon-places3d.js the famous places and the painted house fronts. The main street ends at the roundabout by the market (J);
+there world.choose('left' or 'right') picks one of the two WAYS, lists of points made from straight pieces and bends. A new way is one more list,
+a row0() with houses and the places beside it. TALKS says where the unicorn tells something. ROUTE lists the stops on each way; stall() draws
+a food cart, SAIGON.make in data.js holds the ones where she makes a dish (sgMake), the drinks (sgDrinks) and the dinner (sgDinner) have their own steps. The right way slowly turns to evening (evening(), P.glow()).
+The city is made smaller: the places are real, but not as far apart and not in the true order. saigonPlay() and the sg... functions in index.html run it; the words are
+in SAIGON in data.js. It is a trail for fun: nothing is marked, no level moves, no hearts are lost. Voice: more-saigon.mp3, made with
+gen_audio_vi.py. A piece {vi} is said by a Vietnamese voice; {said} is what that voice reads when one short word alone sounds unclear.
+The Vietnamese voice is Piper vi_VN-vais1000-medium, from the VAIS-1000 recordings, CC BY 4.0: https://ieee-dataport.org/documents/vais-1000-vietnamese-speech-synthesis-corpus
+Facts: more than 8 million motorbikes (VnExpress, 2025: 8.4 million), quail egg in a bánh bao (vietnamtourism.com), Bến Thành Market's building from 1912-1914,
+the cathedral's red bricks from Toulouse, the Bitexco tower shaped after a lotus, Landmark 81 the tallest in Viet Nam (all four Wikipedia).
