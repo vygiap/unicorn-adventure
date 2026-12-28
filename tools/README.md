@@ -111,3 +111,14 @@ Sài Gòn Ride 2 (cholon3d.js, more-cholon.mp3) uses the houses and riders of sa
 and the zoo (give the animals their lunch), right há cảo and the big market with a lion dance (world.lion() makes it jump). The train passes when she comes near.
 Facts: the first metro line opened in December 2024 (Bloomberg, JICA); Tân Định church, pink since 1957, also inside (Wikipedia); the zoo is one of the oldest
 still open, since the 1860s (Wikipedia); Bình Tây market 1928-1930, the Thiên Hậu temple from about 1760 with porcelain figures on the roof (both Wikipedia); bánh tráng nướng is called Vietnamese pizza (vietnamtourism.com, localvietnam.com).
+
+Mekong Boat Ride (mekong3d.js, more-mekong.mp3) and Hà Nội Ride (hanoi3d.js, more-hanoi.mp3, needs saigon3d.js), presents in more-house6.mp3. What a city that is
+not made of streets can change (water, hats, low, shop, things) is described at the top of ride3d.js. sgTap in index.html is the "tap it five times" game.
+Mekong stops: hủ tiếu from a boat, the green island; left sinh tố and shopping at the floating market, right kẹo dừa and the fireflies (world.bugs()).
+Hà Nội stops: phở, the lake; left bún chả and the train street (world.train()), right bánh rán and the water puppets (world.show()).
+Both draw more than the other rides (400,000 to 700,000 triangles), so the river is cut in patches of 45 m that are hidden when far away.
+Facts, Mekong: a pole with the goods on it, breakfast boats, early morning (localvietnam.com, Cai Rang); painted eyes on boats (fishbio.com/eyes-afloat);
+the monkey bridge and coconut candy in rice paper that can be eaten (Wikipedia: Cầu khỉ, Kẹo dừa); Cửu Long means nine dragons (mekong-delta.com).
+Facts, Hà Nội: phở and star anise (vietnam.travel); streets named after what they sold, and tube houses (localvietnam.com/hanoi/hanoi-36-streets); the last old gate
+(vietnamdiscovery.com, Old East Gate); the sword, the turtle and the red bridge called morning sunlight (vietnamtourism.com, Ngọc Sơn temple); the train street,
+bánh rán that rattles, water puppets with the people behind a screen in the water, bún chả from Hà Nội (Wikipedia).
