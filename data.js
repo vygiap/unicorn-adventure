@@ -1412,18 +1412,28 @@ const HOUSE = {
 const vi = (s, said) => ({vi: s, said}); // said: what the voice reads when that sounds clearer
 const SAIGON = {name: 'Sài Gòn Food Ride',
  start: ["Hop on! I am your guide today. Let's look for yummy food!"],
- talk: [["Look at all the motorbikes! This city has more than eight million of them."],
-  ["This city has two names. One is Ho Chi Minh City. The other is", vi('Sài Gòn.')],
-  ["See the tall, thin houses? Many families have a shop downstairs and live upstairs."],
-  ["Sniff, sniff! I can smell something warm. Let's stop!"],
-  ["Look at the tiny stools! People sit there to eat and chat."]],
+ // what she tells before the roundabout, then on the left and on the right way
+ talk: {main: [["Look at all the motorbikes! This city has more than eight million of them."],
+   ["This city has two names. One is Ho Chi Minh City. The other is", vi('Sài Gòn.')],
+   ["Sniff, sniff! I can smell something warm. Let's stop!"],
+   ["See the tall, thin houses? Many families have a shop downstairs and live upstairs."]],
+  left: [["Look up at the two tall towers! The red bricks of this church came from France."],
+   ["See the big yellow building? It is the post office. People send cards from here."],
+   ["This street is just for books! I could read here all day."]],
+  right: [["This is the Opera House. People come here for music and shows."],
+   ["This is City Hall. The sun is going down, so the lights come on!"],
+   ["Look at that tall glass tower! It has the shape of a lotus flower."]]},
+ fork: {tell: ["This is", vi('Chợ Bến Thành.'), "It is a big market. It is more than one hundred years old!"], ask: "Which way should we go?",
+  left: "Turn left to see the big red church.", right: "Turn right to see the city lights."},
  hello: [vi('Xin chào!'), "That means hello. Can you say it too?"],
  bao: {what: ["This cart sells", vi('bánh bao.', 'Bánh bao, bánh bao.'), "It is a soft, round bun. Let's make one!"],
   steps: [['Put in the meat.', 'meat'], ['Put in a tiny egg.', 'egg'], ['Close the bun.', 'bun'], ['Cook it in hot steam.', 'steam']],
   fact: ["Did you know? The tiny egg comes from a quail. That is a very small bird."],
   yum: [vi('Ngon quá!'), "That means so yummy!"]},
  look: "Have another look. Which one is it?",
- end: ["What a fun ride! Next time, we will find more food."]};
+ ends: {left: ["We made it to Book Street! There is a book here for everyone."],
+  right: ["This is the river,", vi('sông Sài Gòn.'), "The tall tower far away is the tallest in", vi('Việt Nam!')]},
+ other: "Shall we go the other way too?", end: ["What a fun ride! Next time, we will find more food."]};
 
 // Everything the voice should say, for the audio builder.
 function speechList(){
@@ -1496,7 +1506,7 @@ function speechList(){
  DETECT.cases.forEach((c, i) => [c.n, c.intro, ...Object.values(c.who).flat(), ...c.ends.flatMap(e => [...e.clues.flatMap(x => [x[0], x[2], ...(x[3] || []).slice(0, 1)]), e.say[0], e.say[1], e.end])].forEach(s => { addT(s, 'more-detect-' + (i < 4 ? 'a' : 'b')); dw(s); }));
  // Sài Gòn Food Ride: the Vietnamese pieces have their own voice (mode 'vi')
  { const G = SAIGON, sp = 'more-saigon', say = l => l.forEach(p => { if (p.vi) return add('v:' + p.vi, p.said || p.vi, sp, 'vi'); if (p.length < 2) return; addT(p, sp); p.split(/\s+/).forEach(w => { const k = wkey(w); if (k.length > 2) add(k, k.slice(2), sp); }); });
-  [G.start, ...G.talk, G.hello, G.bao.what, G.bao.fact, G.bao.yum, ...G.bao.steps.map(x => [x[0], x[1]]), [G.look], G.end].forEach(say); }
+  [G.start, ...Object.values(G.talk).flat(), G.fork.tell, [G.fork.ask, G.fork.left, G.fork.right, G.other], ...Object.values(G.ends), G.hello, G.bao.what, G.bao.fact, G.bao.yum, ...G.bao.steps.map(x => [x[0], x[1]]), [G.look], G.end].forEach(say); }
  return items;
 }
 
