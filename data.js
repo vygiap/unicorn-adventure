@@ -1249,29 +1249,39 @@ const HOUSE = {
   3: ['Before anything else, the ground needs a strong, flat floor.', 'The downstairs walls stand on that floor.', 'Once those walls are dry, the upstairs rooms can sit on them.', 'Only when both storeys are up can the roof go on.', 'Finally, hang the door, fit the windows and plant some flowers.']
  },
  rooms: ['Bedroom', 'Playroom', 'Living room', 'Kitchen'],
- // the things she can earn in each room, and the gift for a finished room
- prizes: {
-  0: ['bunk', 'canopy', 'wardrobe', 'dresser', 'nightstand', 'moonlamp', 'bath', 'pillows'], 1: ['rocker', 'dollhouse', 'train', 'blocks', 'teepee', 'drum', 'easel', 'trampoline'],
-  2: ['sofa', 'lamp', 'table', 'fireplace', 'piano', 'clock', 'armchair', 'plant', 'mirror', 'beanbag'], 3: ['kitchen', 'fridge', 'dining', 'stool', 'cake', 'teaset', 'fruit', 'popcorn']
+ // the rooms she can add (the walls and floors are in place.js)
+ kinds: { bath: 'Bathroom', books: 'Book room', music: 'Music room', art: 'Art room', dress: 'Dress-up room', star: 'Star room' },
+ // the shop: where each thing is listed, and how many questions it costs (0 is free)
+ shop: {
+  house: ['bed', 'rug', 'teddy', 'pillows', 'stool', 'blocks', 'picture', 'lamp', 'nightstand', 'moonlamp', 'mirror', 'beanbag', 'drum', 'train', 'teaset', 'fruit', 'cake', 'shelf', 'basin', 'guitar', 'table', 'clock', 'armchair', 'easel', 'sofa', 'dresser', 'wardrobe', 'bath', 'rocker', 'teepee', 'fridge', 'dining', 'lights', 'mobile', 'telescope', 'chandelier', 'dollhouse', 'fireplace', 'kitchen', 'piano', 'bunk', 'canopy'],
+  yard: ['ball', 'pot', 'plant', 'hay', 'duck', 'lantern', 'chair', 'birdbath', 'bench', 'patch', 'sign', 'arch', 'picnic', 'popcorn', 'fountain', 'icecream'],
+  play: ['sandpit', 'springy', 'hoop', 'swing', 'seesaw', 'pool', 'trampoline', 'roundabout', 'climber', 'swingset', 'bigslide']
  },
+ price: { bed: 0, rug: 0, teddy: 0, pillows: 0, stool: 0, blocks: 0, ball: 0, pot: 0, plant: 0, hay: 0, sandpit: 0,
+  picture: 1, lamp: 1, nightstand: 1, moonlamp: 1, mirror: 1, beanbag: 1, drum: 1, train: 1, teaset: 1, fruit: 1, cake: 1, shelf: 1, basin: 1, guitar: 1, duck: 1, lantern: 1, chair: 1, birdbath: 1, bench: 1, springy: 1, hoop: 1, swing: 1,
+  table: 2, clock: 2, armchair: 2, easel: 2, sofa: 2, dresser: 2, wardrobe: 2, bath: 2, rocker: 2, teepee: 2, fridge: 2, dining: 2, lights: 2, mobile: 2, telescope: 2, patch: 2, sign: 2, arch: 2, picnic: 2, popcorn: 2, seesaw: 2, pool: 2, trampoline: 2, roundabout: 2,
+  chandelier: 3, dollhouse: 3, fireplace: 3, kitchen: 3, piano: 3, bunk: 3, canopy: 3, fountain: 3, icecream: 3, climber: 3, swingset: 3, bigslide: 3 },
+ // before version 22 a finished room gave one of these; whoever finished a room keeps it
  gift: { 0: 'mobile', 1: 'swing', 2: 'chandelier', 3: 'icecream' },
  // found on Reef Trail: they are in the house once she has its badge
  sea: ['shelllamp', 'fishtank'], deep: ['whalepic', 'treasure'], saigon: ['paperlamp', 'motorbike'], hoian: ['toybike', 'roundboat'], cholon: ['lionhead', 'giraffe'], mekong: ['rowboat', 'coconuttree'], hanoi: ['waterpuppet', 'goldturtle'], quangngai: ['waterwheel', 'volcano'], // from Reef Trail, Deep Sea Trail and the Vietnam rides
- names: { waterwheel: 'water wheel', volcano: 'toy volcano', rowboat: 'wooden boat', coconuttree: 'coconut tree', waterpuppet: 'water puppet', goldturtle: 'golden turtle', toybike: 'toy bike', roundboat: 'round boat', lionhead: 'lion head', giraffe: 'toy giraffe', paperlamp: 'paper lantern', motorbike: 'toy motorbike', whalepic: 'whale picture', treasure: 'treasure chest', sofa: 'sofa', table: 'table', bunk: 'bunk bed', bath: 'bath', lamp: 'lamp', kitchen: 'cooker', fireplace: 'fireplace', piano: 'piano', clock: 'tall clock', armchair: 'armchair', plant: 'plant', mirror: 'mirror', beanbag: 'beanbag', chandelier: 'chandelier', canopy: 'princess bed', wardrobe: 'wardrobe', dresser: 'dressing table', nightstand: 'bedside table', moonlamp: 'moon lamp', pillows: 'pillows', mobile: 'star mobile', rocker: 'rocking horse', dollhouse: 'doll house', train: 'train', blocks: 'blocks', teepee: 'play tent', drum: 'drum', easel: 'easel', trampoline: 'trampoline', swing: 'swing', fridge: 'fridge', dining: 'dinner table', stool: 'stool', cake: 'cake', teaset: 'tea set', fruit: 'fruit bowl', popcorn: 'popcorn machine', icecream: 'ice cream cart', shelllamp: 'shell lamp', fishtank: 'clownfish tank' },
+ names: { swingset: 'swing set', bigslide: 'big slide', seesaw: 'seesaw', climber: 'climbing frame', sandpit: 'sandpit', roundabout: 'roundabout', springy: 'springy unicorn', pool: 'paddling pool', hoop: 'ball hoop', bench: 'bench', picnic: 'picnic table', fountain: 'fountain', basin: 'sink', guitar: 'guitar', telescope: 'telescope', arch: 'flower arch', waterwheel: 'water wheel', volcano: 'toy volcano', rowboat: 'wooden boat', coconuttree: 'coconut tree', waterpuppet: 'water puppet', goldturtle: 'golden turtle', toybike: 'toy bike', roundboat: 'round boat', lionhead: 'lion head', giraffe: 'toy giraffe', paperlamp: 'paper lantern', motorbike: 'toy motorbike', whalepic: 'whale picture', treasure: 'treasure chest', sofa: 'sofa', table: 'table', bunk: 'bunk bed', bath: 'bath', lamp: 'lamp', kitchen: 'cooker', fireplace: 'fireplace', piano: 'piano', clock: 'tall clock', armchair: 'armchair', plant: 'plant', mirror: 'mirror', beanbag: 'beanbag', chandelier: 'chandelier', canopy: 'princess bed', wardrobe: 'wardrobe', dresser: 'dressing table', nightstand: 'bedside table', moonlamp: 'moon lamp', pillows: 'pillows', mobile: 'star mobile', rocker: 'rocking horse', dollhouse: 'doll house', train: 'train', blocks: 'blocks', teepee: 'play tent', drum: 'drum', easel: 'easel', trampoline: 'trampoline', swing: 'swing', fridge: 'fridge', dining: 'dinner table', stool: 'stool', cake: 'cake', teaset: 'tea set', fruit: 'fruit bowl', popcorn: 'popcorn machine', icecream: 'ice cream cart', shelllamp: 'shell lamp', fishtank: 'clownfish tank' },
  // kind: [name on the card, picture, reading or maths, the line at the top]
  jobs: {
+  hfind: ['Find the right one', '🔎', 'hread', 'Read the note. Which one is it?'], hcount: ['Count them', '🔢', 'hmaths', 'Look at the pictures.'],
   hplan: ['Read the plan', '📐', 'hread', 'Read the note. Which plan is right?'], hmeas: ['Measure it', '📏', 'hmaths', 'Use the ruler.'],
   htool: ['Find the right tool', '🧰', 'hread', 'Read the riddle. Which tool is it?'], htile: ['Tile the floor', '🟫', 'hmaths', 'Count the tiles.'],
   htorch: ['Look in the dark cupboard', '🔦', 'hread', 'Somebody left a note in here. Shine your torch on every word.'], hpat: ['Paint the pattern', '🎨', 'hmaths', 'Look at the pattern.']
  },
  say: {
   site: 'Let us build a house! Read the lines. Tap them in the right order.', siteNo: 'Not yet. Something else comes first.', siteDone: 'The house is up! Come inside.',
-  pick: 'Which job is next?', stop: 'Your hammers are safe. Come back any time.', look: 'Look at these words.', tapIt: 'Tap the right answer.',
-  choose: 'Well done, builder! Choose one thing for the house.', back: 'The other two will come back later.', place: 'Put it anywhere you like.', clean: 'All three right the first time! Ten extra gems!',
-  room: 'Which room do you want to build?', whole: 'You built the whole house! You are a master builder!', paint: 'Finish all six jobs in this room. Then you can choose the walls and the floor.', all: 'You have earned everything in this room!', sea: 'The sea gave you two presents: a shell lamp and a clownfish tank!', deep: 'You have two new presents from the deep sea: a whale picture and a treasure chest!', saigon: 'You have two new presents from Sai Gon: a paper lantern and a toy motorbike!', hoian: 'You have two new presents from the lantern town: a toy bike and a round boat!', cholon: 'You have two new presents from the big city: a lion head and a toy giraffe!', mekong: 'You have two new presents from the big river: a wooden boat and a coconut tree!', hanoi: 'You have two new presents from the lake city: a water puppet and a golden turtle!', quangngai: 'You have two new presents from the big blue sea: a water wheel and a toy volcano!'
+  hello: 'Look! Now you can put things in the yard too!', move: 'Drag your things anywhere you like.', shop: 'Welcome to the shop! What would you like?', none: 'All your things are out. Look in the shop for more!', none2: 'You have everything from this shelf!',
+  free: 'This one is free!', pay: { 1: 'Answer one question to get it.', 2: 'Answer two questions to get it.', 3: 'Answer three questions to get it.' }, stop: 'Your stars are safe. Come back any time.',
+  addRoom: 'Add a room', upRoom: 'Add a room on top', addPlay: 'Playground', kind: 'Which room would you like?', roomUp: 'Your new room is up! Time to decorate!', playUp: 'Your playground is open! Time to play!', full: 'You have built everything!', paintTip: 'Tap a room to paint it.',
+  look: 'Look at these words.', tapIt: 'Tap the right answer.',
+  place: 'Put it anywhere you like.', clean: 'All three right the first time! Ten extra gems!',
+  sea: 'The sea gave you two presents: a shell lamp and a clownfish tank!', deep: 'You have two new presents from the deep sea: a whale picture and a treasure chest!', saigon: 'You have two new presents from Sai Gon: a paper lantern and a toy motorbike!', hoian: 'You have two new presents from the lantern town: a toy bike and a round boat!', cholon: 'You have two new presents from the big city: a lion head and a toy giraffe!', mekong: 'You have two new presents from the big river: a wooden boat and a coconut tree!', hanoi: 'You have two new presents from the lake city: a water puppet and a golden turtle!', quangngai: 'You have two new presents from the big blue sea: a water wheel and a toy volcano!'
  },
- done: ['The bedroom is finished! Time for a party!', 'The playroom is finished! Time for a party!', 'The living room is finished! Time for a party!', 'The kitchen is finished! Time for a party!'],
- gifts: ['Here is a special gift: a star mobile!', 'Here is a special gift: a swing!', 'Here is a special gift: a chandelier!', 'Here is a special gift: an ice cream cart!'],
  tools: { hammer: '🔨', saw: '🪚', brush: '🖌️', ladder: '🪜', broom: '🧹', torch: '🔦', ruler: '📏', bucket: '🪣', scissors: '✂️', gloves: '🧤', screwdriver: '🪛', helmet: '⛑️', needle: '🪡', spanner: '🔧', rope: '🪢', magnet: '🧲' },
  q: {
   // [the note, the right plan, two wrong plans, the words that tell]. A plan lists thing:place. Places: 1 2 3 on the floor from left to right,
@@ -1312,6 +1322,29 @@ const HOUSE = {
     ['The sofa is in the middle, with a plant on each side.', 'plant:1 sofa:2 plant:3', 'sofa:1 plant:2 plant:3', 'plant:1 sofa:2 lamp:3', 'a plant on each side']
    ]
   },
+  // [the note, the right picture, two wrong ones, the words that tell]. The pictures show the thing she is buying: a colour, big or small, one or two.
+  hfind: {
+   1: [
+    ['I want a blue one.', 'blue', 'pink', 'green', 'blue'], ['I want a pink one.', 'pink', 'yellow', 'blue', 'pink'], ['I want a green one.', 'green', 'purple', 'orange', 'green'],
+    ['I want a yellow one.', 'yellow', 'green', 'pink', 'yellow'], ['I want an orange one.', 'orange', 'blue', 'purple', 'orange'], ['I want a purple one.', 'purple', 'orange', 'yellow', 'purple'],
+    ['I want two.', 'two blue', 'big blue', 'small blue', 'two'], ['I want a small one.', 'small pink', 'big pink', 'big green', 'small'], ['I want a big one.', 'big blue', 'small blue', 'small yellow', 'big'],
+    ['It is not blue.', 'pink', 'big blue', 'small blue', 'not blue']
+   ],
+   2: [
+    ['I want a small pink one.', 'small pink', 'big pink', 'small blue', 'small pink'], ['I want a big green one.', 'big green', 'small green', 'big orange', 'big green'], ['I want two blue ones.', 'two blue', 'two pink', 'big blue', 'two blue'],
+    ['I want a big yellow one.', 'big yellow', 'small yellow', 'big purple', 'big yellow'], ['It is small and it is purple.', 'small purple', 'big purple', 'small green', 'small and it is purple'], ['It is not pink and it is not green.', 'blue', 'pink', 'green', 'not pink and it is not green'],
+    ['I would like two orange ones.', 'two orange', 'two green', 'big orange', 'two orange'], ['It is big, but it is not blue.', 'big yellow', 'big blue', 'small yellow', 'big, but it is not blue'], ['It has the same colour as grass.', 'green', 'blue', 'orange', 'the same colour as grass'],
+    ['It has the same colour as the sun.', 'yellow', 'purple', 'green', 'the same colour as the sun']
+   ],
+   3: [
+    ['Please find a big one, but not a purple one.', 'big blue', 'big purple', 'small blue', 'big one, but not a purple one'], ['I need two of them, and they should be pink.', 'two pink', 'two green', 'big pink', 'two of them, and they should be pink'],
+    ['My room is tiny, so I need a small blue one.', 'small blue', 'big blue', 'small orange', 'small blue one'], ['I like green and orange, but today I want orange.', 'orange', 'green', 'purple', 'today I want orange'],
+    ['Do not send me the small one or the yellow one.', 'big green', 'small green', 'big yellow', 'not send me the small one or the yellow one'], ['Clover has a pink one. I want a different colour.', 'blue', 'big pink', 'small pink', 'a different colour'],
+    ['One is not enough for me. Send another one too, both in blue.', 'two blue', 'big blue', 'two yellow', 'another one too, both in blue'], ['Its colour is the same as a carrot, and it is small.', 'small orange', 'big orange', 'small green', 'the same as a carrot, and it is small']
+   ]
+  },
+  // [the text, the question, [how many, how many more, 1 when the second number goes away], the answer, a likely mistake, why]
+  hcount: { 1: [], 2: [], 3: [] },
   // [the riddle, [the right tool, two others], the words that tell]
   htool: {
    1: [
@@ -1393,6 +1426,9 @@ const HOUSE = {
   }
  }
 };
+{ const C = HOUSE.q.hcount, plus = (a, b) => [`Add ${a} and ${b}`, 'How many are there altogether?', [a, b, 0], a + b, a, `${a} and ${b} make ${a + b}.`], less = (a, b) => [`${a} take away ${b}`, 'Some go away. How many are left?', [a, b, 1], a - b, a, `${a} take away ${b} is ${a - b}.`];
+ C[1] = [[2, 1], [2, 2], [3, 1], [3, 2], [4, 1], [4, 2], [3, 3], [5, 1], [5, 2], [4, 3]].map(x => plus(...x)); C[2] = [...[[5, 4], [6, 3], [5, 5], [7, 3], [8, 2], [6, 5]].map(x => plus(...x)), ...[[5, 2], [6, 1], [7, 2], [8, 3], [10, 1], [6, 3]].map(x => less(...x))];
+ C[3] = [...[[8, 4], [7, 6], [9, 5], [8, 7], [6, 6]].map(x => plus(...x)), ...[[10, 4], [12, 3], [10, 5], [14, 4], [12, 6]].map(x => less(...x))]; }
 { const M = HOUSE.q.hmeas, T = HOUSE.q.htile, K = HOUSE.q.hpat, add = (o, t, r) => o[t].push(r), thing = ['plank', 'shelf', 'plank', 'pipe'];
  const runs = (r, c) => `Count the rows: ${Array.from({ length: r }, (_, i) => (i + 1) * c).join(', ')}.`;
  // a seventh part lists the answers to choose from, when they are not numbers
@@ -1708,9 +1744,9 @@ function speechList(){
  MATH.numbers.forEach(n => add('m:' + n, String(n), 'more-maths'));
  // Unicorn Builders: every note, question and right answer, and why it is right
  const hq = s => { addT(s, 'more-house'); addWords(s); };
- [HOUSE.say, HOUSE.names, HOUSE.rooms, HOUSE.done, HOUSE.gifts].forEach(o => Object.values(o).forEach(hq)); Object.values(HOUSE.build).flat().forEach(hq); Object.values(HOUSE.jobs).forEach(j => { hq(j[0]); hq(j[3]); });
- Object.values(HOUSE.q.hplan).flat().forEach(x => hq(x[0])); Object.values(HOUSE.q.htool).flat().forEach(x => { hq(x[0]); x[1].forEach(hq); }); Object.values(HOUSE.q.htorch).flat().forEach(x => { hq(x[0]); hq(x[1]); hq(x[2][0]); x[2].forEach(addWords); });
- ['hmeas', 'htile', 'hpat'].forEach(k => Object.values(HOUSE.q[k]).flat().forEach(x => { hq(x[1]); hq(x[5]); }));
+ [HOUSE.say, HOUSE.say.pay, HOUSE.names, HOUSE.rooms, HOUSE.kinds].forEach(o => Object.values(o).filter(x => typeof x === 'string').forEach(hq)); Object.values(HOUSE.build).flat().forEach(hq); Object.values(HOUSE.jobs).forEach(j => { hq(j[0]); hq(j[3]); });
+ [HOUSE.q.hplan, HOUSE.q.hfind].forEach(q => Object.values(q).flat().forEach(x => hq(x[0]))); Object.values(HOUSE.q.htool).flat().forEach(x => { hq(x[0]); x[1].forEach(hq); }); Object.values(HOUSE.q.htorch).flat().forEach(x => { hq(x[0]); hq(x[1]); hq(x[2][0]); x[2].forEach(addWords); });
+ ['hmeas', 'hcount', 'htile', 'hpat'].forEach(k => Object.values(HOUSE.q[k]).flat().forEach(x => { hq(x[1]); hq(x[5]); }));
  // Torch Detective: more-detect holds the shared lines and the words, -a the first four cases, -b the others
  const dw = s => String(s).split(/\s+/).forEach(w => { const k = wkey(w); if (k.length > 2) add(k, k.slice(2), 'more-detect'); });
  [...Object.values(DETECT.names), ...Object.values(DETECT.say)].forEach(s => { addT(s, 'more-detect'); dw(s); });
@@ -1722,6 +1758,6 @@ function speechList(){
  return items;
 }
 
-return {VERSION: 21, TORCH, DETECT, MATH, ORDERS, REWORDED, TALES, sents, nkey, SILLY2, SILLY3, OPPOSITES, FEED2, RHYME_WORDS, norm, wkey, tkey, SND, WORDS, TILE_POOL, SIGHT, RIDDLES, PATHS, BUILD, EXTRA_TILES, PLACE, READTEST, OWN, KNOWN, NAMES, SCENES, FRIENDS, TREASURES, CHAPTERS, P, PRAISE, FUNNY, HELPER, ISPY_CLUES, FOODS, FEED_CLUES, BRANCH, LOOK, RHYMES, SILLY, SCOUT, SAIGON, HOIAN, CHOLON, MEKONG, HANOI, QUANGNGAI, CAMP, HOUSE, speechList};
+return {VERSION: 22, TORCH, DETECT, MATH, ORDERS, REWORDED, TALES, sents, nkey, SILLY2, SILLY3, OPPOSITES, FEED2, RHYME_WORDS, norm, wkey, tkey, SND, WORDS, TILE_POOL, SIGHT, RIDDLES, PATHS, BUILD, EXTRA_TILES, PLACE, READTEST, OWN, KNOWN, NAMES, SCENES, FRIENDS, TREASURES, CHAPTERS, P, PRAISE, FUNNY, HELPER, ISPY_CLUES, FOODS, FEED_CLUES, BRANCH, LOOK, RHYMES, SILLY, SCOUT, SAIGON, HOIAN, CHOLON, MEKONG, HANOI, QUANGNGAI, CAMP, HOUSE, speechList};
 })();
 if (typeof module !== 'undefined') module.exports = D;
