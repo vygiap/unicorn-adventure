@@ -76,6 +76,8 @@ A job is three questions of one kind (jobs) and earns one of three things from p
 Question sets: 1 is the easiest and where everybody starts (levels hread and hmaths), 2 is end of Year 1, 3 is a step up; Challenge
 questions come from the next set. What she has is in A.camp.in: items and where they stand, and b (out = parts of the outside, open, jobs,
 left = things still to earn, own, two = second ones bought, job, offer, sea = presents from Reef Trail still to show).
+"One more" (20 gems) is only for things she earned with a job, not for presents. A finished room has its party once (B.party); if she leaves
+before it starts, it comes the next time she is in the house. New script files also go in the list at the top of index.html that is fetched again after an update.
 The voice is more-house.mp3, loaded with lazyAudio('house'). New or changed lines need a new file name (more-house2).
 
 Play log: log.js writes one line per answer, activity and trail into localStorage (ua-log:DATE, 60 days), and nothing leaves the iPad.
@@ -122,3 +124,11 @@ the monkey bridge and coconut candy in rice paper that can be eaten (Wikipedia: 
 Facts, Hà Nội: phở and star anise (vietnam.travel); streets named after what they sold, and tube houses (localvietnam.com/hanoi/hanoi-36-streets); the last old gate
 (vietnamdiscovery.com, Old East Gate); the sword, the turtle and the red bridge called morning sunlight (vietnamtourism.com, Ngọc Sơn temple); the train street,
 bánh rán that rattles, water puppets with the people behind a screen in the water, bún chả from Hà Nội (Wikipedia).
+
+Quảng Ngãi Ride (quangngai3d.js, more-quangngai.mp3), presents in more-house7.mp3. An open buggy. Stops: don soup, the harbour; left kẹo gương and the salt fields
+(world.salt() makes the hill grow), right the ferry, seaweed salad and the lava gate with fishing boats (world.boats() lights one more). The river bank with the flat
+hill and the island stand in nearly the same place, so only one of them is shown at a time (home, left and isle in the file). hull() for boats is now in ride3d.js.
+Facts: don, tiny clams under the sand, size of a fingernail, eaten with rice crackers (vnexpress.net, "Don, đặc sản của Quảng Ngãi"); kẹo gương, clear as glass, from sugar and
+peanuts (vinwonders.com, dienmayxanh.com); bamboo water wheels on the Trà Khúc and Vệ rivers, 110 rows of them in 1960 (znews.vn); Thiên Ấn, "Heaven's Seal", round with a flat
+top (originvietnam.com); Lý Sơn, Garlic Island, volcanoes that sleep, the Tò Vò gate made by lava (e.vnexpress.net); the ferry from Sa Kỳ and seaweed dishes
+(vietnamtourism.com); Sa Huỳnh salt, dried by sun and wind (vietnamnews.vn). In the game the ferry trip is only a few metres long.
