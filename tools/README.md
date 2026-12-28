@@ -135,3 +135,10 @@ Facts: don, tiny clams under the sand, size of a fingernail, eaten with rice cra
 peanuts (vinwonders.com, dienmayxanh.com); bamboo water wheels on the Trà Khúc and Vệ rivers, 110 rows of them in 1960 (znews.vn); Thiên Ấn, "Heaven's Seal", round with a flat
 top (originvietnam.com); Lý Sơn, Garlic Island, volcanoes that sleep, the Tò Vò gate made by lava (e.vnexpress.net); the ferry from Sa Kỳ and seaweed dishes
 (vietnamtourism.com); Sa Huỳnh salt, dried by sun and wind (vietnamnews.vn). In the game the ferry trip is only a few metres long.
+
+Looks of the Vietnam rides (all in ride3d.js, handed to a city file in R): heaven() paints the sky with drifting clouds; sea(colour, calm) is water with ripples
+that mirrors the sky and glitters under the sun; growPalms() has curved trunks and feather leaves, frond() and frondMat() make one such leaf; clump(place, size,
+leaf colour, flower colour or false, width) is a bush or a flower bed and grass(from, to, side, side, how many, height) a strip of grass, both only collected while
+the city is built and then drawn together; at3() turns a place next to a building into a place in the world; person({dress: true}) wears an áo dài; lantern()
+has ribs; faraway(list, towers) puts hazy hills and towers with lit windows behind the city. luck() is a second row of random numbers just for looks,
+so it does not move the streets. The food cart's sign hangs in front of the roof: keep it there, or the marks on the Vietnamese letters are hidden.
