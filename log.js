@@ -30,7 +30,7 @@ function add(x) {
 let Q = null, tap = null, won = false;
 const shown = () => [...document.querySelectorAll('main .passage, main .say-t')].map(x => x.textContent).join('|');
 const begin = () => { Q = { at: Date.now(), hear: 0, words: 0, wrong: [], e: null, away: false }; tap = null; won = false; };
-const SPEEDS = { 1: 'Joey', 2: 'Explorer', 3: 'Super Scout', 4: 'Star Ranger' };
+const SPEEDS = { 1: 'Joeys', 2: 'Explorer', 3: 'Super Scout', 4: 'Star Ranger' };
 const GENERIC = /^(try again|good try|not fair yet)/i;
 function picked(b) {
   if (!b || !b.isConnected) return '';

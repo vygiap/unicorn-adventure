@@ -4,7 +4,7 @@
 // createScoutWorld(holder, opts) -> world
 //   opts.mane, opts.horn  lists of colours; opts.acc ['crown','saddle','wings']
 //   opts.course           'camp' (day, ends at dusk), 'night', 'creek' (wetland), 'rocky' (red cliffs), 'reef' or 'deep' (under the sea, need sea3d.js)
-//   opts.run              how fast, 1 to 4; the game offers 2 (Explorer) and 4 (Star Ranger)
+//   opts.run              how fast, 1 to 4; the game offers 1 (Joeys), 2 (Explorer) and 4 (Star Ranger)
 //   opts.seen             kinds of obstacle already explained ('steer','jump','duck','beam')
 //   opts.on               {gem(n,total), bump(kind, hearts), hop(), hint(kind), hintDone(kind), tip(kind), faint(), back(), station(i)}
 //   world.go()            run on to the next stop
@@ -488,9 +488,9 @@ const addGem = (d, lat, y) => gems.push({ d, lat, y: y || .95, on: true, c: pick
 // log2/dbl leave one or two lanes free, zig is a slalom, jd is jump then duck, dj the other way round, jj two jumps
 {
   const wild = SEA ? ['clam', 'crab'] : WET ? ['croc', 'frog'] : DRY ? ['boulder', 'emu'] : NIGHT ? ['owl', 'possum'] : ['tyre', 'roo'], [A1, B1] = wild;
-  // one list for each part of the trail between two stops; only speeds 2 and 4 are played
-  const LATE = ['turtle', 'stingray', 'rings', 'clam', 'crab', 'puffers', 'rg'], SEALIST = [0, [['coral', 'reef', 'garland', 'puffer', 'rings'], ['stingray', 'clam', 'coral', 'crab', 'rings'], LATE, ['clam']], [['corals', 'reef', 'garland', 'puffer', 'rings'], ['stingray', 'clam', 'corals', 'crab', 'rings'], LATE, ['clam']], [['corals', 'stingray', 'garland', 'puffers', 'clam', 'rings'], ['stingray', 'clam', 'corals', 'crab', 'rg', 'rings'], LATE, ['clam']], [['corals', 'stingray', 'clam', 'puffers', 'rg', 'rings'], ['rays', 'clam', 'puffers', 'crab', 'rg', 'gr'], ['turtle', 'rays', 'clam', 'crab', 'puffers', 'gr', 'rg'], ['clam', 'rg']]];
-  if (DEEP) SEALIST.splice(1, 4, ...[1, 2, 3, 4].map(q => q < 3 ? [['corals', 'octo', 'garland', 'jelly', 'rings'], ['jrow', 'clam', 'crys', 'octo', 'rings'], ['turtle', 'jelly', 'rings', 'puffers', 'crab', 'jrow', 'rg'], ['jelly']] : [['corals', 'octo', 'jrow', 'jelly', 'rg', 'rings'], ['rays', 'jelly', 'cryz', 'octo', 'jrow', 'gr'], ['turtle', 'jelly', 'rays', 'clam', 'puffers', 'octo', 'rg'], ['jelly', 'rg']]));
+  // one list for each part of the trail between two stops; speeds 1, 2 and 4 are played. Joeys (1) has no jump-then-duck pairs
+  const LATE = ['turtle', 'stingray', 'rings', 'clam', 'crab', 'puffers', 'rg'], SEALIST = [0, [['coral', 'reef', 'garland', 'puffer', 'rings'], ['stingray', 'clam', 'coral', 'crab', 'rings'], ['turtle', 'stingray', 'rings', 'clam', 'crab', 'puffer', 'garland'], ['clam']], [['corals', 'reef', 'garland', 'puffer', 'rings'], ['stingray', 'clam', 'corals', 'crab', 'rings'], LATE, ['clam']], [['corals', 'stingray', 'garland', 'puffers', 'clam', 'rings'], ['stingray', 'clam', 'corals', 'crab', 'rg', 'rings'], LATE, ['clam']], [['corals', 'stingray', 'clam', 'puffers', 'rg', 'rings'], ['rays', 'clam', 'puffers', 'crab', 'rg', 'gr'], ['turtle', 'rays', 'clam', 'crab', 'puffers', 'gr', 'rg'], ['clam', 'rg']]];
+  if (DEEP) SEALIST.splice(1, 4, ...[1, 2, 3, 4].map(q => q < 2 ? [['coral', 'octo', 'garland', 'jelly', 'rings'], ['jrow', 'clam', 'crys', 'octo', 'rings'], ['turtle', 'jelly', 'rings', 'puffer', 'crab', 'jrow', 'garland'], ['jelly']] : q < 3 ? [['corals', 'octo', 'garland', 'jelly', 'rings'], ['jrow', 'clam', 'crys', 'octo', 'rings'], ['turtle', 'jelly', 'rings', 'puffers', 'crab', 'jrow', 'rg'], ['jelly']] : [['corals', 'octo', 'jrow', 'jelly', 'rg', 'rings'], ['rays', 'jelly', 'cryz', 'octo', 'jrow', 'gr'], ['turtle', 'jelly', 'rays', 'clam', 'puffers', 'octo', 'rg'], ['jelly', 'rg']]));
   const POOL = {
     1: [['long', 'dbl', 'rope', 'log2'], ['long', 'dbl', 'rope', 'roll', 'beam', A1], ['roll', A1, 'zig', 'rope', 'log2', B1], ['roll', 'nut', B1, 'beam', 'zig', A1, 'long']],
     2: [['long', 'zig', 'rope', 'roll', A1], ['jd', A1, 'gap', 'roll', 'dbl', B1], ['nut', 'jj', B1, 'zig', A1, 'dj'], ['gap', 'jd', 'nut', B1, 'roll', 'zig', A1, 'jj']],

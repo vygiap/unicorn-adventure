@@ -67,7 +67,7 @@ Deep Sea Trail is the course "deep" in the same files. It starts on a beach at s
 jelly, whale or race. A swimmer with keep stays that far in front of her. Stops: scoutLog (torch), scoutDepth (number line), scoutMap (grid),
 scoutStory2. Texts: log, depth, map, turns.deep, story.deep in SCOUT.trails. Its badge gives HOUSE.deep to the house. Voice:
 more-trail-deep.mp3, more-trail-say3.mp3, more-trail3.mp3, more-house2.mp3.
-Speeds: all trails have two, Explorer (2) and Star Ranger (4), in LEVELS in index.html. Older saves with 1 or 3 are moved to the nearest.
+Speeds: all trails have three, Joeys (1, the gentlest), Explorer (2) and Star Ranger (4), in LEVELS in index.html. Older saves with 3 are moved to 4.
 Private try-out page: give index.html window.FIRSTLOOK = 1 before data.js. It opens on firstLook(), shows the pictures per second and
 keeps its own save.
 Unicorn Builders (the two-storey house): Anna gets in with the house button in My camp. myHouse() in index.html, words and questions in
