@@ -124,7 +124,7 @@ use(WAYS.left);
 
 return { traffic, ring: [], hide: (r, S) => S.side === 'left' && r.d > EL + GATE - 8 || S.side === 'right' && r.d > ER + LONG - 14, tick(t, S) {
   // the train comes past when she is near enough to see it
-  if (S.d < 36 || S.d > METRO + 20) train = 0; else if (!train) train = t; cars.position.x = train ? (t - train) * 20 - 70 : -110;
+  if (S.d < 30 || S.d > METRO + 20) train = 0; else if (!train) train = t; cars.position.x = train ? (t - train) * 22 - 52 : -110;
   animals.forEach(m => { if (m.visible) { m.rotation.y = m.userData.r + Math.sin(t * .7 + m.userData.k) * m.userData.sway; m.rotation.x = Math.sin(t * .9 + m.userData.k * 2) * .012; } });
   square.visible = S.side === 'right' && S.d > ER + 20; if (!square.visible) return;
   dance.at = dance.at === undefined ? t : dance.at; const dt = Math.min(.1, t - dance.at); dance.at = t; dance.t += dt; const u = dance.t / .62, up = u < 1 ? Math.sin(u * Math.PI) : 0, hd = lion.userData.head;
