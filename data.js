@@ -1406,6 +1406,25 @@ const HOUSE = {
  [[4, 5], [3, 6], [4, 4], [5, 2], [3, 10], [5, 5], [4, 3]].forEach(([r, c]) => add(T, 3, [`${r} rows of ${c}, some hidden`, `The rug hides some tiles. There are ${r} rows with ${c} tiles in each row. How many tiles?`, [r, c, 'rug'], r * c, r + c, runs(r, c)]));
  [1, 2, 3].forEach(t => { K[t] = K[t].map(s => { const [seq, a, o, why] = s.split('|'), num = /\d/.test(seq), gap = seq.endsWith('?'); return [seq.replace(/[hsmf]/g, x => ({ h: 'heart', s: 'star', m: 'moon', f: 'flower' })[x]), gap ? num ? 'What number comes next?' : 'What comes next?' : 'What is missing?', seq.split(' '), a, o.split(' '), num ? `It is ${why} each time.` : `It goes: ${why}. Then it starts again.`]; }); }); }
 
+// ---------- Sài Gòn Food Ride: the unicorn is the guide (3D world in saigon3d.js) ----------
+// A line is a list of pieces: English text, or {vi} for words that the Vietnamese voice says. This trail is for fun: nothing here
+// is marked and nothing moves a level. talk[i] is told at TALKS[i] in saigon3d.js. Where the facts come from is in tools/README.md.
+const vi = (s, said) => ({vi: s, said}); // said: what the voice reads when that sounds clearer
+const SAIGON = {name: 'Sài Gòn Food Ride',
+ start: ["Hop on! I am your guide today. Let's look for yummy food!"],
+ talk: [["Look at all the motorbikes! This city has more than eight million of them."],
+  ["This city has two names. One is Ho Chi Minh City. The other is", vi('Sài Gòn.')],
+  ["See the tall, thin houses? Many families have a shop downstairs and live upstairs."],
+  ["Sniff, sniff! I can smell something warm. Let's stop!"],
+  ["Look at the tiny stools! People sit there to eat and chat."]],
+ hello: [vi('Xin chào!'), "That means hello. Can you say it too?"],
+ bao: {what: ["This cart sells", vi('bánh bao.', 'Bánh bao, bánh bao.'), "It is a soft, round bun. Let's make one!"],
+  steps: [['Put in the meat.', 'meat'], ['Put in a tiny egg.', 'egg'], ['Close the bun.', 'bun'], ['Cook it in hot steam.', 'steam']],
+  fact: ["Did you know? The tiny egg comes from a quail. That is a very small bird."],
+  yum: [vi('Ngon quá!'), "That means so yummy!"]},
+ look: "Have another look. Which one is it?",
+ end: ["What a fun ride! Next time, we will find more food."]};
+
 // Everything the voice should say, for the audio builder.
 function speechList(){
  const items = []; const seen = new Set(); const isMore = (k, r) => Object.values(MORE[k]).some(a => a.includes(r));
@@ -1475,9 +1494,12 @@ function speechList(){
  const dw = s => String(s).split(/\s+/).forEach(w => { const k = wkey(w); if (k.length > 2) add(k, k.slice(2), 'more-detect'); });
  [...Object.values(DETECT.names), ...Object.values(DETECT.say)].forEach(s => { addT(s, 'more-detect'); dw(s); });
  DETECT.cases.forEach((c, i) => [c.n, c.intro, ...Object.values(c.who).flat(), ...c.ends.flatMap(e => [...e.clues.flatMap(x => [x[0], x[2], ...(x[3] || []).slice(0, 1)]), e.say[0], e.say[1], e.end])].forEach(s => { addT(s, 'more-detect-' + (i < 4 ? 'a' : 'b')); dw(s); }));
+ // Sài Gòn Food Ride: the Vietnamese pieces have their own voice (mode 'vi')
+ { const G = SAIGON, sp = 'more-saigon', say = l => l.forEach(p => { if (p.vi) return add('v:' + p.vi, p.said || p.vi, sp, 'vi'); if (p.length < 2) return; addT(p, sp); p.split(/\s+/).forEach(w => { const k = wkey(w); if (k.length > 2) add(k, k.slice(2), sp); }); });
+  [G.start, ...G.talk, G.hello, G.bao.what, G.bao.fact, G.bao.yum, ...G.bao.steps.map(x => [x[0], x[1]]), [G.look], G.end].forEach(say); }
  return items;
 }
 
-return {VERSION: 17, TORCH, DETECT, MATH, ORDERS, REWORDED, TALES, sents, nkey, SILLY2, SILLY3, OPPOSITES, FEED2, RHYME_WORDS, norm, wkey, tkey, SND, WORDS, TILE_POOL, SIGHT, RIDDLES, PATHS, BUILD, EXTRA_TILES, PLACE, READTEST, OWN, KNOWN, NAMES, SCENES, FRIENDS, TREASURES, CHAPTERS, P, PRAISE, FUNNY, HELPER, ISPY_CLUES, FOODS, FEED_CLUES, BRANCH, LOOK, RHYMES, SILLY, SCOUT, CAMP, HOUSE, speechList};
+return {VERSION: 17, TORCH, DETECT, MATH, ORDERS, REWORDED, TALES, sents, nkey, SILLY2, SILLY3, OPPOSITES, FEED2, RHYME_WORDS, norm, wkey, tkey, SND, WORDS, TILE_POOL, SIGHT, RIDDLES, PATHS, BUILD, EXTRA_TILES, PLACE, READTEST, OWN, KNOWN, NAMES, SCENES, FRIENDS, TREASURES, CHAPTERS, P, PRAISE, FUNNY, HELPER, ISPY_CLUES, FOODS, FEED_CLUES, BRANCH, LOOK, RHYMES, SILLY, SCOUT, SAIGON, CAMP, HOUSE, speechList};
 })();
 if (typeof module !== 'undefined') module.exports = D;
