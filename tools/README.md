@@ -85,7 +85,8 @@ summary, and Copy report gives plain text to paste to Claude (made in report() i
 A line: k activity, l level, r 1 right first try / 0 miss / 'h' right with help, id the question, w wrong picks, a right answer if
 shown, s seconds to the first answer, h times she listened, n words tapped, c Challenge, o an old question that came back.
 
-Sài Gòn Food Ride: NOT in the game yet, it only opens from the private try-out page (window.FIRSTLOOK). saigon3d.js draws the streets, the
+Sài Gòn Food Ride: the course "saigon" in Unicorn Scouts (COURSES), but with its own world and its own steps. The badge comes after both ways
+(A.scout.routes.saigon) and gives HOUSE.saigon to the house (more-house3.mp3, more-house4.mp3). saigon3d.js draws the streets, the
 motorbike and the stops, saigon-places3d.js the famous places and the painted house fronts. The main street ends at the roundabout by the market (J);
 there world.choose('left' or 'right') picks one of the two WAYS, lists of points made from straight pieces and bends. A new way is one more list,
 a row0() with houses and the places beside it. TALKS says where the unicorn tells something. ROUTE lists the stops on each way; stall() draws
