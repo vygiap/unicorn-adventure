@@ -76,6 +76,8 @@ A job is three questions of one kind (jobs) and earns one of three things from p
 Question sets: 1 is the easiest and where everybody starts (levels hread and hmaths), 2 is end of Year 1, 3 is a step up; Challenge
 questions come from the next set. What she has is in A.camp.in: items and where they stand, and b (out = parts of the outside, open, jobs,
 left = things still to earn, own, two = second ones bought, job, offer, sea = presents from Reef Trail still to show).
+"One more" (20 gems) is only for things she earned with a job, not for presents. A finished room has its party once (B.party); if she leaves
+before it starts, it comes the next time she is in the house. New script files also go in the list at the top of index.html that is fetched again after an update.
 The voice is more-house.mp3, loaded with lazyAudio('house'). New or changed lines need a new file name (more-house2).
 
 Play log: log.js writes one line per answer, activity and trail into localStorage (ua-log:DATE, 60 days), and nothing leaves the iPad.
