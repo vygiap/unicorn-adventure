@@ -70,15 +70,19 @@ more-trail-deep.mp3, more-trail-say3.mp3, more-trail3.mp3, more-house2.mp3.
 Speeds: all trails have three, Joeys (1, the gentlest), Explorer (2) and Star Ranger (4), in LEVELS in index.html. Older saves with 3 are moved to 4.
 Private try-out page: give index.html window.FIRSTLOOK = 1 before data.js. It opens on firstLook(), shows the pictures per second and
 keeps its own save.
-Unicorn Builders (the two-storey house): Anna gets in with the house button in My camp. myHouse() in index.html, words and questions in
-HOUSE in data.js, drawings in camp.js (house, inside, plan, ruler, tiles, swab). She picks which of the four rooms to build next (open in b).
-A job is three questions of one kind (jobs) and earns one of three things from prizes[room]; six jobs finish the room (party, gift[room]).
-Question sets: 1 is the easiest and where everybody starts (levels hread and hmaths), 2 is end of Year 1, 3 is a step up; Challenge
-questions come from the next set. What she has is in A.camp.in: items and where they stand, and b (out = parts of the outside, open, jobs,
-left = things still to earn, own, two = second ones bought, job, offer, sea = presents from Reef Trail still to show).
-"One more" (20 gems) is only for things she earned with a job, not for presents. A finished room has its party once (B.party); if she leaves
-before it starts, it comes the next time she is in the house. New script files also go in the list at the top of index.html that is fetched again after an update.
-The voice is more-house.mp3, loaded with lazyAudio('house'). New or changed lines need a new file name (more-house2).
+Unicorn Builders (house, yard and playground in one wide place): myHouse() in index.html, opened from My camp; once the house is up, My camp
+opens it straight away. Drawings: place.js (the place, new rooms, new things, rich() for the shading) and camp.js (older furniture, question
+pictures). Words, prices and questions: HOUSE in data.js. State: A.camp.in. The first four rooms keep their old coordinates, new rooms get x below 0,
+the yard starts at PLACE.YARD and the playground at PLACE.PLAY, so things already placed never move. houseMove() brings a house from version 21 or
+older over once and keeps a copy of the old state in A.camp.in.before.
+Shop: HOUSE.price is 0 to 3 questions, HOUSE.shop says on which shelf. A new thing needs a drawing in PLACE (add), a name, a price and a shelf, and a
+place in SEAT if small things can sit on it. A room costs 3 and the playground 2 (price() in index.html). Many first questions show
+the thing itself: hfind (which picture does the note mean) only for things with one clear colour (ONECOLOUR in index.html), and hcount; the rest
+take turns, reading and maths.
+Everybody starts on the easiest set. Answers given are kept when she stops (b.pay). window.houseTest(kind, question, index of the right answer)
+helps tests. window.FIRSTLOOK=['house'] makes a try-out page of it.
+The voice is more-house.mp3 to more-house8.mp3, loaded with lazyAudio('house'). New or changed lines need a new file name (more-house9). New script files also
+go in the list at the top of index.html that is fetched again after an update, and in sw.js.
 
 Play log: log.js writes one line per answer, activity and trail into localStorage (ua-log:DATE, 60 days), and nothing leaves the iPad.
 The hooks in index.html start with PL. New questions that use pickMix, record() and scoutDone() are logged with no extra work; for
@@ -132,3 +136,10 @@ Facts: don, tiny clams under the sand, size of a fingernail, eaten with rice cra
 peanuts (vinwonders.com, dienmayxanh.com); bamboo water wheels on the Trà Khúc and Vệ rivers, 110 rows of them in 1960 (znews.vn); Thiên Ấn, "Heaven's Seal", round with a flat
 top (originvietnam.com); Lý Sơn, Garlic Island, volcanoes that sleep, the Tò Vò gate made by lava (e.vnexpress.net); the ferry from Sa Kỳ and seaweed dishes
 (vietnamtourism.com); Sa Huỳnh salt, dried by sun and wind (vietnamnews.vn). In the game the ferry trip is only a few metres long.
+
+Looks of the Vietnam rides (all in ride3d.js, handed to a city file in R): heaven() paints the sky with drifting clouds; sea(colour, calm) is water with ripples
+that mirrors the sky and glitters under the sun; growPalms() has curved trunks and feather leaves, frond() and frondMat() make one such leaf; clump(place, size,
+leaf colour, flower colour or false, width) is a bush or a flower bed and grass(from, to, side, side, how many, height) a strip of grass, both only collected while
+the city is built and then drawn together; at3() turns a place next to a building into a place in the world; person({dress: true}) wears an áo dài; lantern()
+has ribs; faraway(list, towers) puts hazy hills and towers with lit windows behind the city. luck() is a second row of random numbers just for looks,
+so it does not move the streets. The food cart's sign hangs in front of the roof: keep it there, or the marks on the Vietnamese letters are hidden.
