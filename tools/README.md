@@ -84,6 +84,14 @@ helps tests. window.FIRSTLOOK=['house'] makes a try-out page of it.
 The voice is more-house.mp3 to more-house8.mp3, loaded with lazyAudio('house'). New or changed lines need a new file name (more-house9). New script files also
 go in the list at the top of index.html that is fetched again after an update, and in sw.js.
 
+Friends come to stay: friends.js holds the words (FRIENDSTAY) and the game (createStay), which housePlace() starts and lends its helpers to.
+State: A.camp.stay (now: the visit she is in and its step, done: finished visits with a small picture of the room, here: who is in the house,
+lv: how hard the letters are, 1 to 3). A visit: letter, room, maths, story, reply, present. A letter is right when one room (or, with out, the yard
+or the playground) grants all its wishes; judge() looks at every room and takes the one with the most wished things. After the four visits comes the party.
+A new friend needs a letter, a number job and a story at three levels, three notes to send, a present, a picture in characters.js and a line in
+SCENES, and its voice file in LAZY. Run node tools/check_friends.js after any change to the words. Voice: tools/friends_items.js lists the
+lines that are not recorded yet; more-friends.mp3 is shared, more-friends-<name>.mp3 is loaded only for that friend's visit.
+
 Play log: log.js writes one line per answer, activity and trail into localStorage (ua-log:DATE, 60 days), and nothing leaves the iPad unless a grown-up copies the report or turns on sending.
 The hooks in index.html start with PL. New questions that use pickMix, record() and scoutDone() are logged with no extra work; for
 anything else worth knowing, such as a new thing in the house, call PL.note('house','sofa in the bedroom'). The Parents page shows a
