@@ -122,14 +122,14 @@ button.w:active,button.w.hl{background:#ffe680}
 .sc-fork{margin-top:14px;display:grid;grid-template-columns:1fr 1fr;gap:14px}.sc-way{position:relative;display:flex;flex-direction:column;justify-content:space-between;gap:10px;border:4px solid #ff8fc8;border-radius:22px;padding:12px 14px;background:#fff8fc}.sc-way.right{border-color:#7ad0ff;background:#f5fbff}.sc-wayrow{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between}.sc-wayrow .btn{font-size:19px;padding:10px 16px}.sc-new{position:absolute;right:12px;top:-14px;background:#ffd84d;border-radius:12px;padding:0 10px;font:600 16px Fredoka,sans-serif}
 .sc-hint{position:absolute;left:50%;top:20%;transform:translateX(-50%);background:#fff;border:4px solid #b066ff;border-radius:28px;padding:12px 28px;font:600 clamp(24px,3.4vw,34px) Fredoka,sans-serif;text-align:center;pointer-events:none;width:max-content;max-width:90vw}.sc-hint[hidden]{display:none}.sc-hint span{display:block;font-size:64px;line-height:1.1;animation:bob 1s ease-in-out infinite}
 .sc-panel{position:absolute;left:0;right:0;bottom:0;padding:0 14px max(10px,env(safe-area-inset-bottom));pointer-events:none;display:flex;justify-content:center}
-.sc-panel .card{pointer-events:auto;width:100%;max-width:980px;margin:0;padding:12px 20px;max-height:62dvh;overflow:auto;touch-action:pan-y}
+.sc-panel.wake .card{animation:wake .9s}@keyframes wake{0%,99%{pointer-events:none}}.sc-panel .card{pointer-events:auto;width:100%;max-width:980px;margin:0;padding:12px 20px;max-height:62dvh;overflow:auto;touch-action:pan-y}
 .sc-panel .who{display:flex;justify-content:space-between;align-items:center;gap:10px;font-weight:700;color:var(--acc2);font-size:16px}.sc-panel .say-t{margin:2px 0 6px}.sc-panel .passage{font-size:clamp(21px,2.8vw,27px);line-height:1.45}.sc-panel .q{font-size:23px;justify-content:flex-start;margin:4px 0}
 .sc-panel .opt{min-height:58px;padding:10px 12px;font-size:22px}.sc-panel .opt.right{border-color:#4fae5b;box-shadow:0 5px 0 #4fae5b}.sc-panel .signs .opt{padding-right:12%}.sc-panel .row{margin:6px 0}.sc-panel .slotrow{min-height:62px;margin:4px auto;max-width:none}.sc-panel .tiles{margin:8px 0}
 .sc-how{display:flex;flex-wrap:wrap;justify-content:center;gap:12px 34px;font-weight:700;font-size:20px}.sc-how span{display:grid;justify-items:center}.sc-how b{font-size:44px;line-height:1.2}
 .sc-bag{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:14px;align-items:center}.sc-list{list-style:none;margin:0;padding:0;display:grid;gap:6px}.sc-list li{display:flex;gap:10px;align-items:flex-start}.sc-list li::before{content:"";flex:none;width:26px;height:26px;margin-top:5px;border:3px solid var(--acc);border-radius:8px}.sc-list li.got::before{background:#4fae5b;border-color:#4fae5b}.sc-list li.got{opacity:.55}
 .sc-things{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.sc-things .pic{height:84px;font-size:46px;border-radius:20px}.sc-things .pic:disabled{opacity:.2}.sc-note{display:flex;gap:12px;align-items:center;background:#fff6d8;border:3px dashed #e0a92e;border-radius:18px;padding:6px 14px}.sc-note>span{font-size:38px;line-height:1}.sc-note .passage{flex:1}.sc-note .btn{flex:none;font-size:19px;padding:10px 16px}.sc-way.yes{border-color:#4fae5b;background:#effbea}.sc-way.no{opacity:.75}
 .sc-steps{display:grid;gap:8px}.sc-panel .sc-step,.hsteps .sc-step{display:flex;align-items:center;gap:14px;text-align:left;justify-content:flex-start;min-height:54px;padding:6px 14px}.sc-step i{flex:none;width:36px;height:36px;border:3px solid var(--acc);border-radius:50%;display:grid;place-items:center;font:700 20px Andika,sans-serif}.sc-step.right i{background:#4fae5b;border-color:#4fae5b;color:#fff}.sc-step:disabled{opacity:1}
-.sc-facts{display:grid;gap:6px;margin-top:8px}.sc-fact{display:flex;gap:10px;align-items:center;border-top:2px solid #eadcfb;padding-top:6px}.sc-fact .passage{flex:1}.sc-fact .btn{flex:none;font-size:19px;padding:8px 16px}.sc-fact .btn.right{background:#4fae5b;border-color:#3b8747;color:#fff;opacity:1}.sc-page.look{animation:look 1.2s;border-radius:12px}@keyframes look{30%,70%{background:#fff0a8}}
+.sc-facts{display:grid;gap:6px;margin-top:8px}.sc-fact{display:flex;gap:10px;align-items:center;border-top:2px solid #eadcfb;padding-top:6px}.sc-fact .passage{flex:1}.sc-fact .btn{flex:none;font-size:19px;padding:8px 16px}.sc-fact .btn.right{background:#4fae5b;border-color:#3b8747;color:#fff;opacity:1}.sc-page.look,.sc-note.look,.sc-stars .passage.look{animation:look 1.2s;border-radius:12px}.sln.on{background:#d9f1ff;box-shadow:0 0 0 4px #d9f1ff}.sln.proof{background:#ffe680;box-shadow:0 0 0 4px #ffe680}.sc-panel .slines{display:block}.slines.short .sln{display:block;width:fit-content;margin:3px 0}.slines .sln{border-radius:6px}.sc-panel .opt.haspic{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}.pico{font-size:44px;line-height:1.15;letter-spacing:-4px}.sc-step .pico{flex:none;min-width:74px;text-align:center;font-size:32px}.sc-sq.mark{background:#ffe680;box-shadow:0 0 0 5px #ffb000}.sc-dig.wait{pointer-events:none;opacity:.75}@keyframes look{30%,70%{background:#fff0a8}}
 .sc-gap{display:inline-block;min-width:110px;text-align:center;border-bottom:4px solid var(--acc);color:var(--acc2)}.sc-gap.on{color:#2f8f45;border-color:#4fae5b}.sc-gapline{padding:10px 0}
 
 /* torch stories */
@@ -504,7 +504,7 @@ button.w:active,button.w.hl{background:#ffe680}
 {
 // The same number is in data.js. Just after an update an iPad can hold the new page and an old data.js, so then all the
 // scripts are fetched again before the game starts. Raise both numbers with every release (see tools/README.md).
-const VERSION=23,SAME=D.VERSION===VERSION;
+const VERSION=24,SAME=D.VERSION===VERSION;
 if(!SAME){let again=false;try{again=sessionStorage.getItem('fresh')!==String(VERSION);sessionStorage.setItem('fresh',VERSION)}catch(e){}
 if(again){Promise.all(['./','data.js','characters.js','camp.js','place.js','friends.js','log.js','scouts.js','sea3d.js','kit3d.js','story3d.js','three-2.min.js','ride3d.js','saigon3d.js','saigon-places3d.js','hoian3d.js','cholon3d.js','mekong3d.js','hanoi3d.js','quangngai3d.js','audio/manifest.json'].map(f=>fetch(f,{cache:'reload'}))).catch(()=>{}).then(()=>location.reload());throw new Error('Fetching the new version')}}
 // the play log (log.js); without that file the game plays on and keeps no log
@@ -527,7 +527,7 @@ const ACTS={stones:'Stepping Stones',spell:'Magic Spells',fly:'Catch the Word',p
 const SKILL={stones:'blending',spell:'spelling',fly:'sight',path:'meaning',riddle:'meaning',build:'sentences',question:'meaning',silly:'meaning',torch:'meaning',mjar:'maths',mstep:'maths',mbridge:'maths',mfeast:'maths',mshop:'maths',mclock:'maths',mtorch:'maths',hread:'meaning',hmaths:'maths',fread:'meaning',fstory:'meaning',fmaths:'maths'};
 const MATHS=['mjar','mshop','mstep','mclock','mbridge','mfeast','mtorch'];
 const SKN=[['blending','Blending sounds'],['spelling','Spelling'],['sight','Tricky words'],['meaning','Reading for meaning'],['sentences','Building sentences'],['maths','Maths']];
-const blank=()=>({coins:0,uni:{name:'',horn:'gold',mane:'pink',acc:[],owned:['gold','pink','meadow'],place:'meadow'},lv:{},recent:{},placed:false,done:[],friends:[],treasures:[],stats:{},missed:{},days:{},seen:{},rev:{},qn:{}});
+const blank=()=>({coins:0,uni:{name:'',horn:'gold',mane:'pink',acc:[],owned:['gold','pink','meadow'],place:'meadow'},lv:{},recent:{},placed:false,done:[],friends:[],treasures:[],stats:{},missed:{},days:{},seen:{},rev:{},qn:{},sea4:1});
 let A=null;
 try{A=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!A||!A.uni){A=blank();try{const o=JSON.parse(localStorage.getItem('reading-games-v1'));const an=o&&o.kids&&o.kids.anna;if(an){A.coins=an.coins||0;if(an.uni)Object.assign(A.uni,an.uni);A.days=an.days||{}}}catch(e){}}
@@ -718,6 +718,9 @@ const findItem=(act,id)=>BANK[act]&&BANK[act]().find(x=>itemId(act,x)===id);
 // a question that was taken out of the game can't come back, so forget it
 if(A.rev&&SAME)Object.keys(A.rev).forEach(k=>{const i=k.indexOf('|');if(!findItem(k.slice(0,i),k.slice(i+1)))delete A.rev[k]});
 if(!A.rev){A.rev={};Object.keys(A.missed||{}).forEach(w=>{const act=['fly','spell','path','riddle','build'].find(a=>findItem(a,w));if(act)A.rev[act+'|'+w]={s:0,due:0}});save()}
+// version 24 put a shorter set in front of the sea stories, so the longer ones she missed wait until she is ready for them
+const SEAS=/^(sstory(reef|deep)|sfactsreef|sbottle)(?=\||\d|$)/;
+if(!A.sea4&&SAME){A.sea4=1;Object.keys(A.rev).filter(k=>SEAS.test(k)).forEach(k=>{delete A.rev[k];const w=k.slice(k.indexOf('|')+1);if(!Object.keys(A.rev).some(x=>x.endsWith('|'+w)))delete A.missed[w]});Object.keys(A.seen).filter(k=>SEAS.test(k)).forEach(k=>delete A.seen[k]);save()}
 // s counts the first-try answers since the last miss; until the first one it waits for "due" questions, then for the day
 const GAPS=[0,1,3,7],inDays=n=>{const d=new Date();d.setDate(d.getDate()+n);return today(d)};
 function review(act,ok,word,right){if(!word)return;const k=act+'|'+word,q=A.qn[act]||0,d=dayRec();
@@ -732,7 +735,7 @@ if(LASTOLD[act]){LASTOLD[act]=false;return null}
 for(const k of Object.keys(A.rev)){const v=A.rev[k];if(!k.startsWith(act+'|')||(v.s?v.day>today():v.due>q))continue;const it=findItem(act,k.slice(act.length+1));if(it){if(!v.s)v.due=q+2;LASTOLD[act]=true;save();return it}delete A.rev[k]}return null}
 // The mix: 8 in 10 questions are Year 1 and 2 in 10 are a Challenge, the next step up. For each level: [the usual sets, the Challenge sets].
 const MIX={std:[[[1],[2]],[[1,2],[3]],[[2],[3]],[[2],[3]],[[2],[3]]],four:[[[1],[2]],[[1,2],[3]],[[2],[3]],[[2],[3]],[[2],[3,4]]],
-stones:[[[2],[3]],[[2,3],[4]],[[3],[4]],[[3,4],[5]],[[4],[5]]],spell:[[[1],[2]],[[2],[3]],[[3],[4]],[[3,4],[5]],[[4],[5]]],fly:[[[1],[2]],[[1,2],[3]],[[2],[3]],[[2],[3]],[[2],[3,4]]]};
+stones:[[[2],[3]],[[2,3],[4]],[[3],[4]],[[3,4],[5]],[[4],[5]]],spell:[[[1],[2]],[[2],[3]],[[3],[4]],[[3,4],[5]],[[4],[5]]],fly:[[[1],[2]],[[1,2],[3]],[[2],[3]],[[2],[3]],[[2],[3,4]]],sea:[[[1],[2]],[[1,2],[3]],[[2,3],[4]],[[3],[4]],[[3],[4]]]};
 const mixOf=act=>MIX[act]||MIX[/^(path|riddle|build)$/.test(act)?'four':'std'];
 // STAR: the question on screen is a Challenge. STARS remembers which one it was for each activity, because a miss on it must not lower the level.
 let STAR=false;const STARS={};
@@ -740,7 +743,7 @@ let STAR=false;const STARS={};
 function draw10(){if(!A.mix.length){const a=1+Math.floor(Math.random()*4),b=a+2+Math.floor(Math.random()*(8-a));A.mix=Array.from({length:10},(_,i)=>i===a||i===b?1:0)}return A.mix.shift()===1}
 // act gives the level, from is the list of questions (a Scouts stop has its own). Old missed questions come first and do not count in the ten.
 function pickMix(from,act,sets){PL.begin();STAR=false;delete STARS[from];const setOf=x=>+Object.keys(sets).find(t=>sets[t].includes(x)),old=dueFor(from);if(old)return {it:old,t:setOf(old)};
-const [usual,up]=mixOf(act)[lvl(act)-1];STAR=draw10();const t=pick((STAR?up:usual).filter(k=>sets[k])),it=nextFrom(from+t,sets[t]);if(STAR)STARS[from]=itemId(from,it);return {it,t}}
+const [usual,up]=(SEAS.test(from)?MIX.sea:mixOf(act))[lvl(act)-1];STAR=draw10();const t=pick((STAR?up:usual).filter(k=>sets[k])),it=nextFrom(from+t,sets[t]);if(STAR)STARS[from]=itemId(from,it);return {it,t}}
 const starTag=()=>STAR?'<span class="chal"><span class="star"></span>Challenge</span>':'';
 // tapping most of the words to hear them is help, just like "Read to me"
 const leaned=()=>{const w=[...document.querySelectorAll('.say2 .passage .w, .sc-panel .passage .w, .cnote .passage .w, .hcard .passage .w')];return w.length>0&&w.filter(x=>x.dataset.t).length>=w.length*.6};
@@ -1514,14 +1517,15 @@ tip:k=>{const el=$('.sc-hint');if(!el||!SAY[k])return;el.innerHTML=`<span>${TIPS
 faint:()=>{PL.faint();const f=$('.sc-fade');f.classList.add('on');play([Tx(SAY.faint)]);feedback(false,SAY.faint,null,1700)},back:h=>{scoutHearts(h);$('.sc-fade').classList.remove('on')},
 hint:(k,dir)=>{const el=$('.sc-hint');el.innerHTML=`<span>${k==='steer'||k==='beam'?(dir<0?'👈':'👉'):HINT[k][0]}</span>${esc(HINT[k][1])}`;el.hidden=false;play([Tx(HINT[k][1])])},
 hintDone:k=>{const el=$('.sc-hint');if(el)el.hidden=true;if(!S.seen.includes(k)){S.seen.push(k);save()}},
-station:i=>scoutStop(i),fork:(i,w)=>scoutFork(i,w),turn:a=>{const b=$(`.sc-fork [data-a=turn][data-v=${a}]`);if(b)b.click()}}})}catch(e){endTime();scoutHome();return toast('This device could not start the 3D camp.')}
+station:i=>scoutStop(i),fork:(i,w)=>scoutFork(i,w),turn:a=>{if(HARD(S.course)){const n=$('.sc-note');if(n)anim(n,'look');return} // a swipe left over from the run must not answer a clue
+const b=$(`.sc-fork [data-a=turn][data-v=${a}]`);if(b)b.click()}}})}catch(e){endTime();scoutHome();return toast('This device could not start the 3D camp.')}
 if(FIRST){const f=document.createElement('div');f.className='fps';box.appendChild(f);let n=0,at=performance.now();const tick=now=>{if(!f.isConnected)return;n++;if(now-at>1000){f.textContent=Math.round(n*1000/(now-at))+' pictures a second';n=0;at=now}requestAnimationFrame(tick)};requestAnimationFrame(tick)}
 musicStart();scoutHearts(3);scoutKeys();scoutTouch(holder);SW.start();if(/scouttest/.test(location.hash))window.scoutWorld=SW;
 const hi=S.course==='night'?SAY.nightStart:HARD(S.course)?SAY[S.course+'Start']:SAY.start;play([Tx(hi),Tx(SAY.hearts)]);scoutPanel(`<p class="say-t">${esc(hi)} ${esc(SAY.hearts)}</p><div class="sc-how"><span><b>👈 👉</b>Swipe to steer</span><span><b>👆</b>${UNDER(S.course)?'Tap to swim up':'Tap to jump'}</span><span><b>👇</b>${UNDER(S.course)?'Swipe down to dive':'Swipe down to duck'}</span></div><div class="row"><button class="btn go big" data-a="run">Let's go!</button></div>`,{run:()=>{sfx('magic');scoutRun()}});
 }
 let tipT=0;const TIPS={octo:'🐙',door:'🚪',mast:'👇',jelly:'👀',jrow:'👆',sandray:'👆',seal:'🦭',stingray:'👆',puffer:'🐡',turtle:'🐢',clam:'🐚',crab:'🦀',push:'👈 👉',ring:'🫧',dolphin:'🐬',croc:'🐊',raft:'👈 👉',pad:'👀',padj:'👆',boulder:'🪨',stone:'🪨',emu:'👀',geyser:'♨️',wind:'👈 👉',bat:'🦇',bird:'👇',stream:'👆',stones:'👆',rocks:'🪨',frog:'🐸',hole:'👀',chasm:'👆',tip:'👈 👉',wombat:'💤',crystal:'💎',tyre:'👀',roo:'🦘',nut:'🌰',roll:'👆',possum:'👀',owl:'👇',gap:'👆'};
 function scoutHearts(n,hit){const e=$('.sc-hearts');if(!e)return;e.innerHTML=[0,1,2].map(i=>`<i class="${i<n?'':'gone'}">❤️</i>`).join('');if(hit)anim(e,'shake')}
-function scoutPanel(html,h){PL.drawn();const tip=$('.sc-hint');if(tip)tip.hidden=true;DRAGS.forEach(f=>f());DRAGS=[];armHint(null);const p=$('.sc-panel');p.innerHTML=html?`<div class="card">${html}</div>`:'';if(SW)SW.panel=!!html;H=Object.assign({music:musicToggle,leave:()=>{bankGems();if(FIRST)firstLook();else scoutHome()}},h)}
+function scoutPanel(html,h){PL.drawn();const tip=$('.sc-hint');if(tip)tip.hidden=true;DRAGS.forEach(f=>f());DRAGS=[];armHint(null);const p=$('.sc-panel');p.innerHTML=html?`<div class="card">${html}</div>`:'';p.classList.toggle('wake',!!html&&!!SW&&!SW.panel);if(SW)SW.panel=!!html;H=Object.assign({music:musicToggle,leave:()=>{bankGems();if(FIRST)firstLook();else scoutHome()}},h)}
 function scoutRun(){scoutPanel('');SW.go()}
 // touch: a swipe steers or ducks as soon as it is long enough, anything shorter is a jump
 function scoutTouch(el){let x=0,y=0,on=false,used=false,pid=null;el.addEventListener('pointerdown',e=>{if(pid!==null)return;pid=e.pointerId;x=e.clientX;y=e.clientY;on=true;used=false});
@@ -1583,29 +1587,40 @@ else{play([Tx(sent)]);later(()=>{ws.forEach((w,i)=>later(()=>SW.plank(w,i,n),i*1
 armHint(()=>ch.length>=n?'[data-a=check]':'.sc-panel .tiles .tile:not([disabled])',12000)};
 draw();play([Tx(SAY.bridge)])}
 // ----- the harder trails: Creek Trail and Rocky Trail -----
-// a fork with a clue: only one sign fits it. The other turn still leads to camp, without the ten gems
-function scoutClue(i,way){const S=A.scout,k=S.course,F=XT.turns[k][i],{it}=pickMix('sclue'+k+i,'path',{1:F[1],2:F[2],3:F[3]}),n=Math.random()<.5?0:1,goal=F.ways[n],clue=it[2+n],sides=['left','right'],sign={};
-sides.forEach(a=>{sign[a]=it[F.ways.indexOf(way[a])]});let gone=false,helped=false;const been=r=>S.routes[k].some(w=>w.split('+').includes(r));
-scoutPanel(`<p class="say-t">${esc(SAY.clue)} ${starTag()}</p><div class="sc-note"><span>🦊</span><div class="passage">${words(clue)}</div><button class="btn say" data-a="hearclue">Read to me</button></div><div class="sc-fork">${sides.map(a=>`<div class="sc-way ${a}"><div class="passage">${words(sign[a])}</div><div class="sc-wayrow"><button class="btn say" data-a="hearway" data-v="${a}">Read to me</button><button class="btn go" data-a="turn" data-v="${a}">${a==='left'?'👈 Go left':'Go right 👉'}</button></div>${been(way[a])?'':'<span class="sc-new">New!</span>'}</div>`).join('')}</div>`,{
+// a fork with a clue: only one sign fits it. After a wrong turn she sees which sign it was, and then Pip has a new clue about
+// either path, so trying the other side is no use. The third clue is read to her.
+function scoutClue(i,way){const S=A.scout,k=S.course,F=XT.turns[k][i],{it:first,t}=pickMix('sclue'+k+i,'path',{1:F[1],2:F[2],3:F[3]}),sides=['left','right'],been=r=>S.routes[k].some(w=>w.split('+').includes(r));let it=first,tries=0,helped=false;
+const ask=()=>{const n=Math.random()<.5?0:1,goal=F.ways[n],clue=it[2+n],sign={},line=tries?SAY.clueNew:SAY.clue;sides.forEach(a=>{sign[a]=it[F.ways.indexOf(way[a])]});let gone=false;
+scoutPanel(`<p class="say-t">${esc(line)} ${starTag()}</p><div class="sc-note"><span>🦊</span><div class="passage">${words(clue)}</div><button class="btn say" data-a="hearclue">Read to me</button></div><div class="sc-fork">${sides.map(a=>`<div class="sc-way ${a}" data-way="${way[a]}"><div class="passage">${words(sign[a])}</div><div class="sc-wayrow"><button class="btn say" data-a="hearway" data-v="${a}">Read to me</button><button class="btn go" data-a="turn" data-v="${a}" data-w="${esc(sign[a])}">${a==='left'?'👈 Go left':'Go right 👉'}</button></div>${been(way[a])?'':'<span class="sc-new">New!</span>'}</div>`).join('')}</div>`,{
 hearclue:()=>{helped=true;play([Tx(clue)])},hearway:b=>{helped=true;play([Tx(sign[b.dataset.v])])},
-turn:b=>{if(gone)return;gone=true;stopAudio();const r=way[b.dataset.v],ok=r===goal,go=SAY['go'+r[0].toUpperCase()+r.slice(1)],say=ok?SAY.clueYes:SAY.clueNo;sess.way=[...(sess.way||[]),r];PL.way(r);record('path',ok&&!helped&&!leaned(),it[0],ok,'sclue'+k+i);sfx(ok?'ok':'magic');if(ok)SW.extra(10);SW.joy();
-document.querySelectorAll('.sc-panel .btn').forEach(x=>x.disabled=true);b.closest('.sc-way').classList.add(ok?'yes':'no');play([Tx(say),Tx(go)]);feedback(true,say,()=>{scoutPanel('');SW.choose(b.dataset.v)},2600)}});
-armHint('[data-a=hearclue]',20000);play([Tx(SAY.clue)])}
+next:()=>{sfx('tap');it=pick(F[t].filter(x=>x!==it));ask()},
+turn:b=>{if(gone)return;gone=true;armHint(null);stopAudio();const r=way[b.dataset.v],ok=r===goal,box=b.closest('.sc-way');if(!tries)record('path',ok&&!helped&&!leaned(),first[0],ok,'sclue'+k+i);
+document.querySelectorAll('.sc-panel .btn').forEach(x=>x.disabled=true);
+if(!ok){tries++;sfx('no');SW.think(true);box.classList.add('no');$(`.sc-way[data-way="${goal}"]`).classList.add('yes');$('.sc-panel .say-t').textContent=SAY.clueNo;$('.sc-note .btn').outerHTML='<button class="btn go" data-a="next">New clue</button>';play([Tx(SAY.clueNo)]);armHint('[data-a=next]',9000);return}
+const go=SAY['go'+r[0].toUpperCase()+r.slice(1)],say=tries?SAY.clueFive:SAY.clueYes;sess.way=[...(sess.way||[]),r];PL.way(r);sfx('ok');SW.think(false);SW.extra(tries?5:10);SW.joy();box.classList.add('yes');play([Tx(say),Tx(go)]);feedback(true,say,()=>{scoutPanel('');SW.choose(b.dataset.v)},2600)}});
+if(tries>1){const g=$(`.sc-way[data-way="${goal}"] [data-a=turn]`);g.classList.add('glow');play([Tx(SAY.together),Tx(clue),Tx(sign[g.dataset.v])])}else{armHint('[data-a=hearclue]',20000);play([Tx(line)])}};
+ask()}
 // Creek Trail 1: put the steps in order
 function scoutOrder(bottle){const from=bottle?'sbottle':'sorder',{it:steps}=pickMix(from,'question',bottle?XT.bottle:XT.order);let mix=shuffle(steps);if(mix.join()===steps.join())mix=[...mix.slice(1),mix[0]];let at=0,tries=0,miss=0,helped=false;
-scoutPanel(`${scoutSay(bottle?'Pip the fox':'Splash the otter',bottle?SAY.bottle:SAY.order,hearBtn())}<div class="sc-steps${bottle?' torn':''}">${mix.map(x=>`<button class="opt sc-step" data-a="step" data-v="${esc(x)}"><i></i><span>${esc(x)}</span></button>`).join('')}</div>`,{
+scoutPanel(`${scoutSay(bottle?'Pip the fox':'Splash the otter',bottle?SAY.bottle:SAY.order,hearBtn())}<div class="sc-steps${bottle?' torn':''}">${mix.map(x=>`<button class="opt sc-step" data-a="step" data-v="${esc(x)}" data-w="${esc(x)}"><i></i>${XT.pics[x]?`<span class="pico">${XT.pics[x]}</span>`:''}<span>${esc(x)}</span></button>`).join('')}</div>`,{
 hear:()=>{helped=true;play(mix.map(x=>Tx(x)))},
-step:b=>{if(b.disabled||at>=steps.length)return;if(b.dataset.v===steps[at]){at++;miss=0;b.disabled=true;b.classList.remove('glow');b.classList.add('right');b.querySelector('i').textContent=at;sfx('tap');sparkle(b);SW.think(false);
+step:b=>{if(b.disabled||at>=steps.length)return;if(b.dataset.v===steps[at]){at++;miss=0;b.disabled=true;b.classList.remove('glow');b.classList.add('right');b.querySelector('i').textContent=at;sfx('tap');sparkle(b);SW.think(false);if(bottle&&at<steps.length)play([Tx(b.dataset.v)]);
 if(at===steps.length){bottle?SW.popBottle():SW.openGate();scoutDone(!tries&&!helped,'question',bottle?SAY.bottleDone:SAY.gate,pick(D.PRAISE),from,steps[0],!tries)}}
 else{tries++;miss++;sfx('no');anim(b,'shake');SW.think(true);play([Tx(SAY.orderNo)]);if(miss>=2){const g=[...document.querySelectorAll('.sc-step')].find(x=>x.dataset.v===steps[at]);if(g)g.classList.add('glow')}}}});
 armHint('[data-a=hear]',22000);play([Tx(bottle?SAY.bottle:SAY.order)])}
 const scoutBottle=()=>scoutOrder(true); // Reef Trail 2
+// a text in sentences: the one being read turns blue. After a wrong answer the sentence with the answer turns yellow and is read (XT.look)
+const sLines=(t,short)=>`<div class="passage sc-page slines${short?' short':''}">${D.sents(t).map(x=>`<span class="sln">${words(x)}</span>`).join(' ')}</div>`;
+const lineOn=(n,c)=>document.querySelectorAll('.sc-panel .sln').forEach((e,i)=>e.classList.toggle(c||'on',i===n));
+const readText=(t,rest)=>{const l=D.sents(t);if(AU.man&&l.every(x=>AU.man.clips[D.tkey(x)]))play([...l,...rest].map(x=>Tx(x)),i=>lineOn(i));else play([t,...rest].map(x=>Tx(x)))};
+const lookAt=(t,q)=>{let n=XT.look[q];if(n&&typeof n==='object')n=n[Object.keys(n).find(k=>t.startsWith(k))];if(n===undefined||!SEAS.test('sstory'+A.scout.course))return false;lineOn(-1);lineOn(n,'proof');const e=document.querySelectorAll('.sc-panel .sln')[n];if(e)e.scrollIntoView({block:'nearest',behavior:'smooth'});play([Tx(SAY.lookLine),Tx(D.sents(t)[n])]);return true};
+const picOpts=l=>shuffle(l).map(x=>{const p=l.every(y=>XT.pics[y]);return `<button class="opt${p?' haspic':''}" data-a="opt" data-v="${esc(x)}" data-w="${esc(x)}">${p?`<span class="pico" aria-hidden="true">${XT.pics[x]}</span>`:''}<span>${esc(x)}</span></button>`}).join('');
 // stop 3 on both trails: a page to read and three lines that are true or not
-function scoutFacts(){const k=A.scout.course,{it}=pickMix('sfacts'+k,'question',XT.facts[k]);let left=3,tries=0,helped=false;
-scoutPanel(`${scoutSay(k==='rocky'?'Blue the bird':'Clover the bunny',SAY.facts,hearBtn())}<div class="passage sc-page">${words(it[0])}</div><div class="sc-facts">${it[1].map((q,i)=>`<div class="sc-fact" data-i="${i}"><div class="passage">${words(q[0])}</div><button class="btn" data-a="tf" data-i="${i}" data-v="1">True</button><button class="btn" data-a="tf" data-i="${i}" data-v="0">Not true</button></div>`).join('')}</div>`,{
-hear:()=>{helped=true;play([it[0],...it[1].map(q=>q[0])].map(x=>Tx(x)))},
+function scoutFacts(){const k=A.scout.course,{it,t}=pickMix('sfacts'+k,'question',XT.facts[k]);let left=it[1].length,tries=0,helped=false;
+scoutPanel(`${scoutSay(k==='rocky'?'Blue the bird':'Clover the bunny',SAY.facts,hearBtn())}${sLines(it[0],t===1&&k==='reef')}<div class="sc-facts">${it[1].map((q,i)=>`<div class="sc-fact" data-i="${i}"><div class="passage">${words(q[0])}</div><button class="btn" data-a="tf" data-i="${i}" data-v="1">True</button><button class="btn" data-a="tf" data-i="${i}" data-v="0">Not true</button></div>`).join('')}</div>`,{
+hear:()=>{helped=true;readText(it[0],it[1].map(q=>q[0]))},
 tf:b=>{if(b.disabled||!left)return;const row=b.closest('.sc-fact');if(+b.dataset.v===it[1][b.dataset.i][1]){row.querySelectorAll('.btn').forEach(x=>x.disabled=true);b.classList.add('right');row.classList.add('got');left--;sfx('ok');sparkle(b);SW.think(false);if(!left){SW.openChest();scoutDone(!tries&&!helped&&!leaned(),'question',SAY.chest,pick(D.PRAISE),'sfacts'+k,it[0],!tries)}}
-else{tries++;b.disabled=true;sfx('no');anim(row,'shake');SW.think(true);anim($('.sc-page'),'look');play([Tx(SAY.factsNo)])}}});
+else{tries++;b.disabled=true;sfx('no');anim(row,'shake');SW.think(true);if(!lookAt(it[0],it[1][b.dataset.i][0])){anim($('.sc-page'),'look');play([Tx(SAY.factsNo)])}}}});
 armHint('[data-a=hear]',22000);play([Tx(SAY.facts)])}
 // Rocky Trail 1: two sentences with a missing word
 function scoutGap(){const {it:g0,t}=pickMix('sgap','riddle',XT.gap),its=[g0];do its[1]=nextFrom('sgap'+t,XT.gap[t]);while(its[1]===its[0]);let n=0,tries=0,helped=false;
@@ -1631,16 +1646,17 @@ function scoutMap(){const M=XT.map,{it}=pickMix('smap','path',M.dig),goal=it[1].
 scoutPanel(`${scoutSay('Clover the bunny',SAY.map,hearBtn())}<div class="sc-stars"><div class="passage">${words(it[0])}</div><div class="sc-dig" style="grid-template-columns:repeat(${M.cols},1fr)">${Array.from({length:M.cols*M.rows},(_,i)=>{const a=i%M.cols,b=Math.floor(i/M.cols),k=on[a+','+b];return `<button class="sc-sq" data-a="dig" data-i="${a},${b}" aria-label="${k||'sand'}, row ${b+1}, square ${a+1}">${k?M.pics[k]:''}</button>`}).join('')}</div></div>`,{
 hear:()=>{helped=true;play([Tx(it[0])])},
 dig:b=>{if(done||b.disabled)return;if(b.dataset.i===goal){done=true;b.classList.remove('glow');b.classList.add('right');b.textContent='💰';sparkle(b);SW.openChest();scoutDone(!tries&&!helped&&!leaned(),'path',SAY.mapDone,pick(D.PRAISE),'smap',it[0],!tries)}
-else{tries++;sfx('no');anim(b,'shake');b.disabled=true;if(!b.textContent)b.classList.add('no');SW.think(true);if(tries>=2){const g=document.querySelector(`.sc-sq[data-i="${goal}"]`);if(g)g.classList.add('glow');play([Tx(it[0])])}else play([Tx(SAY.mapNo)])}}});armHint('[data-a=hear]',18000);play([Tx(SAY.map)])}
+else{tries++;sfx('no');anim(b,'shake');b.disabled=true;if(!b.textContent)b.classList.add('no');SW.think(true);if(tries>=2){const g=document.querySelector(`.sc-sq[data-i="${goal}"]`);if(g)g.classList.add('glow');play([Tx(it[0])])}else{Object.keys(M.at).filter(k=>it[0].includes(k)).forEach(k=>document.querySelector(`.sc-sq[data-i="${M.at[k].join()}"]`).classList.add('mark'));play([Tx(SAY.mapNo)])}
+const p=$('.sc-stars .passage'),m=$('.sc-dig');anim(p,'look');m.classList.add('wait');setTimeout(()=>m.classList.remove('wait'),1500)}}});armHint('[data-a=hear]',18000);play([Tx(SAY.map)])} // after a wrong square the map rests a moment, so she looks at the words again
 // Rocky Trail 2: work out who has the key
 function scoutWho(){const {it}=pickMix('swho','riddle',XT.who);
 scoutPick({from:'swho',it,who:'Hoot the owl',say:SAY.who,top:`<div class="passage">${words(it[0])}</div>`,opts:it[1],act:'riddle',hear:[Tx(it[0])],doneSay:SAY.bridgeOut,right:()=>SW.glowPlanks(7)})}
 // the campfire story of both trails: two questions about one story
-function scoutStory2(){const k=A.scout.course,{it}=pickMix('sstory'+k,'question',XT.story[k]);let n=1,tries=0,helped=false;
-const ask=()=>{const q=it[n];let miss=0,done=false;scoutPanel(`${scoutSay(k==='rocky'?'Pip the fox':'Hoot the owl',n===1?SAY.story:'One more question!',hearBtn())}<div class="passage">${words(it[0])}</div><p class="q sc-q">${words(q[0])}</p><div class="opts">${shuffle(q[1]).map(x=>`<button class="opt" data-a="opt" data-v="${esc(x)}">${esc(x)}</button>`).join('')}</div>`,{
-hear:()=>{helped=true;play([Tx(it[0]),Tx(q[0])])},
-opt:b=>{if(done||b.disabled)return;if(b.dataset.v===q[1][0]){done=true;b.classList.add('right');sparkle(b);SW.think(false);armHint(null);n++;if(n<3){sfx('ok');const pr=pick(D.PRAISE);play([Tx(pr)]);feedback(true,pr,ask,1500)}else{SW.lightFire();scoutDone(!tries&&!helped&&!leaned(),'question',SAY[k+'Fire'],pick(D.PRAISE),'sstory'+k,it[0],!tries)}}
-else{tries++;miss++;b.disabled=true;sfx('no');SW.think(true);if(miss>=2){const g=[...document.querySelectorAll('.sc-panel .opt')].find(x=>x.dataset.v===q[1][0]);if(g)g.classList.add('glow')}play([Tx(miss>=2?q[1][0]:D.P.tryAgain)])}}});armHint('[data-a=hear]',22000)};
+function scoutStory2(){const k=A.scout.course,{it,t}=pickMix('sstory'+k,'question',XT.story[k]);let n=1,tries=0,helped=false;
+const ask=()=>{const q=it[n];let miss=0,done=false;scoutPanel(`${scoutSay(k==='rocky'?'Pip the fox':'Hoot the owl',n===1?SAY.story:'One more question!',hearBtn())}${sLines(it[0],t===1&&SEAS.test('sstory'+k))}<p class="q sc-q">${words(q[0])}</p><div class="opts">${picOpts(q[1])}</div>`,{
+hear:()=>{helped=true;readText(it[0],[q[0]])},
+opt:b=>{if(done||b.disabled)return;if(b.dataset.v===q[1][0]){done=true;lineOn(-1);b.classList.add('right');sparkle(b);SW.think(false);armHint(null);n++;if(n<3){sfx('ok');const pr=pick(D.PRAISE);play([Tx(pr)]);feedback(true,pr,ask,1500)}else{SW.lightFire();scoutDone(!tries&&!helped&&!leaned(),'question',SAY[k+'Fire'],pick(D.PRAISE),'sstory'+k,it[0],!tries)}}
+else{tries++;miss++;b.disabled=true;sfx('no');SW.think(true);if(miss>=2){const g=[...document.querySelectorAll('.sc-panel .opt')].find(x=>x.dataset.v===q[1][0]);if(g)g.classList.add('glow');play([Tx(q[1][0])])}else if(!lookAt(it[0],q[0]))play([Tx(D.P.tryAgain)])}}});armHint('[data-a=hear]',22000)};
 ask();play([Tx(SAY.story)])}
 function scoutBag(){const t=tier(lvl('riddle')),n=t===1?3:4,CLASH=[['map','compass'],['socks','boots'],['coat','boots'],['map','torch']];
 const want=[];for(let i=0;i<n;i++){let g=0,b;do b=nextFrom('sbag',SCT.bag);while(want.includes(b)&&g++<9);if(!want.includes(b))want.push(b)}
@@ -1866,7 +1882,7 @@ const nextKind=q=>{const J=mine(q);if(J.k)return J.k;const t=B.turn=(B.turn||0)+
 J.k=thing&&!J.n&&t%3&&(!read||ONECOLOUR.includes(q))?read?'hfind':'hcount':(l=>l[Math.floor(t/2)%l.length])(read?['hplan','htool','htorch']:['hmeas','htile','hpat']);J.last=HS.jobs[J.k][2];save();return J.k};
 // spec is like "big blue" or "two pink": the picture of the thing the note asks for
 const specPic=(id,s)=>{const w=s.split(' '),c=Math.max(0,PAINTS.findIndex(p=>w.includes(p[0]))),z=w.includes('small')?.52:w.includes('big')?1:.78;return `<span class="hspec">${Array.from({length:w.includes('two')?2:1},()=>`<span style="--z:${z};width:${(w.includes('two')?.48:.9)*z*100}%">${hPic(id,c)}</span>`).join('')}</span>`};
-const ask=q=>{const J=mine(q),k=nextKind(q),[name,,act,line]=HS.jobs[k],maths=act==='hmaths',{it,t}=pickMix(k,act,HS.q[k]);let tries=0,helped=false,lock=false,ready=k!=='htorch',light=null;
+const ask=q=>{const J=mine(q),k=nextKind(q),[name,,act,line]=HS.jobs[k],maths=act==='hmaths',{it,t}=pickMix(k,act,HS.q[k]);let tries=0,helped=false,lock=false,ready=k!=='htorch',light=null,shown=false,turn=0;
 // ans is what a right button carries; opts are [value, what the button shows]
 const near=(a,trap,unit)=>{const o=new Set([a]);if(trap>0&&trap!==a)o.add(trap);const by=t===1?shuffle([2,-2,4,3]):shuffle([1,-1,2,-2,3]);while(o.size<3){const x=a+by.shift();if(x>0)o.add(x)}return [...o].map(x=>[x,x+(unit||'')])};
 const Q={hplan:()=>({q:'',ans:it[1],opts:it.slice(1,4).map(s=>[s,CAMPART.plan(s)]),key:it[4],pics:1}),
@@ -1877,19 +1893,24 @@ htorch:()=>({q:it[1],ans:it[2][0],opts:it[2].map(x=>[x,esc(x)]),key:it[3]}),
 hmeas:()=>({q:it[1],ans:it[3],opts:it[6]?it[6].map(x=>[x,esc(x)]):near(it[3],it[4],' cm'),why:it[5],pic:h=>CAMPART.ruler(it[2],Math.max(t===1?6:10,...it[2].map(p=>p[1]))+1,h)}),
 htile:()=>({q:it[1],ans:it[3],opts:near(it[3],it[4]),why:it[5],pic:h=>CAMPART.tiles(...it[2],h)}),
 hpat:()=>{const num=/\d/.test(it[3]);return {q:it[1],ans:it[3],opts:[it[3],...it[4]].map(x=>[x,num?x:CAMPART.swab(x)]),why:it[5],pic:()=>`<div class="hpat">${it[2].map(x=>x==='?'?'<i class="gap">?</i>':num?`<i class="num">${x}</i>`:`<i>${CAMPART.swab(x)}</i>`).join('')}</div>`,sw:!num}}}[k]();
+// counting it out step by step: what to say first, how many steps, the picture and the number at each step
+const [pl,far]=k==='hmeas'?[it[2],Math.max(t===1?6:10,...it[2].map(p=>p[1]))+1]:[];
+const walk=k==='htile'?{say:HT.byRow,n:it[2][0],num:i=>i*it[2][1],pic:i=>CAMPART.tiles(...it[2],1,i)}:k!=='hmeas'?null:pl.length===3?{say:HT.furthest,n:0,pic:()=>Q.pic(1)}:pl.length===2?{say:HT.extraBit,n:it[3],num:i=>i,pic:i=>CAMPART.ruler(pl,far,0,[pl[1][1],i])}:{say:HT.along,n:it[3],num:i=>i,pic:i=>CAMPART.ruler(pl,far,0,[0,i])};
+const steps=first=>{const my=++turn,box=$('.hpic'),len=s=>{const c=AU.man&&AU.man.clips[D.tkey(s)];return c?c[2]*1000+200:1900};box.innerHTML=walk.pic(0);why(walk.say);const l=[...(first?[first]:[]),walk.say];play(l.map(x=>Tx(x)));
+const go=i=>{if(my!==turn||!box.isConnected||i>walk.n)return;box.innerHTML=walk.pic(i);why(walk.say+' '+Array.from({length:i},(_,j)=>walk.num(j+1)).join(', '));play([Tx(String(walk.num(i)))]);later(()=>go(i+1),900)};later(()=>go(1),l.reduce((a,s)=>a+len(s),300))};
 const note=maths?'':it[0],order=shuffle(Q.opts);if(window.houseTest)window.houseTest(k,it,order.findIndex(o=>o[0]===Q.ans));
 const opts=()=>`<div class="hopts${Q.pics?' plans':''}${Q.sw?' sw':''}${Q.find?' find':''}">${order.map(([v,s],i)=>`<button class="opt" data-a="opt" data-i="${i}" aria-label="${Q.pics?'plan '+(i+1):Q.find?'picture '+(i+1):Q.sw?CAMPART.SHAPES[v][0]:esc(v)}">${s}</button>`).join('')}</div>`;
 const said=()=>maths?[Tx(Q.q)]:k==='htorch'&&ready?[Tx(note),Tx(Q.q)]:[Tx(note)];
-card(`<div class="htop"><b>${esc(name)}</b>${starTag()}<span class="hams">${stars(q,J.n)}</span><button class="btn" data-a="stop">Stop for now</button></div><div class="hq"><div class="hsay">${k==='htorch'?`<p class="small">${esc(line)}</p>`:maths?`<p class="q">${words(Q.q)}</p>`:`<p class="small">${esc(line)}</p><div class="passage">${words(note)}</div>`}</div>${hearBtn()}</div>${k==='htorch'?`${darkBox(note)}<div class="tq">${torchWait}</div>`:`${Q.pic?`<div class="hpic">${Q.pic()}</div>`:''}${opts()}`}<div class="hwhy" aria-live="polite"></div>`,{
-w:DEF.w,stop:()=>{if(lock)return;close();toast(HT.stop)},hear:()=>{if(!maths)helped=true;play(said());if(light)light.full()},
+card(`<div class="htop"><b>${esc(name)}</b>${starTag()}<span class="hams">${stars(q,J.n)}</span><button class="btn" data-a="stop">Stop for now</button></div><div class="hq"><div class="hsay">${k==='htorch'?`<p class="small">${esc(line)}</p>`:maths?`<p class="q">${words(Q.q)}</p>`:`<p class="small">${esc(line)}</p><div class="passage">${words(note)}</div>`}</div>${hearBtn()}${walk&&walk.n?`<button class="btn hshow${A.rev[k+'|'+it[0]]?' glow':''}" data-a="show">💡 Show me</button>`:''}</div>${k==='htorch'?`${darkBox(note)}<div class="tq">${torchWait}</div>`:`${Q.pic?`<div class="hpic">${Q.pic()}</div>`:''}${opts()}`}<div class="hwhy" aria-live="polite"></div>`,{
+w:DEF.w,show:()=>{if(lock)return;shown=true;steps()},stop:()=>{if(lock)return;close();toast(HT.stop)},hear:()=>{if(!maths)helped=true;play(said());if(light)light.full()},
 ready:()=>{ready=true;$('.tq').innerHTML=`<p class="q">${words(Q.q)}</p>${opts()}`;armHint(null);play([Tx(Q.q)])},
-opt:b=>{if(lock||b.disabled)return;const v=order[+b.dataset.i][0];if(v===Q.ans){lock=true;armHint(null);record(act,!tries&&(maths||!helped&&!leaned()),it[0],!tries,k);b.classList.remove('glow');b.classList.add('right');sfx('ok');sparkle(b);if(tries)J.clean=false;starIn(q);const p=pick(D.PRAISE);play([Tx(p)]);later(()=>J.n>=price(q)?got(q):ask(q),1500);return}
+opt:b=>{if(lock||b.disabled)return;const v=order[+b.dataset.i][0];if(v===Q.ans){lock=true;turn++;armHint(null);if(!tries)record(act,maths?!shown:!helped&&!leaned(),it[0],true,k);b.classList.remove('glow');b.classList.add('right');sfx('ok');sparkle(b);if(tries)J.clean=false;starIn(q);const p=pick(D.PRAISE);play([Tx(p)]);later(()=>J.n>=price(q)?got(q):ask(q),1500);return}
 tries++;J.clean=false;b.disabled=true;sfx('no');anim($('.hcard'),'shake');if(tries===1){record(act,false,it[0],false,k);hint()}else reveal()}},'h-'+k);
 // first miss: a hint that points at the words or the numbers. Second miss: the answer and why
 const mark=()=>{const ws=[...document.querySelectorAll('.hcard .passage .w')];const bare=t=>t.replace(/[.,!?](?= |$)/g,'');proofAt(bare(note),[bare(Q.key)]).forEach(i=>{if(ws[i])ws[i].classList.add('proof')});const d=$('.hcard .sc-dark');if(d)d.classList.add('lit')};
 const why=t=>{$('.hwhy').innerHTML=`<p>${esc(t)}</p>`};
-const hint=()=>{if(maths){if(k==='hpat')play([Tx(D.P.tryAgain)]);else{$('.hpic').innerHTML=Q.pic(1);play([Tx(D.P.tryAgain)])}why(k==='hpat'?(/\d/.test(Q.ans)?'How much does it change each time?':'Say the pattern out loud.'):k==='hmeas'?'Look at the pink lines on the ruler.':k==='hcount'?'Count them one by one.':'Look at the pink numbers.')}else{mark();why(HT.look);play([Tx(HT.look)])}};
-const reveal=()=>{if(Q.pic&&k!=='hpat')$('.hpic').innerHTML=Q.pic(1);if(!maths)mark();why((Q.why?Q.why+' ':'')+HT.tapIt);const i=order.findIndex(o=>o[0]===Q.ans);$(`.hopts [data-i="${i}"]`).classList.add('glow');play([...(Q.why?[Tx(Q.why)]:[]),Tx(HT.tapIt)])};
+const hint=()=>{if(walk)return steps(D.P.tryAgain);if(maths){if(k==='hpat')play([Tx(D.P.tryAgain)]);else{$('.hpic').innerHTML=Q.pic(1);play([Tx(D.P.tryAgain)])}why(k==='hpat'?(/\d/.test(Q.ans)?'How much does it change each time?':'Say the pattern out loud.'):'Count them one by one.')}else{mark();why(HT.look);play([Tx(HT.look)])}};
+const reveal=()=>{turn++;if(walk)$('.hpic').innerHTML=walk.pic(walk.n);else if(Q.pic&&k!=='hpat')$('.hpic').innerHTML=Q.pic(1);if(!maths)mark();why((Q.why?Q.why+' ':'')+HT.tapIt);const i=order.findIndex(o=>o[0]===Q.ans);$(`.hopts [data-i="${i}"]`).classList.add('glow');play([...(Q.why?[Tx(Q.why)]:[]),Tx(HT.tapIt)])};
 if(k==='htorch')light=torchLight(()=>{sfx('gem');$('.tq').innerHTML='<div class="row"><button class="btn go big" data-a="ready">I have read it!</button></div>';armHint('[data-a=ready]',9000)});
 play([Tx(maths?Q.q:line)])};
 const got=q=>{const J=mine(q),n=price(q),clean=J.clean&&n===3&&J.n>=3;delete B.pay[q];if(isRoom(q)){const i=+q.slice(4);I.built.push(i);I.kinds[i]=J.kind;room=i}else if(q==='play')I.play=true;else B.own.push(q);save();close();if(clean)gems(10);hLog((isRoom(q)?'built the ':q==='play'?'opened the ':'got the ')+(isRoom(q)?roomName(room):title(q)).toLowerCase());
