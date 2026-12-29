@@ -318,7 +318,7 @@ button.w:active,button.w.hl{background:#ffe680}
 .pbar h1{margin:0;font-size:32px;flex:1}
 .pgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;max-width:1100px;margin:0 auto}
 .parent .card{border-radius:16px;border:1px solid #e1e4ee;margin:0;box-shadow:none}
-.parent h2{font-size:18px;margin:0 0 12px}.plog{grid-column:1/-1}.pcols{columns:280px;column-gap:28px}.pcols>div{break-inside:avoid;padding-bottom:14px}.plog h3{font-family:inherit;font-size:15px;margin:0 0 4px}.plog ul{margin:0;padding-left:20px;font-size:15px}.logtext{width:100%;height:160px;margin-top:10px;font-size:12px;box-sizing:border-box}
+.parent h2{font-size:18px;margin:0 0 12px}.plog{grid-column:1/-1}.pcols{columns:280px;column-gap:28px}.pcols>div{break-inside:avoid;padding-bottom:14px}.plog h3{font-family:inherit;font-size:15px;margin:0 0 4px}.plog ul{margin:0;padding-left:20px;font-size:15px}.sendh{margin-top:22px!important}.sendin{font-size:16px;padding:10px 12px;border:1px solid #9aa1b5;border-radius:10px;width:min(100%,460px);box-sizing:border-box;margin-bottom:8px}.logtext{width:100%;height:160px;margin-top:10px;font-size:12px;box-sizing:border-box}
 .parent .btn{border-color:#1d2333;color:#1d2333}
 .bigno{font-size:40px;font-weight:800;margin:0}
 .sk{display:grid;grid-template-columns:9em minmax(0,1fr) 5.5em;gap:10px;align-items:center;margin:8px 0;font-size:15px}
@@ -488,7 +488,7 @@ button.w:active,button.w.hl{background:#ffe680}
 {
 // The same number is in data.js. Just after an update an iPad can hold the new page and an old data.js, so then all the
 // scripts are fetched again before the game starts. Raise both numbers with every release (see tools/README.md).
-const VERSION=24,SAME=D.VERSION===VERSION;
+const VERSION=26,SAME=D.VERSION===VERSION;
 if(!SAME){let again=false;try{again=sessionStorage.getItem('fresh')!==String(VERSION);sessionStorage.setItem('fresh',VERSION)}catch(e){}
 if(again){Promise.all(['./','data.js','characters.js','camp.js','place.js','log.js','scouts.js','sea3d.js','kit3d.js','story3d.js','three-2.min.js','ride3d.js','saigon3d.js','saigon-places3d.js','hoian3d.js','cholon3d.js','mekong3d.js','hanoi3d.js','quangngai3d.js','audio/manifest.json'].map(f=>fetch(f,{cache:'reload'}))).catch(()=>{}).then(()=>location.reload());throw new Error('Fetching the new version')}}
 // the play log (log.js); without that file the game plays on and keeps no log
@@ -1964,8 +1964,15 @@ const HITS={octo:'octopuses',door:'swinging doors',mast:'masts',jelly:'jellyfish
 const LOGN={...ACTS,detect:'Torch Detective clues',detectsum:'Torch Detective sums'};
 function logCard(){const v=PL.view(LOGN);if(!v)return '';const li=(t,l)=>l.length?`<div><h3>${t}</h3><ul>${l.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:'',row=r=>`${r.n}: ${r.p}% of ${r.a}`;
 return `<div class="card plog"><h2>How Anna is playing</h2>${v.any?`<p class="small">The last 14 days. An activity shows up after 5 answers.</p><div class="pcols">${li('Going well',v.well.map(row))}${li('Finding hard',v.hard.map(row))}${li('Often asks for help',v.helped.map(r=>`${r.n}: ${r.help}% of the time`))}${li('Mixed up more than once',v.mix)}${li('Plays the most',v.likes.map(([n,m])=>`${n}: ${m} min`))}${li('Often leaves early',v.left.map(([n,x,a])=>`${n}: ${x} of ${a} times`))}${li('Loses hearts to',v.hits.map(([k,n])=>`${HITS[k]||k}: ${n}`))}</div>`:'<p>Nothing yet. This fills in as Anna plays.</p>'}
-<h3>Report for Claude</h3><p class="small">Copies the last 4 weeks as text. Paste it into your chat with Claude to plan the next version. It stays on this iPad until you paste it.</p><button class="btn" data-a="logcopy">Copy report</button><textarea class="logtext" readonly hidden aria-label="Play report"></textarea></div>`}
-function logCopy(b){const own=[...Object.values(A.book||{}),...Object.values(A.own)].map(x=>x.s),t=PL.report({version:VERSION,names:LOGN,lv:A.lv,done:`${A.done.length} of ${D.CHAPTERS.length}`,own});if(!t)return toast('The report could not be made');
+<h3>Report for Claude</h3><p class="small">Copies the last 4 weeks as text. Paste it into your chat with Claude to plan the next version.</p><button class="btn" data-a="logcopy">Copy report</button><textarea class="logtext" readonly hidden aria-label="Play report"></textarea>${sendCard()}</div>`}
+// sending the log to the grown-up's own Google Sheet: off until they paste the sending code (the address of the script in that sheet)
+function sendCard(){const l=PL.link();if(!l)return '';return `<h3 class="sendh">Send to my Google Sheet</h3>${l.on?`<p class="small" id="sendst">${l.err?`The last try did not work (${esc(l.err)}). The game keeps trying.`:l.at?`On. Last sent ${esc(l.at)}.`:'On. Nothing sent yet.'}</p><button class="btn" data-a="sendnow">Send now</button> <button class="btn" data-a="sendoff">Stop sending</button>`:`<p class="small" id="sendst">Off. Paste the sending code from your sheet, and the results go there by themselves while Anna plays.</p><input class="sendin" id="sendin" type="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://script.google.com/..." aria-label="Sending code"> <button class="btn" data-a="sendon">Turn on</button>`}`}
+const sendTell=t=>{const e=$('#sendst');if(e)e.textContent=t};
+const SENDING={sendon:b=>{const v=$('#sendin').value;b.disabled=true;sendTell('Sending...');PL.connect(v).then(ok=>{const l=PL.link();if(ok||l.on)grown();else{b.disabled=false;sendTell('That is not a sending code. It starts with https://script.google.com/macros/s/ and ends with /exec.')}})},
+sendnow:b=>{b.disabled=true;sendTell('Sending...');PL.sendNow().then(()=>{if($('#sendst'))grown()})},sendoff:()=>{PL.disconnect();grown()}};
+const logOwn=()=>[...Object.values(A.book||{}),...Object.values(A.own)].map(x=>x.s),logFacts=()=>({version:VERSION,names:LOGN,lv:A.lv,done:`${A.done.length} of ${D.CHAPTERS.length}`,own:logOwn()});
+PL.sender(logFacts);
+function logCopy(b){const t=PL.report(logFacts());if(!t)return toast('The report could not be made');
 const ok=()=>{b.textContent='Copied. Now paste it to Claude'},byHand=()=>{const x=$('.logtext');if(!x)return;x.hidden=false;x.value=t;x.focus();x.setSelectionRange(0,t.length);let done=false;try{done=document.execCommand('copy')}catch(e){}if(done){x.hidden=true;ok()}else b.textContent='Hold the text below, then tap Copy'};
 if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(ok,byHand);else byHand()}
 function grown(){resetArm=false;let wk=0,ws=0;for(let i=0;i<7;i++){const d=new Date();d.setDate(d.getDate()-i);const x=A.days[today(d)];if(x){wk+=mins(x);ws+=x.n}}
@@ -1989,9 +1996,9 @@ ${A.camp.in&&A.camp.in.b?(B=>`<div class="card"><h2>Unicorn Builders</h2><p clas
 <div class="card"><h2>First-try accuracy, all time</h2>${bars}<p class="small">"Read to me" or "Say the word" before answering counts as help, not a first-try success. So does tapping most of the words. In maths, hearing the question does not count as help.</p></div>
 <div class="card"><h2>Levels (1 to 5)</h2>${lv}<p class="small">Levels move so that Anna gets about 8 in 10 right on the first try. They go up after 5 right in a row (7 in the first Silly or Sensible levels) and down after two misses close together. The Story Questions level also sets how long and hard the story pages are. At every level about 8 in 10 questions are Year 1 and 2 in 10 are a Challenge with a star, the next step up. A miss on a Challenge never lowers the level.</p><button class="btn" data-a="replace">Redo the magic test</button> <button class="btn" data-a="mreplace" style="margin-top:10px">Redo the number test</button></div>
 <div class="card"><h2>Words and sentences to practise</h2><p class="small">These come back a little later, then after 1, 3 and 7 days, until Anna gets them right first try each time.</p>${miss.length?`<div class="chips">${miss.map(([w,n])=>`<span>${esc(cut(w))} (${n})</span>`).join('')}</div>`:'<p>No misses yet.</p>'}</div>
-<div class="card"><h2>Start over</h2><p>Clears levels, stars, chapters, history and the play log on this iPad.</p><button class="danger" data-a="reset" id="rs">Reset all progress</button></div>
+<div class="card"><h2>Start over</h2><p>Clears levels, stars, chapters, history and the play log on this iPad. Results already in your Google Sheet stay there.</p><button class="danger" data-a="reset" id="rs">Reset all progress</button></div>
 </section><p class="small" style="text-align:center;margin-top:20px">Progress is saved in this browser on this iPad only.</p></div>`,
-{logcopy:b=>logCopy(b),
+{logcopy:b=>logCopy(b),...SENDING,
 lv:b=>{const a=b.dataset.x;A.lv[a]=Math.min(5,Math.max(1,lvl(a)+ +b.dataset.d));A.recent[a]=[];save();grown()},
 mreplace:()=>{A.mplaced=false;save();toast('The number test will run before the next number game.')},
 replace:()=>{A.placed=false;save();toast('The magic test will run next time Anna presses Continue.')},
