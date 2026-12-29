@@ -1,5 +1,5 @@
-// The play log: what Anna did, kept only in this browser on this iPad. Nothing is ever sent anywhere from here.
-// A grown-up can copy a report from the Parents page. index.html calls PLAYLOG at a few places (search for "PL.").
+// The play log: what Anna did, kept in this browser on this iPad. It leaves the iPad only when a grown-up copies a report,
+// or has typed a sending code on the Parents page: then it also goes to their own private Google Sheet (see "sending it"). index.html calls PLAYLOG at a few places (search for "PL.").
 // A mistake in here must never stop the game, so every call from the game is wrapped (see the end of the file).
 var PLAYLOG = (() => {
 const PRE = 'ua-log:', KEEP = 60, MAXDAY = 1500, REPORTDAYS = 28;
@@ -90,8 +90,14 @@ const api = {
   finish(g, tot) { if (!R) return; R.g = g; R.of = tot; R.end = 1; R = null; done = true; soon(); },
   // anything else worth a line, such as PL.note('house', 'moved in the sofa')
   note(what, x) { add({ e: 'note', p: short(what, 40), x: short(x, 80) }); },
-  reset() { clearTimeout(timer); timer = 0; days().forEach(d => localStorage.removeItem(PRE + d)); list = []; day = ''; Q = S = R = null; },
-  view, report
+  reset() { clearTimeout(timer); timer = 0; days().forEach(d => localStorage.removeItem(PRE + d)); list = []; day = ''; Q = S = R = null; if (M.url) { M.sent = {}; M.id = newId(); keepM(); } },
+  view, report,
+  // who: a function that gives {version, names, lv, done, own}, asked for at every send
+  sender(who) { facts = who; setTimeout(() => sendAll(), 8000); setInterval(() => { if (!document.hidden) sendAll(); }, 300000); },
+  connect(url) { url = String(url).trim(); if (!CODE.test(url)) return Promise.resolve(false); M = { url, id: M.id || newId(), sent: {} }; keepM(); return sendAll(); },
+  disconnect() { M = {}; keepM(); },
+  sendNow: () => sendAll(),
+  link: () => ({ on: !!M.url, at: M.at || '', err: M.err || '' })
 };
 // time on a screen, counted the way the game counts it: not while the iPad is asleep or left alone.
 // The line is in the log from the start, marked x (left before the end), so nothing is lost when the iPad closes the game.
@@ -105,8 +111,51 @@ function leave() {
 }
 setInterval(() => count(), 10000);
 addEventListener('pointerdown', () => { touch = Date.now(); }, true);
-document.addEventListener('visibilitychange', () => { if (document.hidden) { count(true); if (Q) Q.away = true; write(); } else since = Date.now(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) { count(true); if (Q) Q.away = true; write(); sendAll(true); } else since = Date.now(); });
 addEventListener('pagehide', write);
+
+// ---------- sending it to the grown-up's Google Sheet ----------
+// The sending code is the address of the script inside that sheet (tools/play-sheet.gs). It is kept on this iPad only.
+// A day is sent whole whenever it has changed, and the sheet replaces what it had, so a lost or repeated send does no harm.
+const MKEY = 'ua-send', CODE = /^https:\/\/script\.google\.com\/macros\/s\/[\w-]{20,}\/exec$/;
+const newId = () => { let t = ''; while (t.length < 12) t += Math.random().toString(36).slice(2); return t.slice(0, 12); };
+let M = {}, facts = null, busy = null; try { M = JSON.parse(localStorage.getItem(MKEY)) || {}; } catch (e) {}
+const keepM = () => { try { localStorage.setItem(MKEY, JSON.stringify(M)); } catch (e) {} };
+const mark = t => { let h = 5381; for (let i = 0; i < t.length; i++) h = (h * 33 ^ t.charCodeAt(i)) >>> 0; return t.length + '.' + h; };
+const week = d => { const [y, m, n] = d.split('-').map(Number), x = new Date(y, m - 1, n); x.setDate(x.getDate() - (x.getDay() + 6) % 7); return dayOf(x); };
+// the columns are named in tools/play-sheet.gs
+function rows(d, l, f) {
+  const nm = k => f.names[k] || k, w = week(d), B = '';
+  return l.map(x => {
+    const a = x.e === 'play' ? ['play', x.p, B, B, B, B, B, B, B, x.h || 0, B, B, B, Math.round((x.s || 0) / 6) / 10, x.x ? 'yes' : B, B]
+      : x.e === 'trail' ? ['trail', x.p, B, B, x.end ? 'finished' : 'left after stop ' + x.st, B, B, B, B, B, B, B, B, B, x.end ? B : 'yes', [x.lv, 'hearts lost ' + x.h, x.f ? 'fainted ' + x.f : '', x.b ? 'hit by ' + Object.entries(x.b).map(([o, n]) => o + ' ' + n).join(', ') : '', x.w ? 'ways ' + x.w : '', x.end ? 'gems ' + x.g + ' of ' + x.of : ''].filter(Boolean).join('; ')]
+      : x.e ? ['note', x.p, B, B, B, B, B, B, B, B, B, B, B, B, B, x.x]
+      : ['answer', nm(x.k), x.l || 0, x.r === 1 ? 1 : 0, x.r === 1 ? 'right' : x.r === 'h' ? 'help' : 'miss', x.id || B, (x.w || []).filter(Boolean).join('; '), x.a || B, x.s == null ? B : x.s, x.h || 0, x.n || 0, x.c ? 'yes' : B, x.o ? 'yes' : B, B, B, B];
+    return [d, x.t, ...a, w, M.id];
+  });
+}
+function pack(d, l) {
+  const f = facts(), ans = l.filter(x => !x.e), x = { format: 1, id: M.id, date: d, rows: rows(d, l, f) };
+  // the levels and chapters are those of today, so only today gets a line with them
+  if (d === dayOf(new Date())) x.day = [d, week(d), f.version, Math.round(l.reduce((n, y) => n + (y.e === 'play' ? y.s || 0 : 0), 0) / 60), ans.length, ans.filter(y => y.r === 1).length, f.done, Object.keys(f.names).filter(k => f.lv[k]).map(k => f.names[k] + ' ' + f.lv[k]).join(', '), f.own.join(' | '), M.id];
+  return JSON.stringify(x);
+}
+// true when everything has arrived. leaving: the game is being put away, so only what fits in a last quick message
+function sendAll(leaving) {
+  if (!M.url || !facts) return Promise.resolve(false); if (busy && !leaving) return busy;
+  write(); const url = M.url, id = M.id, job = (async () => {
+    for (const d of days()) {
+      const l = once(read(d)), m = mark(JSON.stringify(l)); if (!l.length || M.sent[d] === m) continue;
+      const body = pack(d, l), opt = { method: 'POST', body, credentials: 'omit', referrerPolicy: 'no-referrer' };
+      if (leaving) { if (new Blob([body]).size > 60000) continue; opt.keepalive = true; }
+      const res = await fetch(url, opt), ans = await res.json(); if (!ans.ok) throw new Error(ans.error || 'The sheet did not take it');
+      if (M.url !== url || M.id !== id) return false; M.sent[d] = m;
+    }
+    const keep = days(); Object.keys(M.sent).forEach(d => { if (!keep.includes(d)) delete M.sent[d]; });
+    M.at = dayOf(new Date()) + ' ' + clock(); M.err = ''; keepM(); return true;
+  })().catch(e => { if (M.url === url) { M.err = navigator.onLine === false ? 'no internet' : String(e.message || e).slice(0, 80); keepM(); } return false; }).finally(() => { if (busy === job) busy = null; });
+  if (!leaving) busy = job; return job;
+}
 
 // ---------- what it shows ----------
 function gather(from, to) {

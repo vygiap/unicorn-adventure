@@ -84,7 +84,7 @@ helps tests. window.FIRSTLOOK=['house'] makes a try-out page of it.
 The voice is more-house.mp3 to more-house8.mp3, loaded with lazyAudio('house'). New or changed lines need a new file name (more-house9). New script files also
 go in the list at the top of index.html that is fetched again after an update, and in sw.js.
 
-Play log: log.js writes one line per answer, activity and trail into localStorage (ua-log:DATE, 60 days), and nothing leaves the iPad.
+Play log: log.js writes one line per answer, activity and trail into localStorage (ua-log:DATE, 60 days), and nothing leaves the iPad unless a grown-up copies the report or turns on sending.
 The hooks in index.html start with PL. New questions that use pickMix, record() and scoutDone() are logged with no extra work; for
 anything else worth knowing, such as a new thing in the house, call PL.note('house','sofa in the bedroom'). The Parents page shows a
 summary, and Copy report gives plain text to paste to Claude (made in report() in log.js, where each column is named).
@@ -154,3 +154,8 @@ to her. Only the first answer counts for the level. A swipe or a tap left over f
 Lengths and rows in the house: walk and steps() in ask() count step by step, after a miss or with Show me (that counts as help). The pictures are
 CAMPART.ruler(planks, end, 0, [from, how many]) and CAMPART.tiles(rows, columns, kind, 1, rows counted so far). Numbers 1 to 30: more-house9.mp3.
 Play log: up to version 23 a missed house question was written down twice. once() in log.js leaves the second line out of old days.
+Sending (version 26): off until a sending code is pasted on the Parents page. The code is the address of tools/play-sheet.gs, which runs inside the
+grown-up's own private Google Sheet. Never write that address, the sheet's address or any results in this repository. sendAll() in log.js sends each day that
+has changed, whole, as one POST: at the start, every 5 minutes and when the game is put away. The sheet replaces that day's lines, so sending twice does no
+harm. The columns are LOG and DAYS in play-sheet.gs and rows() and pack() in log.js: change them together, add new ones only at the end, and deploy the
+script again. Reset all progress starts a new log id, so older results stay in the sheet.
