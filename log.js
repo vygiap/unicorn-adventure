@@ -11,6 +11,8 @@ const short = (s, n) => { s = String(s == null ? '' : s).replace(/\s+/g, ' ').tr
 // ---------- keeping it ----------
 let day = '', list = [], timer = 0;
 const read = d => { try { const x = JSON.parse(localStorage.getItem(PRE + d)); return Array.isArray(x) ? x : []; } catch (e) { return []; } };
+// up to version 23 a house question that was missed was written down twice: at the miss, and again without a pick when she got it right
+const once = l => { let p = null; return l.filter(x => { if (x.e) return true; const twin = p && /^h(read|maths)$/.test(x.k) && x.r === 0 && x.o && !x.w && p.r === 0 && p.k === x.k && p.id === x.id; if (!twin) p = x; return !twin; }); };
 const days = () => { const o = []; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k.startsWith(PRE)) o.push(k.slice(PRE.length)); } return o.sort(); };
 function write() {
   clearTimeout(timer); timer = 0; if (!day || !list.length) return;
@@ -52,7 +54,7 @@ const api = {
   drawn() { if (won || Q && Q.e && Q.text !== shown()) begin(); },
   tap(b) {
     const a = b.dataset.a; if (!Q) begin();
-    if (a === 'w') { Q.words++; if (Q.e) return; } else if (/^(hear|help|hearway|hearclue|facts)$/.test(a)) { Q.hear++; if (S) S.h = (S.h || 0) + 1; } else tap = { b, at: Date.now() };
+    if (a === 'w') { Q.words++; if (Q.e) return; } else if (/^(hear|help|hearway|hearclue|facts|show)$/.test(a)) { Q.hear++; if (S) S.h = (S.h || 0) + 1; } else tap = { b, at: Date.now() };
   },
   drag(src, to) { tap = { b: src.dataset.f || src.dataset.n || src.dataset.w ? src : to, at: Date.now() }; },
   oops() {
@@ -110,7 +112,7 @@ addEventListener('pagehide', write);
 function gather(from, to) {
   const acts = {}, plays = {}, trails = {}, mix = {}, perDay = {};
   for (let i = from; i < to; i++) {
-    const d = back(i); read(d).forEach(x => {
+    const d = back(i); once(read(d)).forEach(x => {
       if (x.e === 'play') { const y = plays[x.p] || (plays[x.p] = { n: 0, s: 0, x: 0 }); y.n++; y.s += x.s || 0; if (x.x) y.x++; perDay[d] = (perDay[d] || 0) + (x.s || 0); return; }
       if (x.e === 'trail') { const k = x.p + ', ' + x.lv, y = trails[k] || (trails[k] = { n: 0, end: 0, h: 0, f: 0, b: {}, ways: {}, st: [0, 0, 0, 0, 0] }); y.n++; if (x.end) y.end++; else y.st[Math.min(x.st, 4)]++; y.h += x.h; y.f += x.f || 0; Object.entries(x.b || {}).forEach(([o, c]) => { y.b[o] = (y.b[o] || 0) + c; }); if (x.w) y.ways[x.w] = (y.ways[x.w] || 0) + 1; return; }
       if (x.e) return;
@@ -157,7 +159,7 @@ function report(c) {
   put('TRAILS, LAST 14 DAYS');
   Object.entries(now.trails).forEach(([k, v]) => put(`${k}: started ${v.n}, finished ${v.end}, hearts lost ${v.h}, fainted ${v.f}; hit by ${Object.entries(v.b).sort((a, b) => b[1] - a[1]).map(([o, n]) => o + ' ' + n).join(', ') || 'nothing'}; ways ${Object.entries(v.ways).map(([o, n]) => o + ' ' + n).join(', ') || 'none'}; left after stop ${v.st.map((n, i) => n ? i + ' (' + n + ')' : '').filter(Boolean).join(', ') || 'never'}`)); put('');
   put('NOT RIGHT FIRST TIME, newest first (day time | activity level | question | what she picked | right answer if shown | seconds | miss or help)');
-  let n = 0; for (let i = 0; i < REPORTDAYS && n < 200; i++) { const d = back(i); read(d).reverse().forEach(x => { if (x.e || x.r === 1 || n >= 200) return; n++; put(`${d} ${x.t} | ${nm(x.k)} ${x.l || ''}${x.c ? ' Challenge' : ''}${x.o ? ' came back' : ''} | ${x.id || ''} | ${(x.w || []).filter(Boolean).join('; ')} | ${x.a || ''} | ${x.s == null ? '' : x.s} | ${x.r === 'h' ? 'help' : 'miss'}${x.h ? ', heard ' + x.h : ''}${x.n ? ', tapped ' + x.n + ' words' : ''}`); }); }
+  let n = 0; for (let i = 0; i < REPORTDAYS && n < 200; i++) { const d = back(i); once(read(d)).reverse().forEach(x => { if (x.e || x.r === 1 || n >= 200) return; n++; put(`${d} ${x.t} | ${nm(x.k)} ${x.l || ''}${x.c ? ' Challenge' : ''}${x.o ? ' came back' : ''} | ${x.id || ''} | ${(x.w || []).filter(Boolean).join('; ')} | ${x.a || ''} | ${x.s == null ? '' : x.s} | ${x.r === 'h' ? 'help' : 'miss'}${x.h ? ', heard ' + x.h : ''}${x.n ? ', tapped ' + x.n + ' words' : ''}`); }); }
   put(''); const notes = []; for (let i = 0; i < REPORTDAYS; i++) read(back(i)).forEach(x => { if (x.e === 'note') notes.push(back(i) + ' ' + x.p + ': ' + x.x); });
   if (notes.length) put('NOTES', ...notes.slice(0, 60), '');
   if (c.own.length) put('HER OWN SENTENCES', ...c.own, '');
