@@ -252,5 +252,6 @@ const party = () => { if (S.party) return; X.busy(true); const z = zones().find(
   b.onclick = e => { if (!e.target.closest('[data-f=end]') || !dancing) return; e.stopPropagation(); dancing = false; b.onclick = null; $('.hview').removeEventListener('click', dancer); n.remove(); S.party = 1; S.here = JSON.parse(was); if (!B.own.includes('partypic')) B.own.push('partypic'); X.busy(false); save(); X.gems(20); X.showThings(); things(); X.add('partypic', true); bar(); X.toast(SAY.partyGift); play([Tx(SAY.partyGift)]); }; };
 
 nextLetter(); later(idle, 4000);
+if (window.stayTest) window.stayTest({ S, I, judge }); // for tests: every letter with rooms that are right and wrong
 return { html, bar: () => { if (!document.querySelector('.frnight')) { nextLetter(); bar(); } }, tap, poke, drop, state: S, judge, order: F.order };
 }
