@@ -143,3 +143,14 @@ leaf colour, flower colour or false, width) is a bush or a flower bed and grass(
 the city is built and then drawn together; at3() turns a place next to a building into a place in the world; person({dress: true}) wears an áo dài; lantern()
 has ribs; faraway(list, towers) puts hazy hills and towers with lit windows behind the city. luck() is a second row of random numbers just for looks,
 so it does not move the streets. The food cart's sign hangs in front of the roof: keep it there, or the marks on the Vietnamese letters are hidden.
+
+Sea stories (version 24): facts.reef, bottle, story.reef and story.deep have four sets, the other trails three. Set 1 is the shortest: two or three
+sentences and picture answers. MIX.sea says which sets a level draws from. pics (SCOUT.trails) gives an answer its picture; the pictures show only
+when all three answers have one. look says which sentence answers a question: after a miss it turns yellow and is read out. So a new question needs a line
+in look, and every sentence its own clip (speechList does that). Read to me reads sentence by sentence and marks the one being read (readText).
+Voice: more-trail-reef2, more-trail-deep2, more-trail-say4, more-trail4.
+Signs with a clue (scoutClue): a wrong sign does not go on. She sees which sign it was, then gets a new clue about either path, and the third clue is read
+to her. Only the first answer counts for the level. A swipe or a tap left over from the run is not an answer (turn in scoutPlay, .wake in scoutPanel).
+Lengths and rows in the house: walk and steps() in ask() count step by step, after a miss or with Show me (that counts as help). The pictures are
+CAMPART.ruler(planks, end, 0, [from, how many]) and CAMPART.tiles(rows, columns, kind, 1, rows counted so far). Numbers 1 to 30: more-house9.mp3.
+Play log: up to version 23 a missed house question was written down twice. once() in log.js leaves the second line out of old days.
